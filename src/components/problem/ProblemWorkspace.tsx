@@ -4,6 +4,8 @@ import type { ProblemAttempt, ProblemProgress } from "../../types/progress";
 import { getProblemSourceLabel } from "../../lib/problemUtils";
 import { Button } from "../common/Button";
 import { ProblemStatement } from "./ProblemStatement";
+import { SimilarProblemLink } from "./SimilarProblemLink";
+import { getSimilarProblemLink } from "../../lib/similarProblemLinks";
 const AnimationRenderer = lazy(() => import("../animation/AnimationRenderer").then(m => ({ default: m.AnimationRenderer })));
 
 interface ProblemWorkspaceProps {
@@ -36,6 +38,7 @@ export function ProblemWorkspace({
   }, [problem.id]);
 
   const isBookmarked = progress.bookmarkedIds.includes(problem.id);
+  const similarProblem = getSimilarProblemLink(problem.id);
   const hints = useMemo(
     () =>
       problem.hints && problem.hints.length > 0
@@ -155,6 +158,10 @@ export function ProblemWorkspace({
             ))}
           </ol>
         </section>
+      )}
+
+      {similarProblem && (showSolution || attemptResult?.isCorrect) && (
+        <SimilarProblemLink link={similarProblem} />
       )}
 
       <section className="fmj-animation-collapsible">

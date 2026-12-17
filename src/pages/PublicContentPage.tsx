@@ -7,6 +7,7 @@ import { ClientFeature } from "../components/seo/ClientFeature";
 import { PracticeDirectory } from "../components/seo/PracticeDirectory";
 import { ProblemStatement } from "../components/problem/ProblemStatement";
 import { WrittenSolution } from "../components/problem/WrittenSolution";
+import { SimilarProblemLink } from "../components/problem/SimilarProblemLink";
 
 function Links({ links }: { links: ContentLink[] }) {
   return <ul className="fmj-public-links">{links.map(l => <li key={l.path}><a href={l.path}>{l.label}{l.path.includes("?problem=") ? " — try in the problem bank" : ""}</a></li>)}</ul>;
@@ -44,11 +45,7 @@ export function PublicContentPage({ page }: { page: PageData }) {
     {page.problem && <><ProblemStatement problem={page.problem} showTitle={false} diagrams={page.diagrams} />
       {page.problem.hints?.length ? <details className="fmj-public-details"><summary>Hints</summary><ol>{page.problem.hints.map(h => <li key={h}>{h}</li>)}</ol></details> : null}
       <details className="fmj-public-details" id="written-solution"><summary>Read the step-by-step solution</summary><WrittenSolution problem={page.problem} />
-        {page.followUpPractice && <aside className="fmj-follow-up-practice" aria-label="Follow-up practice">
-          <strong>Use the same idea again</strong>
-          <p>Try grouping terms to simplify another sum.</p>
-          <a href={page.followUpPractice.path} aria-label={`Try a similar problem: ${page.followUpPractice.label}`}>Try a similar problem</a>
-        </aside>}
+        {page.followUpPractice && <SimilarProblemLink link={page.followUpPractice} />}
       </details><AttributionNotice /></>}
     {load && <ClientFeature load={load} label={page.kind === "lesson" ? "guided lesson" : "practice tools"} />}
     {page.lesson?.recap && <details className="fmj-public-details"><summary>Worked recap: {page.lesson.recap.title}</summary>{page.lesson.recap.paragraphs.map(p => <p key={p}>{p}</p>)}</details>}

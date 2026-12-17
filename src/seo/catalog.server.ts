@@ -10,10 +10,8 @@ import overrides from "./content-overrides.json";
 import { normalizePath } from "./site";
 import type { ContentLink, PageData } from "./types";
 
-// Pilot: hand-pick a problem that transfers the same method, not merely the same category.
-const followUpPracticeByProblemId: Readonly<Record<string, string>> = {
-  "amc8-2026-01": "amc8-2013-03",
-};
+import { getSimilarProblemLink } from "../lib/similarProblemLinks";
+import reviewedSimilarProblems from "../data/similarProblems.json";
 
 const link = (label: string, path: string): ContentLink => ({ label, path });
 export const notFoundPage: PageData = { kind: "not-found", path: "/404", title: "Page Not Found | Mathinking", heading: "We couldn't find that page.", description: "Find an AMC 8 lesson or return to the Mathinking problem archive.", indexable: false, breadcrumbs: [] };
@@ -22,6 +20,16 @@ export function createCatalog() {
   const records: PageData[] = [];
   const bank = new Map(sampleProblems.map(p => [p.id, p]));
   if (bank.size !== sampleProblems.length) throw new Error("Duplicate problem IDs");
+  for (const [source, target] of Object.entries(reviewedSimilarProblems)) {
+    if (!bank.has(source)) throw new Error(`Unknown reviewed problem ${source}`);
+    if (target === null) continue;
+    const candidate = bank.get(target);
+    if (source === target || !candidate?.statement || !candidate.solutionSteps.length ||
+        !candidate.choices?.some(choice => choice.label === candidate.answer) ||
+        (candidate.needsDiagram && !candidate.imageUrls?.length) || !getSimilarProblemLink(source)) {
+      throw new Error(`Invalid follow-up practice: ${source} -> ${target}`);
+    }
+  }
   const published = new Set(overrides.problemIds);
   if (overrides.pilotReview.status !== "implementation-reviewed") throw new Error("Problem pilot requires a review record");
   if (published.size !== overrides.problemIds.length) throw new Error("Duplicate published problem ID");
@@ -74,13 +82,7 @@ export function createCatalog() {
   for (const id of published) {
     const p = bank.get(id)!;
     if (!p.statement || !p.solutionSteps.length || !p.choices?.some(c => c.label === p.answer)) throw new Error(`Incomplete published problem ${id}`);
-    const nextPracticeId = followUpPracticeByProblemId[id];
-    if (nextPracticeId === id || (nextPracticeId && !bank.has(nextPracticeId))) {
-      throw new Error(`Invalid follow-up practice for ${id}`);
-    }
-    const followUpPractice = nextPracticeId
-      ? link(problemLink(nextPracticeId).label, `/problems?problem=${nextPracticeId}#problem-workspace`)
-      : undefined;
+    const followUpPractice = getSimilarProblemLink(id);
     const { animation, animationFrames, ...publicProblem } = p;
     const descriptions = overrides.diagramDescriptions[id as keyof typeof overrides.diagramDescriptions];
     const diagrams = (p.imageUrls ?? []).map((url, i) => {
