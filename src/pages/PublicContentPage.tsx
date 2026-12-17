@@ -43,7 +43,13 @@ export function PublicContentPage({ page }: { page: PageData }) {
     {page.links && <section><h2>{page.kind === "year" ? "Problems in contest order" : page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
     {page.problem && <><ProblemStatement problem={page.problem} showTitle={false} diagrams={page.diagrams} />
       {page.problem.hints?.length ? <details className="fmj-public-details"><summary>Hints</summary><ol>{page.problem.hints.map(h => <li key={h}>{h}</li>)}</ol></details> : null}
-      <details className="fmj-public-details" id="written-solution"><summary>Read the step-by-step solution</summary><WrittenSolution problem={page.problem} /></details><AttributionNotice /></>}
+      <details className="fmj-public-details" id="written-solution"><summary>Read the step-by-step solution</summary><WrittenSolution problem={page.problem} />
+        {page.followUpPractice && <aside className="fmj-follow-up-practice" aria-label="Follow-up practice">
+          <strong>Use the same idea again</strong>
+          <p>Try grouping terms to simplify another sum.</p>
+          <a href={page.followUpPractice.path} aria-label={`Try a similar problem: ${page.followUpPractice.label}`}>Try a similar problem</a>
+        </aside>}
+      </details><AttributionNotice /></>}
     {load && <ClientFeature load={load} label={page.kind === "lesson" ? "guided lesson" : "practice tools"} />}
     {page.lesson?.recap && <details className="fmj-public-details"><summary>Worked recap: {page.lesson.recap.title}</summary>{page.lesson.recap.paragraphs.map(p => <p key={p}>{p}</p>)}</details>}
     {page.related && page.related.length > 0 && <section><h2>Keep exploring</h2><Links links={page.related} /></section>}

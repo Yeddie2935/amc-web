@@ -10,6 +10,11 @@ import overrides from "./content-overrides.json";
 import { normalizePath } from "./site";
 import type { ContentLink, PageData } from "./types";
 
+// Pilot: hand-pick a problem that transfers the same method, not merely the same category.
+const followUpPracticeByProblemId: Readonly<Record<string, string>> = {
+  "amc8-2026-01": "amc8-2013-03",
+};
+
 const link = (label: string, path: string): ContentLink => ({ label, path });
 export const notFoundPage: PageData = { kind: "not-found", path: "/404", title: "Page Not Found | Mathinking", heading: "We couldn't find that page.", description: "Find an AMC 8 lesson or return to the Mathinking problem archive.", indexable: false, breadcrumbs: [] };
 
@@ -69,6 +74,13 @@ export function createCatalog() {
   for (const id of published) {
     const p = bank.get(id)!;
     if (!p.statement || !p.solutionSteps.length || !p.choices?.some(c => c.label === p.answer)) throw new Error(`Incomplete published problem ${id}`);
+    const nextPracticeId = followUpPracticeByProblemId[id];
+    if (nextPracticeId === id || (nextPracticeId && !bank.has(nextPracticeId))) {
+      throw new Error(`Invalid follow-up practice for ${id}`);
+    }
+    const followUpPractice = nextPracticeId
+      ? link(problemLink(nextPracticeId).label, `/problems?problem=${nextPracticeId}#problem-workspace`)
+      : undefined;
     const { animation, animationFrames, ...publicProblem } = p;
     const descriptions = overrides.diagramDescriptions[id as keyof typeof overrides.diagramDescriptions];
     const diagrams = (p.imageUrls ?? []).map((url, i) => {
@@ -83,7 +95,7 @@ export function createCatalog() {
     }).slice(0,3).map(n => link(n.title, `/learn/${n.id}`));
     const neighbor = sampleProblems.find(q => q.year === p.year && q.problemNumber === p.problemNumber! + 1 && published.has(q.id));
     if (neighbor) related.push(problemLink(neighbor.id));
-    add("problem", `/problems/${id}`, `${p.year} AMC 8 Problem ${p.problemNumber}: Solution`, `Work through ${p.year} AMC 8 Problem ${p.problemNumber} on ${(p.subcategory ?? p.category).toLowerCase()} with a written solution, hints, and a visual explanation.`, { problem: publicProblem, diagrams, related, breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${p.year} AMC 8`, `/archive/${p.year}`), problemLink(id)] });
+    add("problem", `/problems/${id}`, `${p.year} AMC 8 Problem ${p.problemNumber}: Solution`, `Work through ${p.year} AMC 8 Problem ${p.problemNumber} on ${(p.subcategory ?? p.category).toLowerCase()} with a written solution, hints, and a visual explanation.`, { problem: publicProblem, diagrams, related, followUpPractice, breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${p.year} AMC 8`, `/archive/${p.year}`), problemLink(id)] });
   }
   for (const year of publishedYears) add("year", `/archive/${year}`, `${year} AMC 8 Problems & Solutions`, `Explore all 25 ${year} AMC 8 problems in contest order. Open published worked solutions or try a question in the problem bank.`, { year, links: sampleProblems.filter(p => p.year === year).map(p => problemLink(p.id)), breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${year} AMC 8`, `/archive/${year}`)] });
   const byPath = new Map(records.map(p => [p.path, p]));

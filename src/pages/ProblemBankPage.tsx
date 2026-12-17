@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Problem, ProblemFilters } from "../types/amc";
 import { sampleProblems } from "../data/sampleProblems";
 import { CATEGORIES, DEFAULT_FILTERS, filterProblems, getNextProblem } from "../lib/problemUtils";
@@ -29,6 +29,14 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
     status: requestedStatus ?? "All",
   }));
   const [selectedProblem, setSelectedProblem] = useState<Problem>(() => requestedProblem ?? filterProblems(sampleProblems, filters, progressApi.progress)[0] ?? sampleProblems[0]);
+
+  const workspaceRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (requestedId && requestedProblem && window.location.hash === "#problem-workspace") {
+      workspaceRef.current?.focus({ preventScroll: true });
+      workspaceRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [requestedId, requestedProblem]);
 
   const filteredProblems = useMemo(
     () => filterProblems(sampleProblems, filters, progressApi.progress),
@@ -80,7 +88,7 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
             />
           </section>
 
-          <aside className="fmj-bank-workspace">
+          <aside className="fmj-bank-workspace" id="problem-workspace" ref={workspaceRef} tabIndex={-1} aria-label="Solve the selected problem">
             <ProblemWorkspace
               problem={selectedProblem}
               progress={progressApi.progress}

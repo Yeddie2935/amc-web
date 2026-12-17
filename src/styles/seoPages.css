@@ -11,3 +11,8 @@
 .fmj-compact-row-wrapper{display:grid;gap:.2rem;margin-bottom:.5rem}
 .fmj-compact-row-wrapper>a{font-size:.85rem;padding:0 .75rem}
 .fmj-problem-images img{max-width:100%;height:auto}
+
+.fmj-follow-up-practice{margin-top:1.25rem;padding:1rem;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#1e1b4b}
+.fmj-follow-up-practice p{margin:.25rem 0 .5rem}
+.fmj-follow-up-practice a{display:inline-flex;align-items:center;min-height:44px;color:#3730a3;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+#problem-workspace{scroll-margin-top:6rem}
