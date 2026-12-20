@@ -16,7 +16,7 @@ for (const { path, problem } of catalogPages) {
   const link = $("#written-solution .fmj-follow-up-practice a");
   const target = manifest[problem.id];
   assert.equal(link.length, target ? 1 : 0, path);
-  if (target) assert.equal(link.attr("href"), `/problems?problem=${target}#problem-workspace`, path);
+  if (target) assert.equal(link.attr("href"), `/problems?problem=${target}&trail=${problem.id}&from=solution#problem-workspace`, path);
 }
 const matches = Object.values(manifest).filter(Boolean).length;
 console.log(`Similar problems verified: ${matches} linked, ${count - matches} intentionally unlinked, ${catalogPages.length} public solution pages checked.`);

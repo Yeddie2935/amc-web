@@ -8,6 +8,7 @@ import { SiteHeader } from "../components/layout/SiteHeader";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { AdvancedProblemFilters } from "../components/problem/AdvancedProblemFilters";
 import { CompactProblemList } from "../components/problem/CompactProblemList";
+import { readFollowUpTrail } from "../lib/similarProblemLinks";
 import { ProblemWorkspace } from "../components/problem/ProblemWorkspace";
 
 export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {}) {
@@ -30,6 +31,15 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
   }));
   const [selectedProblem, setSelectedProblem] = useState<Problem>(() => requestedProblem ?? filterProblems(sampleProblems, filters, progressApi.progress)[0] ?? sampleProblems[0]);
 
+  const [followUpTrail, setFollowUpTrail] = useState(() =>
+    requestedProblem ? readFollowUpTrail(params, requestedProblem.id) : undefined
+  );
+
+  function selectFreshProblem(problem: Problem) {
+    setFollowUpTrail(undefined);
+    setSelectedProblem(problem);
+  }
+
   const workspaceRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (requestedId && requestedProblem && window.location.hash === "#problem-workspace") {
@@ -46,7 +56,7 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
   function handleNextProblem() {
     const nextProblem = getNextProblem(filteredProblems, selectedProblem.id);
     if (nextProblem) {
-      setSelectedProblem(nextProblem);
+      selectFreshProblem(nextProblem);
     }
   }
 
@@ -84,12 +94,14 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
               problems={filteredProblems}
               selectedProblemId={selectedProblem.id}
               progress={progressApi.progress}
-              onSelectProblem={setSelectedProblem}
+              onSelectProblem={selectFreshProblem}
             />
           </section>
 
           <aside className="fmj-bank-workspace" id="problem-workspace" ref={workspaceRef} tabIndex={-1} aria-label="Solve the selected problem">
             <ProblemWorkspace
+              followUpOrigin="bank"
+              followUpTrail={followUpTrail}
               problem={selectedProblem}
               progress={progressApi.progress}
               onRecordAttempt={progressApi.recordAttempt}

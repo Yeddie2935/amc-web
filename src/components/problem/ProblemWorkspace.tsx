@@ -5,7 +5,7 @@ import { getProblemSourceLabel } from "../../lib/problemUtils";
 import { Button } from "../common/Button";
 import { ProblemStatement } from "./ProblemStatement";
 import { SimilarProblemLink } from "./SimilarProblemLink";
-import { getSimilarProblemLink } from "../../lib/similarProblemLinks";
+import { getSimilarProblemLink, type FollowUpOrigin, type FollowUpTrail } from "../../lib/similarProblemLinks";
 const AnimationRenderer = lazy(() => import("../animation/AnimationRenderer").then(m => ({ default: m.AnimationRenderer })));
 
 interface ProblemWorkspaceProps {
@@ -14,6 +14,8 @@ interface ProblemWorkspaceProps {
   onRecordAttempt: (problem: Problem, selectedAnswer: string) => ProblemAttempt;
   onToggleBookmark: (problemId: string) => void;
   onNext?: () => void;
+  followUpOrigin: FollowUpOrigin;
+  followUpTrail?: FollowUpTrail;
 }
 
 export function ProblemWorkspace({
@@ -22,6 +24,8 @@ export function ProblemWorkspace({
   onRecordAttempt,
   onToggleBookmark,
   onNext,
+  followUpOrigin,
+  followUpTrail,
 }: ProblemWorkspaceProps) {
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [attemptResult, setAttemptResult] = useState<ProblemAttempt | null>(null);
@@ -38,7 +42,7 @@ export function ProblemWorkspace({
   }, [problem.id]);
 
   const isBookmarked = progress.bookmarkedIds.includes(problem.id);
-  const similarProblem = getSimilarProblemLink(problem.id);
+  const similarProblem = getSimilarProblemLink(problem.id, followUpOrigin, followUpTrail);
   const hints = useMemo(
     () =>
       problem.hints && problem.hints.length > 0

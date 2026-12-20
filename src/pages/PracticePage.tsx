@@ -211,6 +211,7 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
               Problem {currentIndex + 1} of {sessionProblems.length}
             </p>
             <ProblemWorkspace
+              followUpOrigin="practice"
               problem={currentProblem}
               progress={progressApi.progress}
               onRecordAttempt={progressApi.recordAttempt}

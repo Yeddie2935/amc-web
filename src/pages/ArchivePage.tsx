@@ -69,6 +69,7 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean } = {}) {
 
           <aside>
             <ProblemWorkspace
+              followUpOrigin="archive"
               problem={selectedProblem}
               progress={progressApi.progress}
               onRecordAttempt={progressApi.recordAttempt}
