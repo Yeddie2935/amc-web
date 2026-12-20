@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { sampleProblems } from "../data/sampleProblems";
 import { getAvailableYears } from "../lib/problemUtils";
 import { useLocalProgress } from "../hooks/useLocalProgress";
@@ -22,8 +22,26 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean } = {}) {
     yearProblems[0] ?? sampleProblems[0]
   );
 
+  const workspaceRef = useRef<HTMLElement>(null);
+  const [pickedRow, setPickedRow] = useState<HTMLButtonElement | null>(null);
+
+  function openProblem(problem: Problem, trigger: HTMLButtonElement) {
+    setSelectedProblem(problem);
+    setPickedRow(trigger);
+    if (window.matchMedia("(max-width: 1120px)").matches) {
+      workspaceRef.current?.focus({ preventScroll: true });
+      workspaceRef.current?.scrollIntoView({ block: "start" });
+    }
+  }
+
+  function returnToQuestionList() {
+    pickedRow?.focus({ preventScroll: true });
+    pickedRow?.scrollIntoView({ block: "center" });
+  }
+
   function chooseYear(year: number) {
     const nextProblems = sampleProblems.filter((problem) => problem.year === year);
+    setPickedRow(null);
     setSelectedYear(year);
     setSelectedProblem(nextProblems[0] ?? sampleProblems[0]);
   }
@@ -63,11 +81,16 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean } = {}) {
               problems={yearProblems}
               selectedProblemId={selectedProblem.id}
               progress={progressApi.progress}
-              onSelectProblem={setSelectedProblem}
+              onSelectProblem={openProblem}
             />
           </section>
 
-          <aside>
+          <aside ref={workspaceRef} className="fmj-archive-workspace" tabIndex={-1} aria-label="Solve the selected Archive question">
+            {pickedRow && (
+              <button type="button" className="fmj-archive-back" onClick={returnToQuestionList}>
+                ← Back to questions
+              </button>
+            )}
             <ProblemWorkspace
               followUpOrigin="archive"
               problem={selectedProblem}

@@ -596,6 +596,15 @@
   align-items: start;
 }
 
+.fmj-archive-workspace {
+  min-width: 0;
+  scroll-margin-top: 6rem;
+}
+
+.fmj-archive-back {
+  display: none;
+}
+
 .fmj-year-rail {
   display: grid;
   gap: 8px;
@@ -684,6 +693,21 @@
   .fmj-archive-layout > aside,
   .fmj-archive-layout > section {
     position: static;
+  }
+
+  .fmj-archive-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--fmj-border);
+    border-radius: 12px;
+    background: white;
+    color: var(--fmj-primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
   }
 
   .fmj-compact-list {

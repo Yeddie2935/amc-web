@@ -11,7 +11,7 @@ interface CompactProblemListProps {
   problems: Problem[];
   selectedProblemId?: string;
   progress: ProblemProgress;
-  onSelectProblem: (problem: Problem) => void;
+  onSelectProblem: (problem: Problem, trigger: HTMLButtonElement) => void;
 }
 
 export function CompactProblemList({
@@ -39,7 +39,7 @@ export function CompactProblemList({
             className={`fmj-compact-row ${
               selectedProblemId === problem.id ? "selected" : ""
             }`}
-            onClick={() => onSelectProblem(problem)}
+            onClick={(event) => onSelectProblem(problem, event.currentTarget)}
           >
             <div>
               <strong>{getProblemSourceLabel(problem)}</strong>
