@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { DifficultyLevel, Problem } from "../types/amc";
 import { sampleProblems } from "../data/sampleProblems";
 import { useLocalProgress } from "../hooks/useLocalProgress";
@@ -9,6 +9,8 @@ import { ProblemWorkspace } from "../components/problem/ProblemWorkspace";
 import { buildPracticeSession } from "../lib/buildPracticeSession";
 import { filterProblemsBySkill } from "../lib/problemFilters";
 import { normalizeSkillId, SKILL_LANES } from "../lib/skills";
+import { readQuickPracticeSession, saveQuickPracticeSession, type QuickPracticeDraft } from "../lib/quickPracticeStorage";
+import { buildStarterSet, type SessionOutcome } from "../lib/starterPractice";
 import { getDifficultyDescription } from "../lib/problemUtils";
 
 const DIFFICULTY_LEVELS: DifficultyLevel[] = [1, 2, 3, 4, 5];
@@ -47,9 +49,25 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
       : null;
   })();
 
+  const starter = urlParams.get("session") === "starter";
   const progressApi = useLocalProgress(sampleProblems);
-  const [sessionProblems, setSessionProblems] = useState<Problem[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [restored] = useState(() => {
+    if (!starter) return null;
+    const saved = readQuickPracticeSession();
+    if (!saved) return null;
+    const problems = saved.problemIds.map(id => sampleProblems.find(p => p.id === id));
+    if (!problems.every(p => p && p.choices?.length)) return null;
+    return { ...saved, problems: problems as Problem[] };
+  });
+  const [sessionProblems, setSessionProblems] = useState<Problem[]>(() =>
+    starter ? restored?.problems ?? buildStarterSet(sampleProblems, progressApi.progress.solvedIds) : []
+  );
+  const [currentIndex, setCurrentIndex] = useState(restored?.currentIndex ?? 0);
+  const [outcomes, setOutcomes] = useState<SessionOutcome[]>(restored?.outcomes ?? []);
+  const [draft, setDraft] = useState<QuickPracticeDraft | null>(restored?.draft ?? null);
+  const [saveStatus, setSaveStatus] = useState<"pending" | "saved" | "unavailable">("pending");
+  const [sessionKey, setSessionKey] = useState(0);
+  const finished = sessionProblems.length > 0 && currentIndex === sessionProblems.length;
 
   const skillProblems = useMemo(
     () => filterProblemsBySkill(sampleProblems, selectedSkill),
@@ -67,6 +85,18 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
 
   const currentProblem = sessionProblems[currentIndex];
 
+  useEffect(() => {
+    if (!starter) return;
+    const ok = saveQuickPracticeSession(currentProblem ? {
+      version: 1,
+      problemIds: sessionProblems.map(p => p.id),
+      currentIndex,
+      outcomes,
+      draft,
+    } : null);
+    setSaveStatus(ok ? "saved" : "unavailable");
+  }, [starter, currentProblem, sessionProblems, currentIndex, outcomes, draft]);
+
   const recommendedMissed = useMemo(
     () =>
       filteredProblems.filter((problem) =>
@@ -76,13 +106,14 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
   );
 
   useEffect(() => {
-    if (!selectedSkill && selectedDifficulty === null) return;
+    if (starter || (!selectedSkill && selectedDifficulty === null)) return;
 
     setSessionProblems(
       buildPracticeSession(sampleProblems, selectedSkill, selectedDifficulty)
     );
     setCurrentIndex(0);
-  }, [selectedSkill, selectedDifficulty]);
+    setOutcomes([]);
+  }, [selectedSkill, selectedDifficulty, starter]);
 
   function startSession(type: "mixed" | "unsolved" | "missed" | "challenge") {
     let pool = filteredProblems;
@@ -103,14 +134,33 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
 
     setSessionProblems(buildPracticeSession(pool, null, null));
     setCurrentIndex(0);
+    setOutcomes([]);
+    setSessionKey(key => key + 1);
   }
 
-  function nextProblem() {
-    setCurrentIndex((index) => {
-      if (index + 1 >= sessionProblems.length) return index;
-      return index + 1;
-    });
+  function nextProblem(outcome: SessionOutcome) {
+    setDraft(null);
+    setOutcomes(previous => [...previous, outcome]);
+    setCurrentIndex(index => Math.min(index + 1, sessionProblems.length));
   }
+
+  function anotherStarterSet() {
+    setDraft(null);
+    setSessionProblems(buildStarterSet(sampleProblems, progressApi.progress.solvedIds, sessionProblems.map(p => p.id)));
+    setCurrentIndex(0);
+    setOutcomes([]);
+    setSessionKey(key => key + 1);
+  }
+
+  // Focus moves to the new question or results after advancing, never on initial load.
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (currentIndex > 0) {
+      stageRef.current?.focus({ preventScroll: true });
+      stageRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [currentIndex]);
+
 
   const practiceTitle = selectedDifficulty
     ? selectedSkill
@@ -130,14 +180,14 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
     <>
       {!embedded && <SiteHeader currentPage="practice" />}
       <Container className={embedded ? "fmj-interactive-body" : "fmj-page"}>
-        <section className="fmj-page-heading">
+        {(!starter || !embedded) && <section className="fmj-page-heading">
           <p className="fmj-eyebrow">Practice</p>
           <Heading>{practiceTitle}</Heading>
           <p>{practiceDescription}</p>
           {((urlParams.has("skill") || urlParams.has("category")) && !selectedSkill || urlParams.has("difficulty") && selectedDifficulty === null) && <p role="alert">Some practice filters were not recognized and have been ignored. Choose a skill and difficulty from the links above.</p>}
-        </section>
+        </section>}
 
-        {!embedded && <section aria-labelledby="practice-skill-lanes">
+        {!starter && !embedded && <section aria-labelledby="practice-skill-lanes">
           <div className="fmj-page-heading">
             <p className="fmj-eyebrow">Browse practice</p>
             <h2 id="practice-skill-lanes">Choose a skill lane.</h2>
@@ -183,7 +233,7 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
           </div>
         </section>}
 
-        {(selectedSkill || selectedDifficulty !== null) &&
+        {!starter && (selectedSkill || selectedDifficulty !== null) &&
           filteredProblems.length === 0 && (
             <section className="fmj-card">
               <h2>No problems found for this selection.</h2>
@@ -197,7 +247,15 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
             </section>
           )}
 
-        {!currentProblem && filteredProblems.length > 0 && (
+        {starter && !currentProblem && !finished && (
+          <section className="fmj-card">
+            <h2>You're caught up!</h2>
+            <p>No unsolved AMC questions remain in the bank.</p>
+            <a className="fmj-home-action fmj-home-action-secondary" href="/practice">Browse practice</a>
+          </section>
+        )}
+
+        {!starter && !finished && !currentProblem && filteredProblems.length > 0 && (
           <PracticeLauncher
             totalProblems={filteredProblems.length}
             missedCount={recommendedMissed.length}
@@ -205,20 +263,55 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
           />
         )}
 
+        {finished && (
+          <div ref={stageRef} tabIndex={-1} className="fmj-session-stage">
+            <section className="fmj-card fmj-set-finish" aria-labelledby="set-finish-title">
+              <p className="fmj-eyebrow">Practice summary</p>
+              <h2 id="set-finish-title">Set complete!</h2>
+              <p className="fmj-set-score">{outcomes.filter(o => o === "solved").length} of {sessionProblems.length} solved before revealing an explanation</p>
+              <ol className="fmj-set-results">
+                {sessionProblems.map((problem, index) => (
+                  <li key={problem.id}>
+                    <span>{problem.year} AMC 8 · Problem {problem.problemNumber}</span>
+                    <strong>{({ solved: "Solved", reviewed: "Reviewed", attempted: "Tried", skipped: "Skipped" } as const)[outcomes[index] ?? "skipped"]}</strong>
+                  </li>
+                ))}
+              </ol>
+              {sessionProblems.map(p => p.id).join(",") === "amc8-2026-01,amc8-2013-03"
+                ? <p><strong>Takeaway:</strong> When a sign pattern repeats, group the terms into equal-sized blocks before calculating.</p>
+                : <p>Try another set to keep practicing, or choose a topic to focus on.</p>}
+              <div className="fmj-set-actions">
+                {starter && <button type="button" className="fmj-home-action fmj-home-action-primary" onClick={anotherStarterSet}>Try another set</button>}
+                <a className="fmj-home-action fmj-home-action-secondary" href="/practice">Browse practice</a>
+              </div>
+            </section>
+          </div>
+        )}
+
         {currentProblem && (
-          <>
+          <div ref={stageRef} tabIndex={-1} className="fmj-session-stage">
             <p className="fmj-session-status">
-              Problem {currentIndex + 1} of {sessionProblems.length}
+              {starter ? "Quick practice · " : ""}Problem {currentIndex + 1} of {sessionProblems.length}
             </p>
+            {starter && (
+              <div className="fmj-quick-save">
+                <span role="status">{saveStatus === "saved" ? "Progress saved in this browser" : saveStatus === "unavailable" ? "Progress cannot be saved in this browser" : "Saving progress…"}</span>
+                <a href="/">{saveStatus === "saved" ? "Save & exit" : "Back to home"}</a>
+              </div>
+            )}
             <ProblemWorkspace
+              key={sessionKey + ":" + currentProblem.id}
               followUpOrigin="practice"
               problem={currentProblem}
               progress={progressApi.progress}
               onRecordAttempt={progressApi.recordAttempt}
               onToggleBookmark={progressApi.toggleBookmark}
-              onNext={nextProblem}
+              sessionStep={{ last: currentIndex === sessionProblems.length - 1, onComplete: nextProblem }}
+              suppressSimilarLink={starter}
+              initialDraft={starter ? draft : null}
+              onDraftChange={starter ? setDraft : undefined}
             />
-          </>
+          </div>
         )}
       </Container>
       {!embedded && <SiteFooter />}

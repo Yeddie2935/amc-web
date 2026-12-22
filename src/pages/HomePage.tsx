@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { readQuickPracticeSession, type QuickPracticeSession } from "../lib/quickPracticeStorage";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { AttributionNotice } from "../components/attribution/AttributionNotice";
@@ -134,6 +135,17 @@ function DivisorCountingPreview() {
 }
 
 export function HomePage({ problemCount }: { problemCount: number }) {
+  const [saved, setSaved] = useState<QuickPracticeSession | null>(null);
+  useEffect(() => {
+    const refresh = () => setSaved(readQuickPracticeSession());
+    refresh();
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
 
   return (
     <>
@@ -154,10 +166,13 @@ export function HomePage({ problemCount }: { problemCount: number }) {
               <a className="fmj-home-action fmj-home-action-primary" href="/learn">
                 Explore the {curriculumNodes.length} lessons
               </a>
-              <a className="fmj-home-action fmj-home-action-secondary" href="/practice">
-                Practice a problem
+              <a className="fmj-home-action fmj-home-action-secondary" href="/practice?session=starter">
+                {saved ? "Resume quick practice" : "Start quick practice"}
               </a>
+              <a className="fmj-home-action fmj-home-action-tertiary" href="/practice">Browse practice</a>
             </div>
+
+            {saved && <p className="fmj-home-resume-note">Continue your saved set · Problem {saved.currentIndex + 1} of {saved.problemIds.length}</p>}
 
             <div className="fmj-home-stats" aria-label="Mathinking at a glance">
               <div>

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { PageData, ContentLink } from "../seo/types";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { SiteFooter } from "../components/layout/SiteFooter";
@@ -19,6 +19,10 @@ async function fetchContent(kind: string, id: string) {
 }
 
 export function PublicContentPage({ page }: { page: PageData }) {
+  const [starter, setStarter] = useState(false);
+  useEffect(() => {
+    setStarter(page.kind === "practice" && new URLSearchParams(window.location.search).get("session") === "starter");
+  }, [page.kind]);
   const load = useMemo(() => {
     if (page.kind === "lesson") return async () => {
       const [module,bundle] = await Promise.all([import("../components/seo/LessonFeature"),fetchContent("lessons",page.lesson!.id)]);
@@ -37,10 +41,11 @@ export function PublicContentPage({ page }: { page: PageData }) {
   const current = page.kind === "lesson" ? "learn" : page.kind === "year" ? "archive" : page.kind === "problem" ? "problems" : page.kind === "not-found" ? "home" : page.kind;
   return <><SiteHeader currentPage={current} /><main className="fmj-page fmj-public-page">
     {page.breadcrumbs.length > 0 && <nav aria-label="Breadcrumb"><ol className="fmj-breadcrumbs">{page.breadcrumbs.map((b,i) => <li key={b.path}>{i===page.breadcrumbs.length-1 ? <span aria-current="page">{b.label}</span> : <a href={b.path}>{b.label}</a>}</li>)}</ol></nav>}
-    <section className="fmj-page-heading"><h1>{page.heading}</h1><p>{page.lesson?.intro ?? page.description}</p></section>
+    <section className="fmj-page-heading"><h1>{starter ? "Quick AMC 8 practice" : page.heading}</h1>
+      {starter ? <a href="/practice">Browse practice by topic and difficulty</a> : <p>{page.lesson?.intro ?? page.description}</p>}</section>
     {page.lesson && <section className="fmj-lesson-overview"><h2>What you'll learn</h2><ul>{page.lesson.objectives.map(o => <li key={o}>{o}</li>)}</ul>{page.lesson.prerequisites.length > 0 && <><h2>Before you start</h2><Links links={page.lesson.prerequisites} /></>}</section>}
     {page.kind === "not-found" && <Links links={[{ label:"Explore the lessons",path:"/learn"},{label:"Browse AMC 8 problems",path:"/archive"}]} />}
-    {page.lanes && <PracticeDirectory lanes={page.lanes} />}
+    {page.lanes && !starter && <PracticeDirectory lanes={page.lanes} />}
     {page.links && <section><h2>{page.kind === "year" ? "Problems in contest order" : page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
     {page.problem && <><ProblemStatement problem={page.problem} showTitle={false} diagrams={page.diagrams} />
       {page.problem.hints?.length ? <details className="fmj-public-details"><summary>Hints</summary><ol>{page.problem.hints.map(h => <li key={h}>{h}</li>)}</ol></details> : null}

@@ -732,3 +732,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Bounded practice sets */
+.fmj-session-stage { scroll-margin-top: 96px; }
+.fmj-session-stage:focus { outline: none; }
+.fmj-set-finish { max-width: 760px; margin-inline: auto; padding: clamp(20px, 4vw, 36px); border: 1px solid #cbd5e1; border-radius: 16px; background: #fff; }
+.fmj-set-finish h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 8px 0; }
+.fmj-set-score { font-size: 1.1rem; font-weight: 700; color: #334155; }
+.fmj-set-results { list-style: none; padding: 0; margin: 20px 0; }
+.fmj-set-results li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #e2e8f0; }
+.fmj-set-results li:last-child { border-bottom: 1px solid #e2e8f0; }
+.fmj-set-results strong { white-space: nowrap; }
+.fmj-set-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.fmj-quick-save {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: #475569;
+  font-size: .9rem;
+  margin: 0 0 12px;
+}
+.fmj-quick-save a { color: #1e40af; font-weight: 700; text-decoration: underline; }

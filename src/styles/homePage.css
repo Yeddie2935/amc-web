@@ -635,3 +635,12 @@
     padding-top: 0;
   }
 }
+
+.fmj-home-action-tertiary {
+  border-color: transparent;
+  color: #1e40af;
+  padding-inline: 6px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.fmj-home-resume-note { margin: 8px 0 0; color: #475569; font-size: .9rem; }

@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { Problem } from "../../types/amc";
+import type { QuickPracticeDraft } from "../../lib/quickPracticeStorage";
+import type { SessionOutcome } from "../../lib/starterPractice";
 import type { ProblemAttempt, ProblemProgress } from "../../types/progress";
 import { getProblemSourceLabel } from "../../lib/problemUtils";
 import { Button } from "../common/Button";
@@ -14,6 +16,10 @@ interface ProblemWorkspaceProps {
   onRecordAttempt: (problem: Problem, selectedAnswer: string) => ProblemAttempt;
   onToggleBookmark: (problemId: string) => void;
   onNext?: () => void;
+  sessionStep?: { last: boolean; onComplete: (outcome: SessionOutcome) => void };
+  suppressSimilarLink?: boolean;
+  initialDraft?: QuickPracticeDraft | null;
+  onDraftChange?: (draft: QuickPracticeDraft) => void;
   followUpOrigin: FollowUpOrigin;
   followUpTrail?: FollowUpTrail;
 }
@@ -24,22 +30,38 @@ export function ProblemWorkspace({
   onRecordAttempt,
   onToggleBookmark,
   onNext,
+  sessionStep,
+  suppressSimilarLink = false,
+  initialDraft,
+  onDraftChange,
   followUpOrigin,
   followUpTrail,
 }: ProblemWorkspaceProps) {
-  const [selectedAnswer, setSelectedAnswer] = useState("");
-  const [attemptResult, setAttemptResult] = useState<ProblemAttempt | null>(null);
-  const [visibleHintCount, setVisibleHintCount] = useState(0);
-  const [showSolution, setShowSolution] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState(initialDraft?.selectedAnswer ?? "");
+  const [attemptResult, setAttemptResult] = useState<ProblemAttempt | null>(initialDraft?.attemptResult ?? null);
+  const [visibleHintCount, setVisibleHintCount] = useState(initialDraft?.visibleHintCount ?? 0);
+  const [showSolution, setShowSolution] = useState(initialDraft?.showSolution ?? false);
   const [showAnimation, setShowAnimation] = useState(false);
+  const [revealed, setRevealed] = useState(initialDraft?.revealed ?? false);
+  const [solvedBeforeReveal, setSolvedBeforeReveal] = useState(initialDraft?.solvedBeforeReveal ?? false);
+  const sessionOutcome: SessionOutcome = solvedBeforeReveal ? "solved" :
+    revealed ? "reviewed" : attemptResult ? "attempted" : "skipped";
 
   useEffect(() => {
+    // Quick-practice workspaces are keyed by question and initialize from saved state.
+    if (onDraftChange) return;
     setSelectedAnswer("");
     setAttemptResult(null);
     setVisibleHintCount(0);
     setShowSolution(false);
     setShowAnimation(false);
-  }, [problem.id]);
+    setRevealed(false);
+    setSolvedBeforeReveal(false);
+  }, [problem.id, onDraftChange]);
+
+  useEffect(() => {
+    onDraftChange?.({ selectedAnswer, attemptResult, visibleHintCount, showSolution, revealed, solvedBeforeReveal });
+  }, [onDraftChange, selectedAnswer, attemptResult, visibleHintCount, showSolution, revealed, solvedBeforeReveal]);
 
   const isBookmarked = progress.bookmarkedIds.includes(problem.id);
   const similarProblem = getSimilarProblemLink(problem.id, followUpOrigin, followUpTrail);
@@ -59,6 +81,7 @@ export function ProblemWorkspace({
     if (!selectedAnswer) return;
     const result = onRecordAttempt(problem, selectedAnswer);
     setAttemptResult(result);
+    if (result.isCorrect && !revealed) setSolvedBeforeReveal(true);
   }
 
   function resetForNext() {
@@ -67,6 +90,8 @@ export function ProblemWorkspace({
     setVisibleHintCount(0);
     setShowSolution(false);
     setShowAnimation(false);
+    setRevealed(false);
+    setSolvedBeforeReveal(false);
     onNext?.();
   }
 
@@ -116,7 +141,7 @@ export function ProblemWorkspace({
           >
             Show hint
           </Button>
-          <Button variant="secondary" onClick={() => setShowSolution((value) => !value)}>
+          <Button variant="secondary" onClick={() => { if (!showSolution) setRevealed(true); setShowSolution(!showSolution); }}>
             {showSolution ? "Hide solution" : "Show solution"}
           </Button>
         </div>
@@ -164,7 +189,7 @@ export function ProblemWorkspace({
         </section>
       )}
 
-      {similarProblem && (showSolution || attemptResult?.isCorrect) && (
+      {!suppressSimilarLink && similarProblem && (showSolution || attemptResult?.isCorrect) && (
         <SimilarProblemLink link={similarProblem} />
       )}
 
@@ -172,7 +197,7 @@ export function ProblemWorkspace({
         <button
           type="button"
           className="fmj-animation-toggle"
-          onClick={() => setShowAnimation((value) => !value)}
+          onClick={() => { if (!showAnimation) setRevealed(true); setShowAnimation(!showAnimation); }}
         >
           {showAnimation ? "Hide animated explanation" : "Play animated explanation"}
         </button>
@@ -180,7 +205,15 @@ export function ProblemWorkspace({
         {showAnimation && <Suspense fallback={<p>Loading visual explanation…</p>}><AnimationRenderer problem={problem} /></Suspense>}
       </section>
 
-      {onNext && (
+      {sessionStep && (
+        <div className="fmj-next-row">
+          <Button onClick={() => sessionStep.onComplete(sessionOutcome)}>
+            {sessionStep.last ? (sessionOutcome === "skipped" ? "Skip and finish" : "Finish set")
+              : (sessionOutcome === "skipped" ? "Skip problem" : "Next problem")}
+          </Button>
+        </div>
+      )}
+      {!sessionStep && onNext && (
         <div className="fmj-next-row">
           <Button variant="secondary" onClick={resetForNext}>
             Next problem

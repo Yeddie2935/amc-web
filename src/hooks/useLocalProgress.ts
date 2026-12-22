@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { saveQuickPracticeSession } from "../lib/quickPracticeStorage";
 import type { Problem } from "../types/amc";
 import type { ProblemAttempt, ProblemProgress } from "../types/progress";
 
@@ -30,7 +31,7 @@ function readProgress(): ProblemProgress {
 }
 
 function saveProgress(progress: ProblemProgress) {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* Keep progress in memory when browser storage is disabled. */ }
 }
 
 function unique(values: string[]) {
@@ -83,6 +84,7 @@ export function useLocalProgress(problems: Problem[]) {
   }
 
   function resetProgress() {
+    saveQuickPracticeSession(null);
     updateProgress(EMPTY_PROGRESS);
   }
 
