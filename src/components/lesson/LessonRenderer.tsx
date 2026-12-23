@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { readLessonProgress, saveLessonProgress } from "../../lib/lessonProgressStorage";
 import type {
   GeneratedProblemArtifact,
   LessonBeat,
@@ -197,6 +198,7 @@ function BeatFrame({
       data-beat-kind={beat.kind}
       data-phase={beat.phase}
       aria-current={isActive ? "step" : undefined}
+      tabIndex={isActive ? -1 : undefined}
     >
       <header className="fmj-lesson-beat-header">
         <span>{index + 1}</span>
@@ -240,18 +242,19 @@ function BeatFrame({
  * Renders declarative lesson beats in order. Beat `kind` selects the renderer;
  * pedagogical `phase` is retained as metadata and display context only.
  */
-export function LessonRenderer({
+export function LessonRenderer(props: LessonRendererProps) {
+  return <LessonSession key={props.lesson.lessonId} {...props} />;
+}
+
+function LessonSession({
   lesson,
   generatedProblemArtifacts = [],
 }: LessonRendererProps) {
-  const [progress, setProgress] = useState({
-    lessonId: lesson.lessonId,
-    completedThrough: -1,
-  });
-  const completedThrough =
-    progress.lessonId === lesson.lessonId ? progress.completedThrough : -1;
-
   const beatIds = lesson.beats.map((beat) => beat.id);
+  const [completedThrough, setCompletedThrough] = useState(() =>
+    readLessonProgress(lesson.lessonId, beatIds)
+  );
+  const storyRef = useRef<HTMLDivElement>(null);
   const hasInvalidBeatIds =
     beatIds.some((id) => typeof id !== "string" || !id.trim()) ||
     new Set(beatIds).size !== beatIds.length;
@@ -302,9 +305,16 @@ export function LessonRenderer({
             }}
           />
         </div>
+        {completedThrough >= 0 && !lessonComplete && (
+          <Button variant="secondary" onClick={() => {
+            const active = storyRef.current?.querySelector<HTMLElement>('[aria-current="step"]');
+            active?.scrollIntoView({ block: "start" });
+            active?.focus({ preventScroll: true });
+          }}>Resume lesson</Button>
+        )}
       </header>
 
-      <div className="fmj-lesson-story">
+      <div className="fmj-lesson-story" ref={storyRef}>
         {lesson.beats.slice(0, visibleThrough + 1).map((beat, index) => (
           <BeatFrame
             key={`${lesson.lessonId}-${beat.id}`}
@@ -315,13 +325,9 @@ export function LessonRenderer({
             isLast={index === lastIndex}
             generatedProblemArtifacts={generatedProblemArtifacts}
             onComplete={() => {
-              setProgress((current) => ({
-                lessonId: lesson.lessonId,
-                completedThrough:
-                  current.lessonId === lesson.lessonId
-                    ? Math.max(current.completedThrough, index)
-                    : index,
-              }));
+              const next = Math.max(completedThrough, index);
+              saveLessonProgress(lesson.lessonId, beatIds, next);
+              setCompletedThrough(next);
             }}
           />
         ))}

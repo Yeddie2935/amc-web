@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { clearLessonProgress } from "../lib/lessonProgressStorage";
 import { saveQuickPracticeSession } from "../lib/quickPracticeStorage";
 import type { Problem } from "../types/amc";
 import type { ProblemAttempt, ProblemProgress } from "../types/progress";
@@ -85,6 +86,7 @@ export function useLocalProgress(problems: Problem[]) {
 
   function resetProgress() {
     saveQuickPracticeSession(null);
+    clearLessonProgress();
     updateProgress(EMPTY_PROGRESS);
   }
 

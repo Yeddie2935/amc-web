@@ -695,6 +695,10 @@
     position: static;
   }
 
+  .fmj-bank-deep-link .fmj-bank-workspace {
+    grid-row: 1;
+  }
+
   .fmj-archive-back {
     display: inline-flex;
     align-items: center;

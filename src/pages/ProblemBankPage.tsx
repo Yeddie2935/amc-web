@@ -42,10 +42,14 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
 
   const workspaceRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (requestedId && requestedProblem && window.location.hash === "#problem-workspace") {
+    if (!requestedId || !requestedProblem) return;
+    // The deep-linked workspace is placed above the mobile filters/list.
+    // Wait for the client feature to commit before focusing the actual target.
+    const frame = requestAnimationFrame(() => {
       workspaceRef.current?.focus({ preventScroll: true });
-      workspaceRef.current?.scrollIntoView({ block: "start" });
-    }
+      workspaceRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [requestedId, requestedProblem]);
 
   const filteredProblems = useMemo(
@@ -77,7 +81,7 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
         {requestedId && !requestedProblem && <p role="alert">That problem was not found. Choose a problem from the bank below.</p>}
         {([['category', requestedCategory], ['difficulty', requestedDifficulty], ['status', requestedStatus], ['year', requestedYear]] as const).some(([key, value]) => params.has(key) && value === undefined) && <p role="alert">Some search filters were not recognized and have been ignored. Use the filters below to refine your search.</p>}
 
-        <section className="fmj-problem-bank-shell">
+        <section className={`fmj-problem-bank-shell${requestedProblem ? " fmj-bank-deep-link" : ""}`}>
           <aside className="fmj-bank-filters">
             <AdvancedProblemFilters
               problems={sampleProblems}
