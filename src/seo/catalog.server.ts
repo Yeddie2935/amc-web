@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { getReviewedWrittenSolution } from "../data/reviewedWrittenSolutions";
+import { getReviewedStatement, getReviewedWrittenSolution } from "../data/reviewedWrittenSolutions";
 import { sampleProblems } from "../data/sampleProblems";
 import { curriculumNodes } from "../data/curriculum";
 import { getLessonBundle } from "../data/lessons";
@@ -98,7 +98,7 @@ export function createCatalog() {
     }).slice(0,3).map(n => link(n.title, `/learn/${n.id}`));
     const neighbor = sampleProblems.find(q => q.year === p.year && q.problemNumber === p.problemNumber! + 1 && published.has(q.id));
     if (neighbor) related.push(problemLink(neighbor.id));
-    add("problem", `/problems/${id}`, `${p.year} AMC 8 Problem ${p.problemNumber}: Solution`, `Work through ${p.year} AMC 8 Problem ${p.problemNumber} on ${(p.subcategory ?? p.category).toLowerCase()} with a written solution, hints, and a visual explanation.`, { problem: { ...publicProblem, solutionSteps: getReviewedWrittenSolution(p) }, diagrams, related, followUpPractice, breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${p.year} AMC 8`, `/archive/${p.year}`), problemLink(id)] });
+    add("problem", `/problems/${id}`, `${p.year} AMC 8 Problem ${p.problemNumber}: Solution`, `Work through ${p.year} AMC 8 Problem ${p.problemNumber} on ${(p.subcategory ?? p.category).toLowerCase()} with a written solution, hints, and a visual explanation.`, { problem: { ...publicProblem, statement: getReviewedStatement(p), solutionSteps: getReviewedWrittenSolution(p) }, diagrams, related, followUpPractice, breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${p.year} AMC 8`, `/archive/${p.year}`), problemLink(id)] });
   }
   for (const year of publishedYears) add("year", `/archive/${year}`, `${year} AMC 8 Problems & Solutions`, `Explore all 25 ${year} AMC 8 problems in contest order. Open published worked solutions or try a question in the problem bank.`, { year, links: sampleProblems.filter(p => p.year === year).map(p => problemLink(p.id)), breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${year} AMC 8`, `/archive/${year}`)] });
   const byPath = new Map(records.map(p => [p.path, p]));
@@ -109,7 +109,7 @@ export function createCatalog() {
 export function getInteractionData(kind: string, id: string) {
   if (kind === "problems" && overrides.problemIds.includes(id)) {
     const problem = sampleProblems.find(p => p.id === id);
-    return problem && { ...problem, solutionSteps: getReviewedWrittenSolution(problem) };
+    return problem && { ...problem, statement: getReviewedStatement(problem), solutionSteps: getReviewedWrittenSolution(problem) };
   }
   if (kind !== "lessons") return undefined;
   const bundle = getLessonBundle(id);

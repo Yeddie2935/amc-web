@@ -1,4 +1,5 @@
 import type { Problem } from "../../types/amc";
+import { getReviewedStatement } from "../../data/reviewedWrittenSolutions";
 import type { DiagramInfo } from "../../seo/types";
 import { CategoryBadge } from "./CategoryBadge";
 import { DifficultyBadge } from "./DifficultyBadge";
@@ -26,7 +27,7 @@ export function ProblemStatement({ problem, showTitle = true, diagrams }: Proble
         </p>
       )}
 
-      <p className="fmj-statement-text">{problem.statement}</p>
+      <p className="fmj-statement-text">{getReviewedStatement(problem)}</p>
 
       {problem.imageUrls && problem.imageUrls.length > 0 && (
         <div className="fmj-problem-images">
