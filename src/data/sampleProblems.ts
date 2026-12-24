@@ -50700,8 +50700,8 @@ const amc2023Problems: Problem[] = [
     "choices": [
       { "label": "A", "text": "18" },
       { "label": "B", "text": "23" },
-      { "label": "C", "text": "25" },
-      { "label": "D", "text": "31" },
+      { "label": "C", "text": "28" },
+      { "label": "D", "text": "32" },
       { "label": "E", "text": "35" }
     ],
     "answer": "B",
@@ -50724,7 +50724,7 @@ const amc2023Problems: Problem[] = [
       },
       {
         "title": "Land on the nearest choice",
-        "body": "Subtracting leaves 23.4°F. The question asks which choice is closest, so compare: 23 is 0.4 away and 25 is 1.6 away.",
+        "body": "Subtracting leaves 23.4°F. The question asks which choice is closest, so compare: 23 is 0.4 away and 28 is 4.6 away.",
         "equation": "36 − 12.6 = 23.4 → 23"
       }
     ],
@@ -50862,7 +50862,7 @@ const amc2023Problems: Problem[] = [
       { "label": "B", "text": "8" },
       { "label": "C", "text": "9" },
       { "label": "D", "text": "16" },
-      { "label": "E", "text": "81" }
+      { "label": "E", "text": "18" }
     ],
     "answer": "C",
     "shortAnswer": "9",
@@ -51217,7 +51217,7 @@ const amc2023Problems: Problem[] = [
     "tags": ["AMC 8", "2023", "geometry", "circles", "area"],
     "sourceName": "2023 AMC 8",
     "license": "CC BY-NC-SA",
-    "imageUrls": ["/amc8-diagrams/2023/problem-12-nested-circles.png"],
+    "imageUrls": ["/amc8-diagrams/2023/problem-12-nested-circles-reviewed.png"],
     "needsDiagram": true
   },
   {

@@ -3,6 +3,30 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2023-03": [
+    { title: "Read the temperature and wind speed", body: "Use the given approximation with 36°F for the air temperature and 18 mph for wind speed.", equation: "wind chill = 36 − 0.7 × 18" },
+    { title: "Multiply before subtracting", body: "For each additional mile per hour of wind, the estimate decreases by 0.7°F." },
+    { title: "Calculate the wind adjustment", body: "Multiply 0.7 by 18 to find how much colder it feels.", equation: "0.7 × 18 = 12.6" },
+    { title: "Choose the nearest value", body: "Subtract 12.6 from 36. The result is 23.4°F, closest to 23°F among the listed options.", equation: "36 − 12.6 = 23.4 ≈ 23" },
+  ],
+  "amc8-2023-06": [
+    { title: "Place one digit in each box", body: "There are two bases and two exponents, and exactly one of the four digits is zero." },
+    { title: "A zero base makes the product zero", body: "If zero is in a base, its exponent must be positive. That factor is zero, making the entire product zero.", equation: "0² × 2³ = 0" },
+    { title: "Use zero as an exponent", body: "Any of the nonzero bases raised to zero gives 1. The other factor uses two of the remaining digits 2, 2, and 3.", equation: "2³ × 2⁰ = 8" },
+    { title: "Compare all remaining powers", body: "The only distinct possibilities for the other factor are 2², 2³, and 3². Their values are 4, 8, and 9. So the maximum is 9, achieved by using all four digits in 3² × 2⁰.", equation: "3² × 2⁰ = 9" },
+  ],
+  "amc8-2023-17": [
+    { title: "Label the vertices of Q", body: "Name its top vertex Z, bottom-left X, and bottom-right Y. In a regular octahedron each vertex has one opposite vertex, denoted −X, −Y, or −Z. Every triangular face contains one vertex from each opposite pair." },
+    { title: "Follow the triangles as the net folds", body: "Crossing a shared edge keeps its two vertices and replaces the third by its opposite. Starting at Q with X, Y, Z, face 6 has X, −Y, Z; face 5 has X, −Y, −Z; face 4 has −X, −Y, −Z." },
+    { title: "Continue around the net", body: "Face 3 uses −X, Y, −Z. Face 1 uses −X, Y, Z. So face 1 and Q share the edge YZ, while face 6 and Q share XZ." },
+    { title: "Find the face on the right", body: "The edge YZ is Q's right-hand edge in the flat net. On folding, face 1 closes against that edge, making it the face to the right of Q. Face 2 closes across the remaining base edge.", equation: "Face 1" },
+  ],
+  "amc8-2023-22": [
+    { title: "Express the terms using the first two", body: "Let the first two positive integers be A and B. The next four terms are AB, AB², A²B³, and A³B⁵.", equation: "A³B⁵ = 4000" },
+    { title: "Factor the target", body: "Every prime factor of A or B must appear in 4000. Factor 4000 into powers of 2 and 5.", equation: "4000 = 2⁵ × 5³" },
+    { title: "Match the prime exponents", body: "For the prime 2, if it appears a times in A and b times in B, then 3a + 5b = 5. The only nonnegative integer solution is a = 0, b = 1. For the prime 5, 3a + 5b = 3 has only a = 1, b = 0. Thus A = 5 and B = 2.", equation: "A = 5, B = 2" },
+    { title: "Check the sequence", body: "Multiply consecutive terms to build 5, 2, 10, 20, 200, 4000. The sixth term is correct, and the first is 5.", equation: "5, 2, 10, 20, 200, 4000" },
+  ],
   "amc8-2026-12": [
     { title: "Start with the sum of 10", body: "The two digits on the left edge marked 10 must be 4 and 6, because each digit from 1 through 6 can be used only once." },
     { title: "Rule out one placement", body: "If the bottom-left circle contained 4, its neighbor along the base would also have to be 4 to make the sum 8. Repeating a digit is not allowed. Therefore the bottom-left circle is 6 and the circle above it on the left is 4.", equation: "8 − 4 = 4 (a repeated digit)" },

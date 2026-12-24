@@ -27,7 +27,7 @@ export function LicensePage() {
           </p>
           <p>
             This site uses AMC problem content for non-commercial educational
-            purposes, with attribution. Problem material is formatted for the web;
+            purposes, with attribution. Problem material is formatted for the web, and some diagrams are redrawn for clarity;
             adapted AMC material remains under CC BY-NC-SA 4.0. This website is not affiliated with or
             endorsed by the Mathematical Association of America.
           </p>
