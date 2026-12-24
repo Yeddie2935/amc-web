@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { Problem } from "../../types/amc";
+import { getReviewedWrittenSolution } from "../../data/reviewedWrittenSolutions";
 import type { QuickPracticeDraft } from "../../lib/quickPracticeStorage";
 import type { SessionOutcome } from "../../lib/starterPractice";
 import type { ProblemAttempt, ProblemProgress } from "../../types/progress";
@@ -178,7 +179,7 @@ export function ProblemWorkspace({
           </p>
 
           <ol className="fmj-solution-steps">
-            {problem.solutionSteps.map((step, index) => (
+            {getReviewedWrittenSolution(problem).map((step, index) => (
               <li key={`${step.title}-${index}`}>
                 <h4>{step.title}</h4>
                 <p>{step.body}</p>

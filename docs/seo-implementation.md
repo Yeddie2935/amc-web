@@ -97,3 +97,7 @@ Analytics page views remain enabled. Custom learning events are deferred until a
 ## Publishing future content
 
 Add or update the existing content record, review its mathematics, then update the explicit pilot ID list and review notes. Diagram-dependent publications require corresponding descriptions. Build validation rejects missing records, malformed paths, duplicate routes, missing diagram descriptions, and broken internal links. Related content and year hubs derive from the published inventory. For a new lesson ID, also add its lowercase alias to `vercel.json`; validation catches omissions. Never manually maintain a second sitemap or change an old lesson's status merely to alter search eligibility.
+
+## December 23, 2026 candidate: complete the 2026 exam
+
+The three omitted problems were independently solved and their existing diagrams checked. The verified answers match the bank: #12 D (5), #15 A (4), #17 A (2). Reviewed diagram descriptions and written proofs are provided separately from the original animation and problem data. #12 rules out the repeated 4 using the edge marked 8; #15 proves the three-cube case impossible before constructing the 2 × 2 arrangement; #17 uses the three allowed neighbor pairs to give exactly two orders. No official answer key was located during this review. This candidate completes the 2026 directory if approved, with 28 dedicated problem pages site-wide. The other years remain unchanged. Preview builds must still be noindex; production release remains subject to owner approval.
