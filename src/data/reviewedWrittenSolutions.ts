@@ -3,6 +3,24 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2022-04": [
+    { title: "Identify the two reflection lines", body: "Treat their intersection as the origin. The horizontal line p is the x-axis, and the diagonal line q is y = x. The upright M begins in the region above q and right of the vertical axis." },
+    { title: "Reflect each point across q", body: "For reflection in y = x, swap the coordinates of every point of the letter. A point (x, y) moves to (y, x). The M moves to the wedge between q and the horizontal line." },
+    { title: "Reflect each point across p", body: "Reflect the intermediate point across the horizontal axis: its horizontal coordinate stays fixed, and its vertical coordinate changes sign.", equation: "(x, y) → (y, x) → (y, −x)" },
+    { title: "Recognize the clockwise quarter-turn", body: "The final transformation (x, y) → (y, −x) rotates the entire letter 90 degrees clockwise. Its top faces right, and it lies in the lower-right quadrant. Compare the orientation of the two candidates there: E shows this clockwise rotation." },
+  ],
+  "amc8-2022-15": [
+    { title: "Price per ounce is a slope", body: "For any plotted point, divide its price by its weight. On this scatter plot that is the slope of the ray from the origin to that point.", equation: "unit price = price / weight" },
+    { title: "Keep the cheapest jar at each weight", body: "At a fixed weight, the lowest dot gives the smallest price per ounce. The weights shown are 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5 and 5 ounces." },
+    { title: "Compare the whole scatter plot", body: "The minimum prices at those weights are approximately $1.20, $2.10, $2.00, $2.70, $2.50, $3.80, $3.90, $4.75 and $4.50 respectively. Dividing each by its own weight shows the shallowest ray from the origin meets the dot at 3 ounces." },
+    { title: "Choose the best value", body: "The three-ounce jar costs about $0.83 per ounce. The lowest price per ounce for five ounces is $0.90, and the other weights are all higher than $0.83. So the requested weight is 3 ounces.", equation: "2.50 / 3 ≈ 0.83" },
+  ],
+  "amc8-2022-19": [
+    { title: "Count the scores below 85", body: "There are 2 scores of 65, 2 of 70, 4 of 75 and 5 of 80. These 13 scores are below 85. The other seven are already at least 85.", equation: "2 + 2 + 4 + 5 = 13" },
+    { title: "Bound the two middle scores", body: "Each score can increase by at most 5. The 13 scores originally at or below 80 therefore remain at or below 85. In particular, the 11th score is at most 85, so a median of 85 requires both the 10th and 11th scores to equal 85." },
+    { title: "At least four scores must cross the threshold", body: "To make the 10th score at least 85, there must be at most 9 scores below 85. Only students initially scoring 80 can move from below 85 to 85 with a five-point increase. With at most three increases, at least 10 scores are still below 85 and the median is less than 85.", equation: "13 − 9 = 4" },
+    { title: "Four increases suffice", body: "Raise four of the five 80s to 85. There are now exactly nine scores below 85 and six scores equal to 85. Both middle positions are 85, so the median is 85 and four students are enough.", equation: "(85 + 85) / 2 = 85" },
+  ],
   "amc8-2023-03": [
     { title: "Read the temperature and wind speed", body: "Use the given approximation with 36°F for the air temperature and 18 mph for wind speed.", equation: "wind chill = 36 − 0.7 × 18" },
     { title: "Multiply before subtracting", body: "For each additional mile per hour of wind, the estimate decreases by 0.7°F." },
@@ -137,7 +155,10 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
   return reviewed[problem.id] ?? problem.solutionSteps;
 }
 
-// Text transcription of the words in the existing licensed #2 diagram.
+// Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2022-08") return "What is the value of (1/3) × (2/4) × (3/5) × ⋯ × (18/20) × (19/21) × (20/22)?";
+  if (problem.id === "amc8-2022-12") return problem.statement + " Spinner A is on the left, and Spinner B is on the right; each has four equally sized sectors.";
+  if (problem.id === "amc8-2022-22") return problem.statement.replace("the bus and Zia start at the same time toward the library", "the bus and Zia leave their respective stops at the same time toward the library");
   return problem.id === "amc8-2025-02" ? "The table below shows the ancient Egyptian hieroglyphs that were used to represent different numbers. For example, the number 32 is represented by three arches and two strokes. What number is represented by the combination of hieroglyphs shown below?" : problem.statement;
 }
