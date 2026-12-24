@@ -70,6 +70,43 @@ const reviewed: Partial<Record<string, SolutionStep[]>> = {
     { title: "Eliminate roots with composite neighbors", body: "For k = 40, 50, 70, 80, 90, or 100, at least one of k − 1 and k + 1 is composite: 39 = 3 × 13; 49 = 7 × 7; 69 = 3 × 23; 81 = 9 × 9; 91 = 7 × 13; or 99 = 9 × 11." },
     { title: "Check the remaining candidate", body: "For k = 60, both 59 and 61 are prime: neither is divisible by 2, 3, 5, or 7, the only primes below their square roots. The number 3599 meets all three requirements. There is exactly one.", equation: "60² − 1 = 3599 = 59 × 61" },
   ],
+  "amc8-2024-06": [
+    { title: "Compare the ends and middle separately", body: "All four rinks have the same shape. Path P follows the perimeter. Paths S and Q follow the same curved ends but cross the rectangular middle. Path R keeps the straight sides and cuts across parts of the curved ends." },
+    { title: "R is shorter than P", body: "The straight sides have equal length in P and R. A straight chord between two points on a curve is shorter than the arc between those same points. R replaces portions of the two curved ends with straight cuts, so R is shorter than P.", equation: "R < P" },
+    { title: "P is shorter than S", body: "Their curved ends are equal. S replaces each straight vertical traverse of the middle with a diagonal across the rink. Each diagonal is longer because it covers the same vertical distance and a positive horizontal distance.", equation: "P < S" },
+    { title: "S is shorter than Q", body: "Their curved ends are equal too. Each full-height diagonal in S corresponds to two half-height diagonals in Q. Two half-height diagonals have the same total length as the hypotenuse of a right triangle with full height and twice the rink width. That hypotenuse is longer than S’s diagonal, whose horizontal leg is only one rink width.", equation: "S < Q" },
+    { title: "Combine the comparisons", body: "Each comparison is strict, so the order from shortest to longest is R, P, S, Q.", equation: "R < P < S < Q" },
+  ],
+  "amc8-2024-07": [
+    { title: "The one-by-four tiles must lie horizontally", body: "The board has only three rows, so a four-square strip cannot stand vertically. A two-by-two tile and a horizontal one-by-four tile each cover four cells.", equation: "3 × 7 = 21 cells" },
+    { title: "Each row needs an odd number of single tiles", body: "A two-by-two tile covers two cells in a row and a strip covers four. Either contribution is even. A row has seven cells, so the remaining cells in that row must be odd in number, at least one. Across three rows we need at least three singles." },
+    { title: "Use the total area", body: "Every larger tile covers exactly four cells, so after covering twenty-one cells the number of single tiles must leave a remainder of one when divided by four. The first such number at least three is five.", equation: "21 − 4k = 1, 5, 9, …" },
+    { title: "Construct a layout with exactly five", body: "Place a two-by-two square in the upper-left corner and another in the lower-right. Put a strip in top-row columns 3–6 and another in bottom-row columns 2–5. They do not overlap. This leaves one single in the top row, three in the middle, and one in the bottom.", equation: "21 − 4 × 4 = 5" },
+  ],
+  "amc8-2024-13": [
+    { title: "Track the bunny's height", body: "Write U for up and D for down. Buzz starts and ends at height zero, cannot go below ground, and makes six hops." },
+    { title: "Three ups and three downs", body: "The number of up hops must equal the number of down hops, so there are three of each. The first hop is U; the last is D. Count the possibilities according to the second hop." },
+    { title: "Second hop is D or U", body: "If the first two hops are UD, the remaining four hops return to ground without going below it. They can only be UDUD or UUDD, giving two possibilities. If the first two hops are UU, the third can be U (forcing UUU DDD) or D (leaving one U and two D, which must finish as UDD or DUD). This gives three more." },
+    { title: "List all five sequences", body: "The complete list is UDUDUD, UDUUDD, UUUDDD, UUDUDD, and UUDDUD. Check that each stays at or above ground after every hop. The cases cannot overlap because their prefixes differ.", equation: "2 + 3 = 5 ways" },
+  ],
+  "amc8-2024-15": [
+    { title: "Write the repeated blocks as products", body: "FLYFLY is the three-digit number FLY multiplied by 1000, plus another FLY. The same holds for BUGBUG.", equation: "FLYFLY = 1001 × FLY; BUGBUG = 1001 × BUG" },
+    { title: "Cancel the shared factor", body: "Divide both sides by 1001. Maximizing the original six-digit number is equivalent to maximizing its three-digit block.", equation: "8 × FLY = BUG" },
+    { title: "Test the largest possible block", body: "BUG is at most 999. Since 8 × 125 = 1000, FLY is at most 124. But 8 × 124 = 992 repeats the digit 9 within BUG; it also shares digit 2 with FLY. Either violates distinctness.", equation: "124 × 8 = 992" },
+    { title: "The next block works", body: "123 × 8 = 984, and all six digits 1, 2, 3, 9, 8, 4 are distinct. So 123 is the largest possible FLY, and BUG is 984.", equation: "123 + 984 = 1107" },
+  ],
+  "amc8-2024-20": [
+    { title: "Group vertices by distance from P", body: "Let s be the cube's side length. Q, S and W are one edge from P (distance s). V, R and T are each a face diagonal from P (distance s√2). U is the only space-diagonal vertex (distance s√3)." },
+    { title: "Rule out edges and space diagonals", body: "The three edge-neighbors of P lie in three perpendicular directions. Any two of Q, S and W are separated by a face diagonal, not an edge, so none can make an equilateral triangle of side s with P. The space-diagonal length cannot work because only one vertex is that far from P." },
+    { title: "The face diagonals work", body: "Each pair of V, R and T differs along exactly two of the cube's perpendicular directions, so each pair is also a face diagonal. Together with P, these four vertices form a regular tetrahedron.", equation: "PV = PR = PT = VR = VT = RT = s√2" },
+    { title: "Choose any two of the three", body: "The three equilateral triangles containing P are PVR, PVT and PRT. The triangle VRT does not contain P and is excluded.", equation: "3 triangles" },
+  ],
+  "amc8-2024-23": [
+    { title: "Start with the illustrated segment", body: "The example moves two units right and four down. It begins at a grid corner and immediately enters the first cell. It passes through the interior grid corner (1, 2), crossing both a vertical and a horizontal line at once." },
+    { title: "Count crossings between the endpoints", body: "After entering its first cell, the segment crosses one interior vertical grid line and three interior horizontal lines. At the corner crossing, count the two simultaneous crossings only once because the segment enters only one new cell. Cells merely touched at a corner are not colored.", equation: "1 + 1 + 3 − 1 = 4 cells" },
+    { title: "Break the long segment into identical short ones", body: "The long segment moves 3000 units right and 5000 up. Since their greatest common divisor is 1000, it consists of 1000 copies of a segment moving 3 right and 5 up, joined at grid corners. Because 3 and 5 have no common factor greater than 1, no such short segment meets a corner in its interior. It therefore enters one cell and crosses two vertical and four horizontal lines separately.", equation: "1 + 2 + 4 = 7 cells per copy" },
+    { title: "Add the copies", body: "Each short segment ends where the next starts, at a corner. They color distinct cells because every copy moves into the next block of three columns and five rows. Multiply the seven cells by one thousand.", equation: "1000 × 7 = 7000 cells" },
+  ],
 };
 
 export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
