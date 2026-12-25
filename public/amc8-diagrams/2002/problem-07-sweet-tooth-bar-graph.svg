@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 390" role="img" aria-label="Bar graph showing candy preferences A through E with heights 6, 8, 4, 2, and 5">
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="390" viewBox="0 0 520 390" role="img" aria-label="Bar graph showing candy preferences A through E with heights 6, 8, 4, 2, and 5">
   <style>.axis{stroke:#111;stroke-width:3}.grid{stroke:#555;stroke-width:1}.bar{fill:#111}.txt{font:22px serif;fill:#111}.title{font:30px serif;fill:#111}</style>
   <text x="260" y="36" text-anchor="middle" class="title">SWEET TOOTH</text>
   <g transform="translate(95,65)">

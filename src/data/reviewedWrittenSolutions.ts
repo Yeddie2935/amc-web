@@ -3,6 +3,27 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2002-01": [
+    {"title":"Find the upper bound","body":"Each line meets a circle in at most two points. Two distinct lines meet each other in at most one point, so the total cannot exceed 2+2+1=5."},
+    {"title":"Achieve all five intersections","body":"Choose two lines crossing inside the circle, for example two perpendicular diameters. Each crosses the circumference at two distinct points, and the lines cross at the center, a fifth distinct point."},
+  ],
+  "amc8-2002-15": [
+    {"title":"Divide A and B horizontally","body":"A consists of a 1-by-2 rectangle above a trapezoid one unit high with bases 2 and 4, for area 2+3=5. B consists of a 4-by-1 rectangle and two half-unit triangles, for area 4+1=5."},
+    {"title":"Divide C and D vertically","body":"C has a width-one strip between two parallel diagonal edges of height 3, and a width-two strip between two rising parallel edges of vertical separation 1, giving 3+2=5. D's three width-one strips are a rectangle of area 1 and trapezoids of areas (2+1)/2 and (1+3)/2, totaling 4.5."},
+    {"title":"Divide E vertically","body":"E has a left triangle of area 1/2, a middle width-one trapezoid with vertical sides 4 and 3, and a right width-one trapezoid with vertical sides 1 and 2.","equation":"1/2 + (4+3)/2 + (1+2)/2 = 5.5"},
+    {"title":"Compare all five","body":"E has area 5.5 square units, greater than the other polygons."},
+  ],
+  "amc8-2002-22": [
+    {"title":"Start with six separate cubes","body":"Each cube has six square-inch faces, so before assembling them the total area is 36."},
+    {"title":"Count face-to-face joins","body":"The central stack of three cubes has two joins. The cube on the right touches its middle cube, adding one. The two other bottom-layer cubes connect to each other and the base cube, adding two more. Exactly five joins hide two square-inch faces each."},
+    {"title":"Subtract the hidden faces","body":"The exposed area, including bottom faces, is 36−2×5=26 square inches."},
+  ],
+  "amc8-2002-23": [
+    {"title":"Find a complete repeating region","body":"Use a six-by-six square block centered on one four-pointed dark shape, whose tips touch the midpoints of all four block edges. The surrounding pattern repeats in these blocks."},
+    {"title":"Find the shaded area","body":"Each horizontal or vertical arm consists of a 4-by-2 rectangle and two triangles of base 2 and height 1, so one arm covers 8+1+1=10 tile areas."},
+    {"title":"Correct the overlap","body":"The arms share the central 2-by-2 square, counted twice. The shaded area is 10+10−4=16."},
+    {"title":"Compute the fraction","body":"The four three-by-three quadrants of this block are mirror images and each has dark area 16/4=4 out of 9. The repeated pattern and the matching corners allow the entire floor to be partitioned into such quadrants, giving 4/9."},
+  ],
   "amc8-2003-13": [
     {"title":"Relate red faces to neighboring cubes","body":"Each cube has six faces. Exactly four are painted precisely when two faces touch other cubes."},
     {"title":"Count the bottom layer","body":"The base is a four-by-three rectangular ring with the two interior cells empty. Its ten cubes each touch exactly two neighbors in that ring."},
@@ -609,6 +630,7 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2002-14") return "A merchant offers a large group of items at 30% off. Later, the merchant takes 20% off these sale prices and claims the final price is 50% off the original price. What is the total discount?";
   if (problem.id === "amc8-2003-10") return "Problems 8, 9 and 10 use the same cookie-shape data. Four friends, Art, Roger, Paul and Trisha, bake cookies of the same thickness. Art's cookies are trapezoids, Roger's are rectangles, Paul's are parallelograms, and Trisha's are triangles, as shown. Each friend uses the same amount of dough, and Art makes exactly 12 cookies. How many cookies will be in one batch of Trisha's cookies?";
   if (problem.id === "amc8-2003-12") return "When a fair six-sided die is tossed on a table top, the bottom face cannot be seen. What is the probability that the product of the numbers on the five visible faces is divisible by 6?";
   if (problem.id === "amc8-2003-18") return "Each of the twenty dots on the graph represents one of Sarah's classmates. Classmates who are friends are connected with a line segment. For her birthday party, Sarah is inviting only her friends and those classmates who are friends with at least one of her friends. How many classmates will not be invited to Sarah's party?";
