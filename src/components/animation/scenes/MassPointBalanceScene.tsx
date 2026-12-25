@@ -384,7 +384,7 @@ export function MassPointBalanceScene({ problem, step, totalSteps }: AnimatedSce
             transition={{ delay: 1.1 }}
             style={{ fontFamily: numberFont, fontSize: 11.5, fontWeight: 700, color: BAD, textAlign: "center" }}
           >
-            reading the ratio backwards (AD:DC = {dcNum}:{adNum}) gives {tidy(swapEBF)} — choice {trapLetter}, not this problem's D
+            reading the ratio backwards (AD:DC = {dcNum}:{adNum}) gives {tidy(swapEBF)} — choice {trapLetter}, instead of the correct choice {problem.answer}
           </motion.span>
         )}
       </AnimatePresence>

@@ -3,6 +3,31 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2019-13": [
+    { title: "Write the two-digit palindromes", body: "A two-digit palindrome repeats the same digit. If that digit is d, its value is 10d + d, or 11d. The possible digits are 1 through 9.", equation: "11, 22, 33, …, 99" },
+    { title: "Every possible sum is divisible by 11", body: "All three distinct palindromes are multiples of 11, so their sum is also a multiple of 11. This is a necessary condition for the number N." },
+    { title: "Start with the first three-digit multiple of 11", body: "No number from 100 through 109 is divisible by 11. The next number is 110, and it can be formed from three distinct two-digit palindromes.", equation: "110 = 11 + 22 + 77" },
+    { title: "Check that 110 meets every condition", body: "110 is not a palindrome because its first and last digits differ. Since none of the smaller three-digit numbers could be a sum of three palindromes, 110 is the least possible N." },
+    { title: "Add its digits", body: "Finally, add the three digits of N.", equation: "1 + 1 + 0 = 2" },
+  ],
+  "amc8-2019-19": [
+    { title: "Count the head-to-head games", body: "The three leading teams play 18 games in total against the three bottom teams (three top teams, three bottom teams, two meetings per pair). The top teams also play six games against one another." },
+    { title: "Find the maximum points available", body: "A decisive game gives three total points, and a draw gives just two. So the three top teams can collect at most three points per game against the bottom teams and at most three combined points per game among themselves.", equation: "18 × 3 + 6 × 3 = 72" },
+    { title: "Use the three-way tie", body: "The three leaders end with equal points. Since together they can have at most 72, each has at most 24.", equation: "72 / 3 = 24" },
+    { title: "Construct a tournament reaching the bound", body: "Have every top team win all six games against bottom teams. Between any two top teams, let each win one of their two games. Each top team then earns 18 + 6 = 24 points. Let each pair of bottom teams split their two games with one win apiece; each gets only six points. Thus a three-way tie at 24 is possible.", equation: "18 + 6 = 24" },
+  ],
+  "amc8-2019-20": [
+    { title: "Solve the outer squared equation", body: "If the square of a real expression equals 16, that expression must equal 4 or −4. Apply this to x² − 5.", equation: "x² − 5 = 4 or x² − 5 = −4" },
+    { title: "Solve each branch", body: "Adding 5 to each equation gives x² = 9 or x² = 1. Each equation has two distinct real solutions because its right-hand side is positive.", equation: "x = ±3 or x = ±1" },
+    { title: "Check all four values", body: "For x = 3 or −3, x² = 9 and the expression equals (9 − 5)² = 16. For x = 1 or −1, x² = 1 and the expression equals (1 − 5)² = 16." },
+    { title: "Count the distinct real solutions", body: "The two branches exhaust the possibilities for x² − 5, and they give disjoint pairs. The four values −3, −1, 1, 3 are therefore exactly the real solutions.", equation: "4 solutions" },
+  ],
+  "amc8-2019-24": [
+    { title: "Find the areas on either side of BD", body: "Triangles ABD and CBD have bases AD and DC on the same line, and share the altitude from B. Their areas are in the ratio 1 to 2, so ABD has area 120 and CBD has area 240.", equation: "[ABD] = 120, [CBD] = 240" },
+    { title: "Use E as the midpoint", body: "Since E is the midpoint of BD, BE and ED have equal lengths. From A, these bases give two equal-area triangles: ABE and ADE, each of area 60. From C, triangles CBE and CDE each have area 120.", equation: "[ABE] = 60; [CBE] = 120" },
+    { title: "Compare the triangles on AF", body: "The area of AEC is [ADE] + [CDE] = 60 + 120 = 180. Triangles ABE and ACE share base AE and have altitudes in the ratio BF:FC, since B and C lie on the same line through F. Thus BF:FC = [ABE]:[ACE] = 60:180 = 1:3. This is the ratio shown by the balance-point illustration.", equation: "BF:FC = 1:3" },
+    { title: "Solve for the small triangle", body: "Triangles ABF and ABC share an altitude from A to BC, so [ABF] = (1/4) × 360 = 90. Since E lies on AF, subtract triangle ABE from triangle ABF to get EBF.", equation: "[EBF] = 90 − 60 = 30" },
+  ],
   "amc8-2020-03": [
     { title: "Find the garden's area", body: "The whole rectangular garden is planted, so multiply the two side lengths to find the number of square feet of soil.", equation: "6 × 8 = 48 square feet" },
     { title: "Count the strawberry plants", body: "Each square foot holds four plants. Multiply the area by four plants per square foot.", equation: "48 × 4 = 192 plants" },
@@ -169,6 +194,8 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2019-17") return "What is the value of the product ((1 × 3)/(2 × 2)) × ((2 × 4)/(3 × 3)) × ((3 × 5)/(4 × 4)) × ⋯ × ((97 × 99)/(98 × 98)) × ((98 × 100)/(99 × 99))?";
+  if (problem.id === "amc8-2019-22") return problem.statement.replace("lowered the new price by the same amount", "decreased the new price by the same percent");
   if (problem.id === "amc8-2020-22") return "A machine transforms a positive integer N into N/2 if N is even, or 3N + 1 if N is odd. For example, six successive applications starting at 7 give 7 → 22 → 11 → 34 → 17 → 52 → 26. When the same six-step process is applied to a different starting value of N, the final output is 1. What is the sum of all such positive integers N?";
   if (problem.id === "amc8-2022-08") return "What is the value of (1/3) × (2/4) × (3/5) × ⋯ × (18/20) × (19/21) × (20/22)?";
   if (problem.id === "amc8-2022-12") return problem.statement + " Spinner A is on the left, and Spinner B is on the right; each has four equally sized sectors.";

@@ -46522,7 +46522,7 @@ const amc2019Problems: Problem[] = [
     "statement": "The eighth grade class at Lincoln Middle School has 93 students. Each student takes a math class or a foreign language class or both. There are 70 eighth graders taking a math class, and there are 54 eighth graders taking a foreign language class. How many eighth graders take only a math class and not a foreign language class?",
     "choices": [
       { "label": "A", "text": "16" },
-      { "label": "B", "text": "53" },
+      { "label": "B", "text": "23" },
       { "label": "C", "text": "31" },
       { "label": "D", "text": "39" },
       { "label": "E", "text": "70" }

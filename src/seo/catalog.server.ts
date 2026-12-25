@@ -87,8 +87,19 @@ export function createCatalog() {
     const { animation, animationFrames, ...publicProblem } = p;
     const descriptions = overrides.diagramDescriptions[id as keyof typeof overrides.diagramDescriptions];
     const diagrams = (p.imageUrls ?? []).map((url, i) => {
-      if (!/^\/amc8-diagrams\/[\w/-]+\.png$/.test(url) || !descriptions?.[i]) throw new Error(`Missing reviewed diagram description: ${id}`);
+      if (!/^\/amc8-diagrams\/[\w/-]+\.(?:png|svg)$/.test(url) || !descriptions?.[i]) throw new Error(`Missing reviewed diagram description: ${id}`);
       const bytes = readFileSync(resolve("public", url.slice(1)));
+      if (url.endsWith(".svg")) {
+        // Existing, reviewed SVGs are served as image assets, not inline markup.
+        // Require explicit positive intrinsic dimensions on their root element.
+        const root = bytes.toString("utf8").match(/<svg\b[^>]*>/)?.[0];
+        const width = Number(root?.match(/\swidth="([0-9]+)"/)?.[1]);
+        const height = Number(root?.match(/\sheight="([0-9]+)"/)?.[1]);
+        if (!root || !Number.isSafeInteger(width) || width <= 0 || !Number.isSafeInteger(height) || height <= 0) {
+          throw new Error(`Invalid diagram SVG dimensions: ${url}`);
+        }
+        return { alt: descriptions[i], width, height };
+      }
       if (bytes.toString("hex", 0, 8) !== "89504e470d0a1a0a") throw new Error(`Invalid diagram PNG: ${url}`);
       return { alt: descriptions[i], width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
     });
