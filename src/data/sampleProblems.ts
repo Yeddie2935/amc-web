@@ -36400,7 +36400,7 @@ const amc2014Problems: Problem[] = [
     "category": "Logic",
     "subcategory": "Logic with primes",
     "difficulty": 5,
-    "statement": "Three members of the Euclid Middle School girls' softball team have 2-digit prime uniform numbers. Ashley says the sum of Brittany's and Caitlin's numbers is today's date. Brittany says the sum of Ashley's and Caitlin's numbers is her birthday earlier this month. Caitlin says the sum of Ashley's and Brittany's numbers is her birthday later this month. What number does Caitlin wear?",
+    "statement": "Three members of the Euclid Middle School girls' softball team have 2-digit prime uniform numbers. Ashley says the sum of Bethany's and Caitlin's numbers is today's date. Bethany says the sum of Ashley's and Caitlin's numbers is her birthday earlier this month. Caitlin says the sum of Ashley's and Bethany's numbers is her birthday later this month. What number does Caitlin wear?",
     "choices": [
       {
         "label": "A",
@@ -36436,7 +36436,7 @@ const amc2014Problems: Problem[] = [
       },
       {
         "title": "Use the order of dates",
-        "body": "Brittany's date is earlier, Ashley's is today, and Caitlin's is later, so Caitlin's corresponding sum is the largest."
+        "body": "Bethany's date is earlier, Ashley's is today, and Caitlin's is later, so Caitlin's corresponding sum is the largest."
       },
       {
         "title": "Identify Caitlin's number",
@@ -36465,7 +36465,7 @@ const amc2014Problems: Problem[] = [
       "data": {
         "minJersey": 10,
         "maxDate": 31,
-        "names": ["Ashley", "Brittany", "Caitlin"]
+        "names": ["Ashley", "Bethany", "Caitlin"]
       }
     },
     "tags": [
@@ -36659,7 +36659,7 @@ const amc2014Problems: Problem[] = [
     "sourceName": "2014 AMC 8",
     "license": "CC BY-NC-SA",
     "imageUrls": [
-      "/amc8-diagrams/2014/problem-25-highway-semicircles.png"
+      "/amc8-diagrams/2014/problem-25-highway-semicircles-reviewed.svg"
     ],
     "needsDiagram": true
   }

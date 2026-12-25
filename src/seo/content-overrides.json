@@ -76,10 +76,22 @@
     "amc8-2015-13", "amc8-2015-14", "amc8-2015-15", "amc8-2015-16",
     "amc8-2015-17", "amc8-2015-18", "amc8-2015-19", "amc8-2015-20",
     "amc8-2015-21", "amc8-2015-22", "amc8-2015-23", "amc8-2015-24",
-    "amc8-2015-25"
+    "amc8-2015-25",
+    "amc8-2014-01", "amc8-2014-02", "amc8-2014-03", "amc8-2014-04",
+    "amc8-2014-05", "amc8-2014-06", "amc8-2014-07", "amc8-2014-08",
+    "amc8-2014-09", "amc8-2014-10", "amc8-2014-11", "amc8-2014-12",
+    "amc8-2014-13", "amc8-2014-14", "amc8-2014-15", "amc8-2014-16",
+    "amc8-2014-17", "amc8-2014-18", "amc8-2014-19", "amc8-2014-20",
+    "amc8-2014-21", "amc8-2014-22", "amc8-2014-23", "amc8-2014-24",
+    "amc8-2014-25"
   ],
   "pilotReview": {"status": "implementation-reviewed", "date": "2026-09-22", "notes": "docs/seo-implementation.md"},
   "diagramDescriptions": {
+    "amc8-2014-09": ["Triangle ABC, with A, D and C lying left to right on a horizontal segment. B is above and to the right of D. Segment BD joins B to D, and angle BCD is labeled 70 degrees."],
+    "amc8-2014-14": ["Rectangle ABCD at left, with top edge AD labeled 6 and left edge AB labeled 5. Right triangle DCE attaches along the rectangle's right edge DC, with E to the right of C and B, C, E collinear. The right angle is at C."],
+    "amc8-2014-15": ["Circle centered at O with twelve evenly spaced labels A through L clockwise. Segment AG passes through O. Radii OE and OI and chords AE and IG are drawn. Angle x is EAO at A; angle y is OGI at G."],
+    "amc8-2014-20": ["Rectangle ABCD, with A bottom left, B top left, C top right and D bottom right. AD is labeled 5 and CD 3. Full circles centered at A, B and C have radii 1, 2 and 3; neighboring circles touch on rectangle sides."],
+    "amc8-2014-25": ["A straight highway between two parallel boundary lines with a dashed centerline halfway between them. The bicycle path comprises successive semicircular arcs on alternating sides of the centerline, touching the upper and lower highway boundaries in turn."],
     "amc8-2015-02": ["Regular octagon ABCDEFGH with B at the top, then C, D, E, F, G, H, A counterclockwise. O is its center and X lies halfway along side AB. The polygon O-X-B-C-D-E is shaded gray."],
     "amc8-2015-12": ["Cube in perspective. The top face is A-B-F-E and the bottom face D-C-G-H, with corresponding vertical edges AD, BC, FG, and EH."],
     "amc8-2015-18": ["A five-row, five-column square grid. The corner entries are 1 at top left, 25 at top right, 17 at bottom left, and 81 at bottom right. The middle cell in row 3, column 3 contains X; all other cells are blank."],

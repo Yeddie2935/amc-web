@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1014" height="312" viewBox="0 0 1014 312" role="img" aria-label="Alternating semicircular bicycle path between highway boundaries">
+<rect width="1014" height="312" fill="white"/>
+<defs><clipPath id="road"><rect x="34" y="24" width="944" height="270"/></clipPath></defs>
+<g fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round">
+<path d="M34 24H978 M34 294H978"/>
+<path d="M34 159H978" stroke-dasharray="12 8" stroke-width="1.8"/>
+<path clip-path="url(#road)" d="M-169 159 A135 135 0 0 0 101 159 A135 135 0 0 1 371 159 A135 135 0 0 0 641 159 A135 135 0 0 1 911 159 A135 135 0 0 0 1181 159"/>
+</g></svg>

@@ -3,6 +3,39 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2014-02": [
+    {"title":"Bound the fewest coins","body":"No single available coin is worth 35 cents. A quarter and a dime together pay exactly 35 cents, so the minimum is two coins."},
+    {"title":"Bound the most coins","body":"Every coin is worth at least 5 cents; seven nickels cost exactly 35 cents, and eight coins would cost at least 40 cents. The maximum is seven coins."},
+    {"title":"Subtract the extremes","body":"The difference between the maximum and minimum is 5.","equation":"7−2=5"},
+  ],
+  "amc8-2014-20": [
+    {"title":"Calculate the rectangle area","body":"The rectangle has side lengths 3 and 5.","equation":"3×5=15"},
+    {"title":"Divide the circles into sectors","body":"Each circle center is at a rectangle corner and each radius fits along both neighboring sides. Thus one quarter of each circle lies inside the rectangle."},
+    {"title":"Check the sectors do not overlap","body":"The distances AB=3=1+2 and BC=5=2+3 show the adjacent circles touch externally. Also AC=√(3²+5²)=√34>1+3, so the nonadjacent circles do not overlap either."},
+    {"title":"Subtract sector areas","body":"Their total inside area is π(1²+2²+3²)/4=7π/2. The remaining area is 15−7π/2≈4.00, closest to 4.0.","equation":"15−7π/2≈4.0"},
+  ],
+  "amc8-2014-21": [
+    {"title":"Use the first digit sum","body":"For divisibility by 3, the digit sum 19+A+B must be divisible by 3, which means A+B leaves remainder 2."},
+    {"title":"Use the second digit sum","body":"The second digit sum is 15+A+B+C. Since A+B leaves remainder 2, we need C to leave remainder 1 when divided by 3."},
+    {"title":"Check possibility as well as necessity","body":"Among the answer choices only 1 leaves remainder 1. It is possible, for instance with A=0, B=2, which gives digit sums 21 and 18. Hence C can equal 1."},
+  ],
+  "amc8-2014-23": [
+    {"title":"Use the order of dates","body":"Write a, b, c for Ashley's, Bethany's, and Caitlin's numbers. Their statements imply a+c < b+c < a+b. Therefore a<b and c<a, so c<a<b. In particular the three primes are distinct."},
+    {"title":"Bound the largest two primes","body":"Every date is at most 31, so a+b≤31. The middle prime a must be at least 13, because the smallest two-digit prime is 11. If b were 19 or larger, then a+b≥32, impossible."},
+    {"title":"Identify the roster","body":"The only three distinct two-digit primes less than 19 are 11, 13 and 17. In their forced order c=11, a=13, b=17, the dates are 24, 28 and 30, as required. Caitlin wears 11."},
+  ],
+  "amc8-2014-24": [
+    {"title":"Name the middle purchases","body":"Sort all 100 purchase counts from least to greatest. Let a be count number 50 and b count number 51. The median is (a+b)/2."},
+    {"title":"Bound a","body":"If a≥4, positions 50 through 100 would each have at least 4 cans, and the first 49 would each have at least 1. That requires 49+51×4=253 cans, more than 252. Therefore a≤3."},
+    {"title":"Bound b independently","body":"If b≥5, the final 50 customers would each buy at least 5 cans, and the first 50 would each buy at least 1. Their total would be at least 300, impossible. Thus b≤4, and the median is at most (3+4)/2=3.5."},
+    {"title":"Achieve both bounds simultaneously","body":"Let 49 customers buy one can each, one customer buy three, and 50 customers buy four each. Their total is exactly 252; the middle counts are 3 and 4. Therefore 3.5 is the maximum.","equation":"49+3+50×4=252"},
+  ],
+  "amc8-2014-25": [
+    {"title":"Read the repeated semicircles","body":"Each full semicircle runs from one centerline point to the next and touches the nearest side of the highway. Its radius is half the road width, 20 feet; its diameter is 40 feet."},
+    {"title":"Find the arc-to-diameter ratio","body":"A semicircle of diameter d has arc length πd/2, so the path length is π/2 times the straight-line span."},
+    {"title":"Apply the ratio to the entire mile","body":"The one-mile straight-line stretch is 5280 feet, or 132 diameters of 40 feet. The arc path is therefore π/2 miles.","equation":"132×20π=2640π ft=π/2 mi"},
+    {"title":"Convert distance to time","body":"At five miles per hour, the total time equals distance divided by speed.","equation":"(π/2)/5=π/10 hours"},
+  ],
   "amc8-2015-05": [
     {"title":"Compare the extreme scores","body":"The minimum drops from 42 to 40 while the maximum remains 73. The range therefore increases from 31 to 33.","equation":"73−42=31; 73−40=33"},
     {"title":"Check the other measures","body":"58 is still the most frequent score, and the new two middle scores are both 58, so mode and median remain 58. Since 40 is below the old average, adding it decreases the mean. The midpoint of the minimum and maximum decreases because the minimum dropped."},
@@ -319,6 +352,7 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2014-23") return "Three members of the Euclid Middle School girls' softball team have 2-digit prime uniform numbers. Ashley says the sum of Bethany's and Caitlin's numbers is today's date. Bethany says the sum of Ashley's and Caitlin's numbers is her birthday earlier this month. Caitlin says the sum of Ashley's and Bethany's numbers is her birthday later this month. What number does Caitlin wear?";
   if (problem.id === "amc8-2015-01") return "How many square yards of carpet are required to cover a rectangular floor that is 12 feet long and 9 feet wide? (There are 3 feet in a yard.)";
   if (problem.id === "amc8-2015-18") return "An arithmetic sequence is a sequence in which the same constant is added to each term to get the next, such as 2, 5, 8, 11, 14. Each row and each column in a 5 by 5 array is an arithmetic sequence with five terms. The top-left entry is 1, the top-right entry is 25, the bottom-left entry is 17, the bottom-right entry is 81, and the center is X. What is X?";
   if (problem.id === "amc8-2016-21") return "A box contains 3 red chips and 2 green chips. Chips are drawn randomly, one at a time without replacement, until all 3 of the reds are drawn or until both green chips are drawn. What is the probability that the 3 reds are drawn?";
