@@ -3,6 +3,25 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2007-08": [
+    {"title":"Identify the rectangle","body":"The parallel sides AB and DC are horizontal, and AD and BE are perpendicular to them. Thus ABED is a rectangle."},
+    {"title":"Use the given lengths","body":"AB = AD = 3, so the rectangle is a 3-by-3 square. Its opposite sides give DE = BE = 3."},
+    {"title":"Find the remaining base","body":"Subtract DE from the bottom length DC = 6. This gives EC = 3."},
+    {"title":"Identify the right angle","body":"BE is perpendicular to EC, so the right triangle BEC has legs BE and EC."},
+    {"title":"Use the triangle area formula","body":"A right triangle occupies half the rectangle with those leg lengths.","equation":"\\frac12(3)(3)"},
+    {"title":"Compute the area","body":"The area is 4.5 square units."},
+  ],
+  "amc8-2007-15": [
+    {"title":"Rule out choice A","body":"Because a > 0 and c > b, adding a to c gives a + c > c > b. Therefore a + c < b cannot hold."},
+    {"title":"Check the other inequalities","body":"For a=1/4, b=1, c=2, we have 0<a<b<c, and all of a·b<c, a+b<c, and a·c<b are true, so choices B, C, and D are possible."},
+    {"title":"Check the ratio","body":"For a=1/2, b=1, c=2, the order is valid and b/c=a. Thus E is also possible. Only A is impossible."},
+  ],
+  "amc8-2007-22": [
+    {"title":"Locate the lemming","body":"Set the starting corner at (0,0) and opposite corner at (10,10). It travels 6.2/√2 units in each coordinate, then turns right and moves another 2/√2 units in x and −2/√2 in y. Thus its new coordinates are (8.2/√2,4.2/√2), both between 0 and 10."},
+    {"title":"Pair the horizontal distances","body":"For x between 0 and 10, the distances to the left and right sides are x and 10−x. Their sum is 10."},
+    {"title":"Pair the vertical distances","body":"Similarly, the distances to the bottom and top sides are y and 10−y, summing to 10."},
+    {"title":"Average the four distances","body":"All four distances sum to 20 meters, so the average is 20/4=5 meters."},
+  ],
   "amc8-2008-14": [
     {"title":"Fix A positions","body":"A is already in row 1, column 1. The next two As can occupy (row2,col2),(row3,col3) or (row2,col3),(row3,col2): exactly two patterns."},
     {"title":"Count B possibilities","body":"For each A placement, relabel columns 2 and 3 if necessary so the As lie on the main diagonal. Each row's B must be off the diagonal, and the B columns must be distinct. If the first B goes in column 2, the next Bs are forced into columns 3 and 1; if it goes in column 3, the reverse cycle is forced. There are exactly two arrangements."},

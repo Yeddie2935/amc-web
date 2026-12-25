@@ -19710,7 +19710,7 @@ const amc2007Problems: Problem[] = [
       },
       {
         "label": "E",
-        "text": "c / b = a"
+        "text": "b / c = a"
       }
     ],
     "answer": "A",
