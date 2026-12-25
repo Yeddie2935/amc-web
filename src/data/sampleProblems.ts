@@ -48134,7 +48134,7 @@ const amc2020Problems: Problem[] = [
     "difficulty": 2,
     "statement": "Ricardo has 2020 coins, some of which are pennies (1-cent coins) and the rest of which are nickels (5-cent coins). He has at least one penny and at least one nickel. What is the difference in cents between the greatest possible and least possible amounts of money that Ricardo can have?",
     "choices": [
-      { "label": "A", "text": "806" },
+      { "label": "A", "text": "8062" },
       { "label": "B", "text": "8068" },
       { "label": "C", "text": "8072" },
       { "label": "D", "text": "8076" },

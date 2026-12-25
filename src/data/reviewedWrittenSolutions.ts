@@ -3,6 +3,18 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2020-03": [
+    { title: "Find the garden's area", body: "The whole rectangular garden is planted, so multiply the two side lengths to find the number of square feet of soil.", equation: "6 × 8 = 48 square feet" },
+    { title: "Count the strawberry plants", body: "Each square foot holds four plants. Multiply the area by four plants per square foot.", equation: "48 × 4 = 192 plants" },
+    { title: "Find the expected harvest", body: "Each plant produces ten strawberries on average, so multiply the number of plants by ten strawberries per plant.", equation: "192 × 10 = 1920 strawberries" },
+    { title: "Check the units", body: "Another way to group the same multiplication is four plants per square foot times ten strawberries per plant, giving forty strawberries per square foot. Multiply that rate by the area, not the perimeter.", equation: "48 × (4 × 10) = 1920" },
+  ],
+  "amc8-2020-21": [
+    { title: "Use the board's columns", body: "Label the eight columns 1 through 8. P starts in column 6 and Q ends in column 7. Every step goes exactly one row up and one column left or right; no step may go outside columns 1 through 8." },
+    { title: "Count paths one row at a time", body: "Start with one path at P and zero at every other square. The count at any square in the next row is the sum of the counts of its two diagonal neighbors below, counting an off-board neighbor as zero. After steps 1 and 2, the counts are: columns 5,7: 1,1; columns 4,6,8: 1,2,1." },
+    { title: "Carry the counts upward", body: "At steps 3 through 6, list counts in columns left to right on reachable white squares, starting at the leftmost nonzero count: step 3: 1,3,3; step 4: 1,4,6,3; step 5: 1,5,10,9; step 6: 6,15,19,9." },
+    { title: "Add the two squares below Q", body: "The last step to Q can only come from columns 6 and 8 of the previous row, with 19 and 9 paths respectively. They are disjoint because they have different penultimate squares. Their sum counts every valid path without counting any that leave the board.", equation: "19 + 9 = 28" },
+  ],
   "amc8-2022-04": [
     { title: "Identify the two reflection lines", body: "Treat their intersection as the origin. The horizontal line p is the x-axis, and the diagonal line q is y = x. The upright M begins in the region above q and right of the vertical axis." },
     { title: "Reflect each point across q", body: "For reflection in y = x, swap the coordinates of every point of the letter. A point (x, y) moves to (y, x). The M moves to the wedge between q and the horizontal line." },
@@ -157,6 +169,7 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2020-22") return "A machine transforms a positive integer N into N/2 if N is even, or 3N + 1 if N is odd. For example, six successive applications starting at 7 give 7 → 22 → 11 → 34 → 17 → 52 → 26. When the same six-step process is applied to a different starting value of N, the final output is 1. What is the sum of all such positive integers N?";
   if (problem.id === "amc8-2022-08") return "What is the value of (1/3) × (2/4) × (3/5) × ⋯ × (18/20) × (19/21) × (20/22)?";
   if (problem.id === "amc8-2022-12") return problem.statement + " Spinner A is on the left, and Spinner B is on the right; each has four equally sized sectors.";
   if (problem.id === "amc8-2022-22") return problem.statement.replace("the bus and Zia start at the same time toward the library", "the bus and Zia leave their respective stops at the same time toward the library");
