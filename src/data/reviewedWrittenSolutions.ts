@@ -3,6 +3,27 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2013-19": [
+    {"title":"Identify what each girl knows","body":"Each knows her own score; Hannah has shown her score to both, while Bridget and Cassie have not shown theirs."},
+    {"title":"Use Cassie's statement","body":"For Cassie to know she did not score lowest, she must know someone scored below her. Hannah is the only other score she has seen, so Cassie scored above Hannah."},
+    {"title":"Use Bridget's statement","body":"Similarly, Bridget can rule out being highest only because she sees that Hannah's score exceeds her own. The order is Cassie, Hannah, Bridget."},
+  ],
+  "amc8-2013-20": [
+    {"title":"Locate the center","body":"Both upper corners of the rectangle lie on the semicircle, so they are the same distance from its center. The center is on the diameter and also on the perpendicular bisector of the upper side, hence at the midpoint of the rectangle's lower side."},
+    {"title":"Find the radius","body":"From that midpoint to an upper corner, the horizontal and vertical displacements are each 1. Thus the radius squared is 1²+1²=2."},
+    {"title":"Calculate the area","body":"The semicircle's area is half the full circle's area.","equation":"(1/2)πr²=(1/2)π(2)=π"},
+  ],
+  "amc8-2013-24": [
+    {"title":"Choose a convenient scale","body":"Let each square have side length 1. Then the combined area of the three squares is 3."},
+    {"title":"Trace diagonal AJ","body":"Let K be where AJ intersects the horizontal line through C and D. J is 2 units below A and 1.5 units to its right. Since K is one unit below A, the midpoint of the vertical travel, K is 0.75 units to the right of D.","equation":"DK=1.5/2=3/4"},
+    {"title":"Compare the triangles","body":"The unshaded triangle ADK has perpendicular legs 1 and 3/4. Since DI=1.5, KI=1.5−0.75=0.75; the shaded triangle KIJ has the same perpendicular legs and exactly the same area."},
+    {"title":"Find the total shaded area","body":"Remove ADK from unit square ABCD and add the equal-area triangle KIJ. The result is exactly 1 square unit, so the fraction is 1/3."},
+  ],
+  "amc8-2013-25": [
+    {"title":"Find the radius of the ball","body":"Its diameter is 4 inches, so its center stays 2 inches from the point of contact with the track."},
+    {"title":"Adjust the three path radii","body":"On the concave-up troughs the ball lies inside the corresponding circles, so the path radii are 100−2 and 80−2. On the middle hump the ball lies outside the circle, so the path radius is 60+2."},
+    {"title":"Add the semicircular paths","body":"At each join the track tangents are vertical and the center's offset is the same on both adjoining arcs, so there is no extra connecting segment. The center travels three semicircle lengths.","equation":"π(98+62+78)=238π"},
+  ],
   "amc8-2014-02": [
     {"title":"Bound the fewest coins","body":"No single available coin is worth 35 cents. A quarter and a dime together pay exactly 35 cents, so the minimum is two coins."},
     {"title":"Bound the most coins","body":"Every coin is worth at least 5 cents; seven nickels cost exactly 35 cents, and eight coins would cost at least 40 cents. The maximum is seven coins."},
@@ -352,6 +373,8 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2013-22") return "Toothpicks are used to make a grid that is 60 toothpicks long and 32 toothpicks high. How many toothpicks are used altogether?";
+  if (problem.id === "amc8-2013-25") return "A ball with diameter 4 inches starts at point A to roll along the track shown. The track is comprised of 3 semicircular arcs whose radii are R1=100 inches, R2=60 inches, and R3=80 inches, respectively. The ball always remains in contact with the track and does not slip. What is the distance in inches the center of the ball travels over the course from A to B?";
   if (problem.id === "amc8-2014-23") return "Three members of the Euclid Middle School girls' softball team have 2-digit prime uniform numbers. Ashley says the sum of Bethany's and Caitlin's numbers is today's date. Bethany says the sum of Ashley's and Caitlin's numbers is her birthday earlier this month. Caitlin says the sum of Ashley's and Bethany's numbers is her birthday later this month. What number does Caitlin wear?";
   if (problem.id === "amc8-2015-01") return "How many square yards of carpet are required to cover a rectangular floor that is 12 feet long and 9 feet wide? (There are 3 feet in a yard.)";
   if (problem.id === "amc8-2015-18") return "An arithmetic sequence is a sequence in which the same constant is added to each term to get the next, such as 2, 5, 8, 11, 14. Each row and each column in a 5 by 5 array is an arithmetic sequence with five terms. The top-left entry is 1, the top-right entry is 25, the bottom-left entry is 17, the bottom-right entry is 81, and the center is X. What is X?";
