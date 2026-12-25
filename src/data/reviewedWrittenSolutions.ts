@@ -3,6 +3,29 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2005-03": [
+    {"title":"Identify the line of symmetry","body":"BD runs from the upper-right corner to the lower-left. Number the rows and columns 1 to 4 from the top left; cells on BD satisfy row+column=5."},
+    {"title":"Pair the reflected cells","body":"Reflecting cell (r,c) across BD gives cell (5−c,5−r). The black cell (1,4) is on BD and already matches itself."},
+    {"title":"Check the other black cells","body":"The other black cells (1,1), (1,3), (3,4), and (4,2) reflect to the currently white cells (4,4), (2,4), (1,2), and (3,1), respectively."},
+    {"title":"Prove the minimum","body":"All four partners must be black, and adding exactly those four makes the grid symmetric. Thus the minimum is 4."},
+  ],
+  "amc8-2005-05": [
+    {"title":"Find a five-pack purchase","body":"Three 24-packs, one 12-pack, and one 6-pack contain exactly 3·24+12+6=90 cans."},
+    {"title":"Rule out fewer than four","body":"Even three of the largest packs contain only 72 cans, so at least four packs would be required."},
+    {"title":"Rule out exactly four","body":"Four 24-packs contain 96 cans. Replacing any one with a 12- or 6-pack reduces the total by at least 12, leaving at most 84 cans. Thus four packs cannot give exactly 90."},
+    {"title":"Conclude the minimum","body":"Five packs work and no purchase using four or fewer can work, so the minimum is 5."},
+  ],
+  "amc8-2005-23": [
+    {"title":"Find the radius","body":"The semicircle has area 2π, so πr²/2=2π. Therefore r=2."},
+    {"title":"Relate the tangent distances","body":"Take C as the origin and the legs as the positive coordinate axes. Since the semicircle is tangent to both legs, its center O has coordinates (2,2)."},
+    {"title":"Find the equal legs","body":"If each leg has length s, the hypotenuse runs from (s,0) to (0,s), so each point on it satisfies x+y=s. O is on that line, giving s=2+2=4."},
+    {"title":"Calculate the area","body":"The triangle has perpendicular legs 4 and 4, so its area is (1/2)·4·4=8."},
+  ],
+  "amc8-2005-24": [
+    {"title":"Reverse the operations","body":"From a target integer n, reverse +1 by subtracting 1 and reverse ×2 by halving when n is even. For odd n>1, subtracting 1 is the only allowable reverse move."},
+    {"title":"Prove when halving is optimal","body":"For an even n, if a route waits until after k subtractions to make its first halving, k must be even. Halving immediately and then subtracting k/2 times reaches the same number using no more moves. If it never halves, subtracting n−1 times is no faster than halving and subtracting n/2−1 times. Thus an optimal route can always halve at an even n."},
+    {"title":"Count the optimal route","body":"Apply those rules: 200 → 100 → 50 → 25 → 24 → 12 → 6 → 3 → 2 → 1. There are 9 arrows; reversing them gives a valid forward sequence using the minimum 9 keystrokes."},
+  ],
   "amc8-2006-01": [
     {"title":"Add the first two purchases","body":"The first two prices total $1.98+$5.04=$7.02."},
     {"title":"Add the third purchase","body":"Add $9.89 to $7.02 to get $16.91."},
@@ -542,6 +565,7 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2005-11") return "The sales tax rate in Bergville is 6%. During a sale at the Bergville Coat Closet, the price of a coat is discounted 20% from its $90.00 price. Two clerks, Jack and Jill, calculate the bill independently. Jack rings up $90.00 and adds 6% sales tax, then subtracts 20% from this total. Jill rings up $90.00, subtracts 20% of the price, then adds 6% of the discounted price for sales tax. What is Jack's total minus Jill's total?";
   if (problem.id === "amc8-2006-08") return "The table shows some of the results of a survey by radio station KAMC. What percentage of the males surveyed listen to the station?";
   if (problem.id === "amc8-2011-07") return "The four congruent large squares shown are partitioned into congruent triangles or rectangles. A region of each square is enclosed by thick outlines. What percentage of the total area of the four squares lies inside those thick outlines?";
   if (problem.id === "amc8-2011-25") return "A circle with radius 1 is inscribed in a square and circumscribed about another square as shown. Which fraction is closest to the ratio of the circle's shaded area to the shaded area between the two squares?";
