@@ -3,6 +3,29 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2003-13": [
+    {"title":"Relate red faces to neighboring cubes","body":"Each cube has six faces. Exactly four are painted precisely when two faces touch other cubes."},
+    {"title":"Count the bottom layer","body":"The base is a four-by-three rectangular ring with the two interior cells empty. Its ten cubes each touch exactly two neighbors in that ring."},
+    {"title":"Distinguish the corners","body":"Four corner cubes each also touch the cube stacked above, giving three touching faces. The other six base cubes have no cube above and keep only two touching faces."},
+    {"title":"Check the upper cubes","body":"Each of the four upper cubes touches only the cube directly below and therefore has five painted faces. The six noncorner bottom cubes are the only cubes with four painted faces."},
+  ],
+  "amc8-2003-15": [
+    {"title":"Show that three cubes cannot work","body":"Both silhouettes have two occupied bottom positions, so if there are only three cubes, exactly two must lie on the bottom and one on top."},
+    {"title":"The bottom cubes must occupy diagonal positions","body":"The two bottom cubes must have different front-view columns and different side-view columns to cover both bottom positions in each silhouette. Thus they cannot share a face. The top cube touches at most one, leaving the other bottom cube isolated."},
+    {"title":"Build a valid four-cube figure","body":"Make an L of three bottom cubes: one at the intersection of the left front-view column and right side-view column, another in the other front-view column, and the third in the other side-view column, both next to the first."},
+    {"title":"Place the fourth cube","body":"Stack the fourth cube directly above the first. This completes both upper silhouettes and every cube shares a face with another, so the minimum is four."},
+  ],
+  "amc8-2003-22": [
+    {"title":"Find the shaded area of A","body":"Subtract the area of a radius-one circle from the area of the side-two square.","equation":"4 − π"},
+    {"title":"Find the shaded area of B","body":"Four radius-one-half circles have total area 4π(1/2)²=π, giving the same shaded area as A.","equation":"4 − π"},
+    {"title":"Find the shaded area of C","body":"The inscribed square has diagonal 2, so its area is half the product of its two diagonals, or 2. Subtract this from the radius-one circle.","equation":"π − 2"},
+    {"title":"Compare","body":"The shaded area in C exceeds that of A or B by 2π−6, which is positive because π>3. Figure C is largest."},
+  ],
+  "amc8-2003-23": [
+    {"title":"Track the cat","body":"The cat cycles through top left, top right, bottom right and bottom left. Since 247=4×61+3, the cat is in its stage-3 square, bottom right."},
+    {"title":"Track the mouse","body":"The mouse cycles through eight exterior edges. Stages 1 through 5 occupy the right half of the bottom edge, lower right side, upper right side, right half of the top edge, and left half of the top edge. Stage 6 is the upper-left vertical edge and stage 7 the lower-left vertical edge."},
+    {"title":"Identify the picture","body":"Since 247=8×30+7, the mouse is at stage 7, on the lower half of the left edge. The bottom-right cat and that mouse position appear in A."},
+  ],
   "amc8-2004-13": [
     {"title":"Why Bill cannot be oldest","body":"If Bill is oldest, both statements I and II are true. This contradicts exactly one true statement."},
     {"title":"Why Amy must be oldest","body":"If Amy is not oldest, Bill or Celine is oldest. In the first case I is true as well as II. In the second case Celine is not youngest, so III is also true. Either case is impossible."},
@@ -586,6 +609,11 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2003-10") return "Problems 8, 9 and 10 use the same cookie-shape data. Four friends, Art, Roger, Paul and Trisha, bake cookies of the same thickness. Art's cookies are trapezoids, Roger's are rectangles, Paul's are parallelograms, and Trisha's are triangles, as shown. Each friend uses the same amount of dough, and Art makes exactly 12 cookies. How many cookies will be in one batch of Trisha's cookies?";
+  if (problem.id === "amc8-2003-12") return "When a fair six-sided die is tossed on a table top, the bottom face cannot be seen. What is the probability that the product of the numbers on the five visible faces is divisible by 6?";
+  if (problem.id === "amc8-2003-18") return "Each of the twenty dots on the graph represents one of Sarah's classmates. Classmates who are friends are connected with a line segment. For her birthday party, Sarah is inviting only her friends and those classmates who are friends with at least one of her friends. How many classmates will not be invited to Sarah's party?";
+  if (problem.id === "amc8-2003-20") return "What is the measure of the acute angle formed by the hands of the clock at 4:20 AM?";
+  if (problem.id === "amc8-2003-25") return "In the figure, the area of square WXYZ is 25 square centimeters. The four smaller squares have sides 1 cm long, either parallel to or coinciding with the sides of the large square. In triangle ABC, AB = AC, and when triangle ABC is folded over side BC, point A coincides with O, the center of square WXYZ. What is the area of triangle ABC, in square centimeters?";
   if (problem.id === "amc8-2005-11") return "The sales tax rate in Bergville is 6%. During a sale at the Bergville Coat Closet, the price of a coat is discounted 20% from its $90.00 price. Two clerks, Jack and Jill, calculate the bill independently. Jack rings up $90.00 and adds 6% sales tax, then subtracts 20% from this total. Jill rings up $90.00, subtracts 20% of the price, then adds 6% of the discounted price for sales tax. What is Jack's total minus Jill's total?";
   if (problem.id === "amc8-2006-08") return "The table shows some of the results of a survey by radio station KAMC. What percentage of the males surveyed listen to the station?";
   if (problem.id === "amc8-2011-07") return "The four congruent large squares shown are partitioned into congruent triangles or rectangles. A region of each square is enclosed by thick outlines. What percentage of the total area of the four squares lies inside those thick outlines?";

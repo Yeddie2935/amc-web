@@ -9836,11 +9836,11 @@ const amc2003Problems: Problem[] = [
       },
       {
         "label": "B",
-        "text": "Roger"
+        "text": "Paul"
       },
       {
         "label": "C",
-        "text": "Paul"
+        "text": "Roger"
       },
       {
         "label": "D",
