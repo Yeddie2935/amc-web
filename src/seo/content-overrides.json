@@ -62,10 +62,21 @@
     "amc8-2017-13", "amc8-2017-14", "amc8-2017-15", "amc8-2017-16",
     "amc8-2017-17", "amc8-2017-18", "amc8-2017-19", "amc8-2017-20",
     "amc8-2017-21", "amc8-2017-22", "amc8-2017-23", "amc8-2017-24",
-    "amc8-2017-25"
+    "amc8-2017-25",
+    "amc8-2016-01", "amc8-2016-02", "amc8-2016-03", "amc8-2016-04",
+    "amc8-2016-05", "amc8-2016-06", "amc8-2016-07", "amc8-2016-08",
+    "amc8-2016-09", "amc8-2016-10", "amc8-2016-11", "amc8-2016-12",
+    "amc8-2016-13", "amc8-2016-14", "amc8-2016-15", "amc8-2016-16",
+    "amc8-2016-17", "amc8-2016-18", "amc8-2016-19", "amc8-2016-20",
+    "amc8-2016-21", "amc8-2016-22", "amc8-2016-23", "amc8-2016-24",
+    "amc8-2016-25"
   ],
   "pilotReview": {"status": "implementation-reviewed", "date": "2026-09-22", "notes": "docs/seo-implementation.md"},
   "diagramDescriptions": {
+    "amc8-2016-02": ["Rectangle ABCD with A bottom left, B bottom right, C top right, D top left. M is midway on AD; AM is labeled 4 and AB 6. Segments AC and MC form triangle AMC."],
+    "amc8-2016-06": ["Bar graph of name length versus frequency. Length 3 occurs 7 times, length 4 occurs 3 times, length 5 occurs once, length 6 occurs 4 times, and length 7 occurs 4 times."],
+    "amc8-2016-22": ["Vertical rectangle DEFA with top edge D, C, B, A from left to right, one unit between consecutive labels, and height 4. E and F are lower-left and lower-right vertices. Segments CF and BE cross; triangles formed by each side EC or BF and the crossing point are shaded black."],
+    "amc8-2016-25": ["Isosceles triangle with horizontal base and an inscribed semicircle resting on its diameter along the base; the circular arc is tangent to both equal slanted sides."],
     "amc8-2017-02": ["Pie chart with three labeled sectors: Alicia 45%, Brenda 30%, and Colby 25%."],
     "amc8-2017-15": ["Five-row grid, with blank corners. From top to bottom the rows read: blank, 8, C, 8, blank; 8, C, M, C, 8; C, M, A, M, C; 8, C, M, C, 8; blank, 8, C, 8, blank. Shading shows one example path from central A upward to M, left to C, then up to 8."],
     "amc8-2017-16": ["Right triangle ABC, A at bottom left, B at bottom right, C above A. Vertical leg AC=3, horizontal leg AB=4, and slanted hypotenuse BC=5."],

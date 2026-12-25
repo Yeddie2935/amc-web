@@ -3,6 +3,38 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2016-05": [
+    {"title":"Find numbers ending in 3","body":"The remainder upon division by 10 is the units digit. Write N=10a+3, with a an integer from 1 to 9."},
+    {"title":"Use the digit sum modulo 9","body":"Since 10 leaves remainder 1 upon division by 9, N leaves the same remainder as a+3. This digit sum is between 4 and 12; the only such value leaving remainder 1 is 10. Thus a=7 and N=73.","equation":"a+3=10 ⇒ a=7"},
+    {"title":"Divide by 11","body":"73 is 7 more than 66, a multiple of 11.","equation":"73−6×11=7"},
+  ],
+  "amc8-2016-20": [
+    {"title":"Identify the necessary factors","body":"Because b divides both 12 and 15, b divides their greatest common divisor 3. In particular b cannot contribute a factor of 4 or 5."},
+    {"title":"Force 4 and 5 into a and c","body":"For lcm(a,b)=12=4×3, the factor 4 must come from a. For lcm(b,c)=15=3×5, the factor 5 must come from c. Therefore lcm(a,c) must be divisible by both 4 and 5, and is at least 20.","equation":"lcm(a,c)≥20"},
+    {"title":"Show the lower bound is possible","body":"Choose a=4, b=3 and c=5. Their neighboring LCMs are 12 and 15 respectively, while lcm(4,5)=20. This achieves the lower bound."},
+  ],
+  "amc8-2016-22": [
+    {"title":"Draw the enclosing trapezoid","body":"Let X be the intersection of CF and BE. Trapezoid CBFE has parallel bases CB=1 and EF=3 and height 4, so its area is 8.","equation":"(1+3)×4/2=8"},
+    {"title":"Find the white triangle heights","body":"The unshaded triangles CBX and EFX are similar: their bases are parallel and their angles at X are vertical. Their heights are in the same ratio 1:3 as their bases; those heights sum to 4, so they are 1 and 3.","equation":"h_top=1, h_bottom=3"},
+    {"title":"Subtract the white triangles","body":"The two unshaded triangles have areas 1/2 and 9/2. Subtract both from the trapezoid to isolate the black wings.","equation":"8−1/2−9/2=3"},
+  ],
+  "amc8-2016-23": [
+    {"title":"Find the center triangle","body":"Let r be the common radius. EA=EB=AB=r, so EAB is equilateral and ∠AEB=60°."},
+    {"title":"Find the two outer angles","body":"C,A,B,D occur in that order on the extended line. Since CA=EA=r and ∠CAE=180°−60°=120°, isosceles triangle CAE has base angle ∠CEA=(180°−120°)/2=30°. Similarly, ∠BED=30°."},
+    {"title":"Add the angles at E","body":"The angle CED is the sum of ∠CEA, ∠AEB, and ∠BED.","equation":"30°+60°+30°=120°"},
+  ],
+  "amc8-2016-24": [
+    {"title":"Place the digit 5","body":"Divisibility of QRS by 5 requires S=5 because 0 is not available."},
+    {"title":"List every possible QR","body":"Divisibility of PQR by 4 is determined by its last two digits QR. Among the distinct digits 1, 2, 3 and 4, the only two-digit multiples of 4 are 12, 24 and 32."},
+    {"title":"Check divisibility by 3","body":"If QR is 12, then R=2 and T must be 3 or 4; the digit sums 10 and 11 are not multiples of 3. If QR is 32, then R=2 and T is 1 or 4; the digit sums 8 and 11 fail. If QR is 24, then R=4, and T can be 1 or 3; only 4+5+3=12 is divisible by 3."},
+    {"title":"Find the remaining digit","body":"The successful number has Q=2, R=4, S=5 and T=3, leaving P=1. It is 12453 and satisfies all three divisibility rules."},
+  ],
+  "amc8-2016-25": [
+    {"title":"Locate the semicircle center","body":"Let O be the center. Tangency to the two equal sides means O is equidistant from them, so O lies on their angle bisector. In an isosceles triangle this bisector meets the base at its midpoint."},
+    {"title":"Find the slanted side","body":"The altitude from the top vertex to O forms a right triangle with legs 8 and 15, so the slanted side has length 17.","equation":"√(8²+15²)=17"},
+    {"title":"Express the same area in two ways","body":"The half-triangle has area 8×15/2=60. It also has area 17r/2, because the perpendicular distance from O to the slanted side is the radius r at the tangency point.","equation":"60=17r/2"},
+    {"title":"Solve for the radius","body":"Multiply by 2 and divide by 17.","equation":"r=120/17"},
+  ],
   "amc8-2017-04": [
     {"title": "Calculate using scientific notation", "body": "Multiply 3.15 by 7.928564, then multiply by 100, because the original factors are 3.15 × 10⁻⁴ and 7.928564 × 10⁶.", "equation": "3.15 × 7.928564 × 100 = 2497.49766"},
     {"title": "Compare the nearby choices", "body": "The product is between 2400 and 2500. Its difference from 2400 is less than 100, while the difference from 2100 is more than 300. All other choices are farther away, so 2400 is closest."},
@@ -260,6 +292,7 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2016-21") return "A box contains 3 red chips and 2 green chips. Chips are drawn randomly, one at a time without replacement, until all 3 of the reds are drawn or until both green chips are drawn. What is the probability that the 3 reds are drawn?";
   if (problem.id === "amc8-2018-02") return "What is the value of (1 + 1/1) × (1 + 1/2) × (1 + 1/3) × (1 + 1/4) × (1 + 1/5) × (1 + 1/6)?";
   if (problem.id === "amc8-2018-17") return problem.statement.replace("while Ella rides her bicycle toward Bella’s house", "while Ella starts riding her bicycle toward Bella’s house at the same time");
   if (problem.id === "amc8-2019-17") return "What is the value of the product ((1 × 3)/(2 × 2)) × ((2 × 4)/(3 × 3)) × ((3 × 5)/(4 × 4)) × ⋯ × ((97 × 99)/(98 × 98)) × ((98 × 100)/(99 × 99))?";

@@ -40731,7 +40731,7 @@ const amc2016Problems: Problem[] = [
       },
       {
         "label": "E",
-        "text": "7/10"
+        "text": "2/3"
       }
     ],
     "answer": "B",
