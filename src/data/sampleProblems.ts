@@ -2799,44 +2799,41 @@ const legacySampleProblems: Problem[] = [
         "text": "15"
       }
     ],
-    "answer": "D",
-    "shortAnswer": "14",
+    "answer": "A",
+    "shortAnswer": "7",
     "solutionSteps": [
       {
-        "title": "Find the outer square side length",
-        "body": "The side of the large square is made of lengths 1, 3, and 1.",
-        "equation": "1 + 3 + 1 = 5"
+        "title": "Locate the shaded L",
+        "body": "Only the strips to the left and below the central 3-by-3 square are shaded; the upper-right L is not shaded."
       },
       {
-        "title": "Check the trap",
-        "body": "Forgetting to subtract one of the two small squares gives a tempting but wrong area."
+        "title": "Enclose just the shaded L",
+        "body": "The smallest surrounding square has side 1 + 3 = 4, so its area is 16."
       },
       {
-        "title": "Subtract the unshaded squares",
-        "body": "The unshaded squares have side lengths 1, 3, and 1, so their total area is 1 + 9 + 1 = 11.",
-        "equation": "1² + 3² + 1² = 11"
+        "title": "Identify the unshaded center",
+        "body": "The central square, side 3, is the only part of this 4-by-4 square that is unshaded. Its area is 9."
       },
       {
-        "title": "Compute the shaded area",
-        "body": "The large square has area 25, so the shaded area is 25 − 11 = 14.",
-        "equation": "5² − 11 = 14"
+        "title": "Subtract the center",
+        "body": "The shaded area is 16 − 9 = 7 square units. Equivalently, the two 3-by-1 arms and the 1-by-1 corner have total area 7."
       }
     ],
     "animationFrames": [
       {
-        "title": "Mark the side lengths",
-        "narration": "Show that the big square has side length 5.",
-        "visualHint": "The labels 1, 3, and 1 combine along a side."
+        "title": "Locate the shaded L",
+        "narration": "Only the left and bottom arms of the central square are shaded.",
+        "visualHint": "Shade only one L, not the upper-right region."
       },
       {
-        "title": "Shade by subtraction",
-        "narration": "Treat the shaded region as the big square minus the three smaller squares.",
-        "visualHint": "The three unshaded squares glow."
+        "title": "Enclose the shaded L",
+        "narration": "Enclose it in a 4-by-4 square, including the central 3-by-3 unshaded square.",
+        "visualHint": "Dashed enclosing square of side 4."
       },
       {
-        "title": "Subtract areas",
-        "narration": "Compute 25 minus 11.",
-        "visualHint": "25 − (1 + 9 + 1) = 14, then choice D is circled."
+        "title": "Subtract the center",
+        "narration": "Subtract the central square's area from the enclosing square.",
+        "visualHint": "16 − 9 = 7; choice A."
       }
     ],
     "animation": {
@@ -3422,11 +3419,11 @@ const legacySampleProblems: Problem[] = [
     "choices": [
       {
         "label": "A",
-        "text": "36°"
+        "text": "16°"
       },
       {
         "label": "B",
-        "text": "54°"
+        "text": "51°"
       },
       {
         "label": "C",
@@ -3988,43 +3985,42 @@ const legacySampleProblems: Problem[] = [
         "text": "25π"
       }
     ],
-    "answer": "E",
-    "shortAnswer": "25π",
+    "answer": "C",
+    "shortAnswer": "50",
     "solutionSteps": [
       {
-        "title": "Recognize the circle pieces",
-        "body": "The top boundary is a semicircle of radius 5. The two lower boundaries are quarter-circles of the same radius."
+        "title": "Split the curved figure",
+        "body": "Join B to D with a horizontal diameter of length 10. Above it is a semicircle of radius 5, with area 25π/2."
       },
       {
-        "title": "Check the trap",
-        "body": "Measuring the bounding box (10 by 5 = 50, choice C) treats the curved boundary as if it were straight — but the real boundary curves."
+        "title": "Enclose the lower half",
+        "body": "Below BD, form a rectangle of width 10 and height 5, divided into two squares of side 5. Two quarter-circle cutouts lie outside the shaded figure but inside this rectangle."
       },
       {
-        "title": "Add the arc portions",
-        "body": "A semicircle plus two quarter-circles makes one full circle.",
-        "equation": "1/2 + 1/4 + 1/4 = 1"
+        "title": "Subtract the two cutouts",
+        "body": "Their combined area equals one semicircle of radius 5. Thus the lower part has area 50−25π/2."
       },
       {
-        "title": "Find the area",
-        "body": "The area is the area of a circle of radius 5.",
-        "equation": "π × 5² = 25π"
+        "title": "Combine the top and bottom",
+        "body": "The semicircular contributions cancel exactly, leaving area 50.",
+        "equation": "25π/2 + (50 − 25π/2) = 50"
       }
     ],
     "animationFrames": [
       {
-        "title": "Color the arcs",
-        "narration": "Color the top semicircle and the two lower quarter-circles.",
-        "visualHint": "The arcs are labeled 1/2, 1/4, and 1/4 of a circle."
+        "title": "Identify the curved region",
+        "narration": "A top semicircle of radius 5 sits above the two concave lower arcs.",
+        "visualHint": "Draw horizontal diameter BD."
       },
       {
-        "title": "Combine the fractions",
-        "narration": "Add the arc fractions to make one full circle.",
-        "visualHint": "1/2 + 1/4 + 1/4 = 1."
+        "title": "Enclose the lower part",
+        "narration": "The lower rectangle is 10 by 5 with two exterior quarter-circle cutouts.",
+        "visualHint": "The two cutouts equal the top semicircle in area."
       },
       {
-        "title": "Compute circle area",
-        "narration": "Use radius 5 to get the area.",
-        "visualHint": "πr² = 25π, then choice E is circled."
+        "title": "Cancel equal areas",
+        "narration": "Add the top semicircle and lower rectangle minus cutouts.",
+        "visualHint": "25π/2 + (50 − 25π/2) = 50; choice C."
       }
     ],
     "tags": [

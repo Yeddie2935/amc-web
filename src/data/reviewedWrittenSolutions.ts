@@ -3,6 +3,38 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2000-05": [
+    {"title":"Fit four terms into the window","body":"Start the eight-year period in the final year of one principal's term. The second and third principals serve the next six years; the fourth begins in year eight."},
+    {"title":"Prove five cannot fit","body":"Five consecutive principals would require the middle three to finish their whole three-year terms within the eight-year window, already nine years. Thus four is maximal."},
+  ],
+  "amc8-2000-06": [
+    {"title":"Locate the shaded L","body":"Only the strips to the left and below the central 3-by-3 square are shaded; the upper-right L is not shaded."},
+    {"title":"Enclose just the shaded L","body":"The smallest surrounding square has side 1 + 3 = 4, so its area is 16."},
+    {"title":"Identify the unshaded center","body":"The central square, side 3, is the only part of this 4-by-4 square that is unshaded. Its area is 9."},
+    {"title":"Subtract the center","body":"The shaded area is 16 − 9 = 7 square units. Equivalently, the two 3-by-1 arms and the 1-by-1 corner have total area 7."},
+  ],
+  "amc8-2000-12": [
+    {"title":"Find a lower bound per row","body":"A 100-foot row needs at least 50 blocks. If it uses exactly 50, every block is 2 feet long, so the joins are at every even foot."},
+    {"title":"Respect staggering","body":"Adjacent rows cannot both use only 50 blocks because then their joins coincide. Among seven rows at most four rows can use exactly 50; the other three must use at least 51."},
+    {"title":"Build a minimum arrangement","body":"Alternate fifty two-foot blocks with rows made of forty-nine two-foot blocks and one one-foot block at each end. All joins stagger and both wall ends align."},
+    {"title":"Count the blocks","body":"Four 50-block rows and three 51-block rows achieve the bound of 353.","equation":"4 × 50 + 3 × 51 = 353"},
+  ],
+  "amc8-2000-18": [
+    {"title":"Compute both areas","body":"Divide I horizontally along the segment from (0,1) to (1,1), and II from (2,3) to (3,3). Each is two triangles with unit base and unit altitude, one on either side, for area 1."},
+    {"title":"Measure the boundaries","body":"I has two vertical unit sides and two diagonals of unit squares, lengths √2, so perimeter 2+2√2. II has one unit side, two unit-square diagonals, and one diagonal spanning two columns and one row, length √5."},
+    {"title":"Compare","body":"II has perimeter 1+2√2+√5, larger than I because √5>1. Both have area 1 and I has the smaller perimeter."},
+  ],
+  "amc8-2000-19": [
+    {"title":"Split the curved figure","body":"Join B to D with a horizontal diameter of length 10. Above it is a semicircle of radius 5, with area 25π/2."},
+    {"title":"Enclose the lower half","body":"Below BD, form a rectangle of width 10 and height 5, divided into two squares of side 5. Two quarter-circle cutouts lie outside the shaded figure but inside this rectangle."},
+    {"title":"Subtract the two cutouts","body":"Their combined area equals one semicircle of radius 5. Thus the lower part has area 50−25π/2."},
+    {"title":"Combine the top and bottom","body":"The semicircular contributions cancel exactly, leaving area 50.","equation":"25π/2 + (50 − 25π/2) = 50"},
+  ],
+  "amc8-2000-20": [
+    {"title":"Determine the pennies","body":"Only pennies contribute a remainder modulo 5. The total 102 cents leaves remainder 2, and at least one nickel, dime and quarter means at most six pennies. Thus there are exactly two pennies."},
+    {"title":"Use the rest of the coins","body":"Seven remaining coins total 100 cents. Let n,d,q be the other coin counts. Then n+d+q=7 and n+2d+5q=20 after dividing values by 5. Subtraction gives d+4q=13."},
+    {"title":"Check all positive integer possibilities","body":"For q=1, d=9 is too many; q=2 gives d=5 and no nickels; q=3 gives d=1 and n=3, which works. Larger q make d negative. Exactly one dime is required."},
+  ],
   "amc8-2001-22": [
     {"title":"Start at 100","body":"Twenty correct answers give 100 points."},
     {"title":"Account for any lost answer","body":"Replacing a correct answer with an unanswered question loses 4 points, or with an incorrect answer loses 5 points."},
@@ -648,6 +680,7 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2000-12") return "A block wall 100 feet long and 7 feet high will be constructed using blocks that are 1 foot high and either 2 feet long or 1 foot long (no blocks may be cut). The vertical joins in the blocks must be staggered as shown, and the wall must be even on the ends. What is the smallest number of blocks needed to build this wall?";
   if (problem.id === "amc8-2001-19") return "Car M traveled at a constant speed for a given time. This is shown by the dashed line. Car N traveled at twice the speed for the same distance. If Car N's speed and time are shown as a solid line, which graph illustrates this?";
   if (problem.id === "amc8-2002-14") return "A merchant offers a large group of items at 30% off. Later, the merchant takes 20% off these sale prices and claims the final price is 50% off the original price. What is the total discount?";
   if (problem.id === "amc8-2003-10") return "Problems 8, 9 and 10 use the same cookie-shape data. Four friends, Art, Roger, Paul and Trisha, bake cookies of the same thickness. Art's cookies are trapezoids, Roger's are rectangles, Paul's are parallelograms, and Trisha's are triangles, as shown. Each friend uses the same amount of dough, and Art makes exactly 12 cookies. How many cookies will be in one batch of Trisha's cookies?";
