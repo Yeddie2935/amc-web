@@ -3,6 +3,34 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2008-14": [
+    {"title":"Fix A positions","body":"A is already in row 1, column 1. The next two As can occupy (row2,col2),(row3,col3) or (row2,col3),(row3,col2): exactly two patterns."},
+    {"title":"Count B possibilities","body":"For each A placement, relabel columns 2 and 3 if necessary so the As lie on the main diagonal. Each row's B must be off the diagonal, and the B columns must be distinct. If the first B goes in column 2, the next Bs are forced into columns 3 and 1; if it goes in column 3, the reverse cycle is forced. There are exactly two arrangements."},
+    {"title":"Fill C","body":"Once A and B are set, C fills the only remaining cell in every row and column. Thus 2×2=4."},
+  ],
+  "amc8-2008-17": [
+    {"title":"Use the perimeter","body":"The two side lengths sum to 25."},
+    {"title":"Find area as a function","body":"Take the smaller side x=1,…,12. Area is x(25−x)."},
+    {"title":"Find extrema","body":"Consecutive areas differ by (x+1)(24−x)−x(25−x)=24−2x>0 for x<12, so minimum occurs at x=1 and maximum at x=12."},
+    {"title":"Compare","body":"156−24=132."},
+  ],
+  "amc8-2008-21": [
+    {"title":"Read dimensions","body":"Diameter is 8 cm, radius 4 cm, length 6 cm."},
+    {"title":"Find the cylinder volume","body":"π×4²×6=96π."},
+    {"title":"Use symmetry","body":"The indicated sloping cut plane goes through the cylinder center (it reaches opposite sides at opposite ends). Reflecting every point through that center preserves the cylinder and interchanges the two cut pieces, so they have equal volumes."},
+    {"title":"Compute","body":"48π≈150.8, closest to 151."},
+  ],
+  "amc8-2008-23": [
+    {"title":"Choose a square size","body":"Let side length be 6. AF=CD=4 and FE=DE=2."},
+    {"title":"Subtract surrounding triangles","body":"ABF has legs 6 and 4, area 12; BCD has legs 6 and 4, area 12; EFD has legs 2 and 2, area 2."},
+    {"title":"Find the ratio","body":"BFD area 36−12−12−2=10, so 10/36=5/18."},
+  ],
+  "amc8-2008-24": [
+    {"title":"Count all outcomes","body":"Ten tiles and six die faces give 60 equally likely outcomes."},
+    {"title":"Match squarefree factors","body":"A product is a square when every prime exponent is even; after removing pairs, tile and die must have identical remaining factors."},
+    {"title":"List matching tiles","body":"Die 1: tiles 1,4,9; die 2: 2,8; die 3: 3; die 4: 1,4,9; die 5: 5; die 6: 6. Counts total 11."},
+    {"title":"Compute probability","body":"11/60."},
+  ],
   "amc8-2009-04": [
     {"title":"Look at the pieces","body":"The pieces are straight bars of lengths 1, 2, 3, 4, and 5 unit squares."},
     {"title":"Test the longest bar","body":"A 5-square bar must fit in a straight row or column."},

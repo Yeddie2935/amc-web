@@ -22358,7 +22358,7 @@ const amc2008Problems: Problem[] = [
     "category": "Counting & Probability",
     "subcategory": "Probability",
     "difficulty": 3,
-    "statement": "Eight points are spaced around at intervals of one unit around a 2 × 2 square, as shown. Two of the 8 points are chosen at random. What is the probability that the two points are one unit apart?",
+    "statement": "Eight points are spaced at intervals of one unit around a 2 × 2 square, as shown. Two of the 8 points are chosen at random. What is the probability that the two points are one unit apart?",
     "choices": [
       {
         "label": "A",
