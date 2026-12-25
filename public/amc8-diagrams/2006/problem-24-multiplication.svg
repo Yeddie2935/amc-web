@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="Letter multiplication ABA times CD equals CDCD">
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220" viewBox="0 0 360 220" role="img" aria-label="Letter multiplication ABA times CD equals CDCD">
   <rect width="360" height="220" fill="white"/>
   <g font-family="serif" font-size="42" text-anchor="middle">
     <text x="160" y="55">A</text><text x="215" y="55">B</text><text x="270" y="55">A</text>

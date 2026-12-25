@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" role="img" aria-label="Spinners P Q and R with number regions">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="240" viewBox="0 0 680 240" role="img" aria-label="Spinners P Q and R with number regions">
   <rect width="680" height="240" fill="white"/>
   <style>.line{stroke:black;stroke-width:3;fill:none}.num{font:32px serif;text-anchor:middle}.label{font:34px serif}</style>
   <g transform="translate(110,115)">

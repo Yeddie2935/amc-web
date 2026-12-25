@@ -3,6 +3,18 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2006-01": [
+    {"title":"Add the first two purchases","body":"The first two prices total $1.98+$5.04=$7.02."},
+    {"title":"Add the third purchase","body":"Add $9.89 to $7.02 to get $16.91."},
+    {"title":"Round the exact sum","body":"$16.91 is closer to $17 than $16."},
+    {"title":"Answer","body":"To the nearest dollar, her total was $17."},
+  ],
+  "amc8-2006-22": [
+    {"title":"Express the top number","body":"Let the bottom row be a,b,c. The next row is a+b and b+c, so the top is a+2b+c."},
+    {"title":"Minimize","body":"Every coefficient is positive; any chosen digits outside the smallest three can be replaced by a smaller unused digit to reduce the sum. Among 1,2,3 put the smallest, 1, in the double-counted middle slot. The minimum is 2+2·1+3=7."},
+    {"title":"Maximize","body":"Likewise, use the largest three digits, 7,8,9, with the largest, 9, in the middle. The maximum is 7+2·9+8=33."},
+    {"title":"Find the difference","body":"The requested difference is 33−7=26."},
+  ],
   "amc8-2007-08": [
     {"title":"Identify the rectangle","body":"The parallel sides AB and DC are horizontal, and AD and BE are perpendicular to them. Thus ABED is a rectangle."},
     {"title":"Use the given lengths","body":"AB = AD = 3, so the rectangle is a 3-by-3 square. Its opposite sides give DE = BE = 3."},
@@ -530,6 +542,7 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2006-08") return "The table shows some of the results of a survey by radio station KAMC. What percentage of the males surveyed listen to the station?";
   if (problem.id === "amc8-2011-07") return "The four congruent large squares shown are partitioned into congruent triangles or rectangles. A region of each square is enclosed by thick outlines. What percentage of the total area of the four squares lies inside those thick outlines?";
   if (problem.id === "amc8-2011-25") return "A circle with radius 1 is inscribed in a square and circumscribed about another square as shown. Which fraction is closest to the ratio of the circle's shaded area to the shaded area between the two squares?";
   if (problem.id === "amc8-2012-02") return "In the county of East Westmore, statisticians estimate there is a baby born every 8 hours and a death every day. To the nearest hundred, how many people are added to the population of East Westmore each year?";

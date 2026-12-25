@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-label="Square with smaller square whose vertices are side midpoints">
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="300" viewBox="0 0 360 300" role="img" aria-label="Square with smaller square whose vertices are side midpoints">
   <rect width="360" height="300" fill="white"/>
   <rect x="90" y="50" width="180" height="180" fill="none" stroke="black" stroke-width="3"/>
   <polygon points="180,50 270,140 180,230 90,140" fill="none" stroke="black" stroke-width="3"/>
