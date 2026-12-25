@@ -3,6 +3,19 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2010-07": [
+    {"title":"Make four cents","body":"At least four pennies are necessary to pay 4¢. No other denomination is small enough."},
+    {"title":"Cover 5 and 24 cents","body":"At least seven coins below a quarter are necessary. If there were at most six, with exactly four pennies the other two must be dimes even to reach 24¢; that purse cannot make 5¢. With five or more pennies, at most one other coin remains and the value is below 24¢."},
+    {"title":"Rule out nine coins","body":"With nine coins or fewer, at most two are quarters. Four pennies and at most three other small coins plus two quarters have total value at most 4+30+50=84¢. That cannot pay 99¢."},
+    {"title":"Build a purse","body":"Four pennies and one nickel cover every amount 0–9¢. Adding two dimes covers 0–29¢."},
+    {"title":"Add three quarters","body":"Choosing zero, one, two or three quarters adds 0,25,50,75 cents to that interval. These intervals overlap and reach 104¢."},
+    {"title":"Minimum","body":"Ten coins suffice and nine cannot, so the minimum is 10."},
+  ],
+  "amc8-2010-20": [
+    {"title":"Use a common multiple","body":"The headcount is 20k for a positive integer k, because both 2/5 and 3/4 of it are whole numbers."},
+    {"title":"Find the unavoidable overlap","body":"There are 8k glove-wearers and 15k hat-wearers. Their total is 23k but only 20k people exist, so at least 3k wear both."},
+    {"title":"Achieve the minimum","body":"Take k=1. Give gloves to the 5 hatless people and 3 of the 15 hat-wearers. This yields exactly 3 and no smaller total is possible."},
+  ],
   "amc8-2011-09": [
     {"title":"Read the graph's endpoint","body":"Carmen starts at 0 miles when time is 0, and finishes at 35 miles after 7 hours. The distance keeps increasing."},
     {"title":"Use total distance and total time","body":"The slopes of individual sections give different speeds, but the average for the complete ride is the total distance divided by the total elapsed time."},

@@ -104,10 +104,22 @@
     "amc8-2011-13", "amc8-2011-14", "amc8-2011-15", "amc8-2011-16",
     "amc8-2011-17", "amc8-2011-18", "amc8-2011-19", "amc8-2011-20",
     "amc8-2011-21", "amc8-2011-22", "amc8-2011-23", "amc8-2011-24",
-    "amc8-2011-25"
+    "amc8-2011-25",
+    "amc8-2010-01", "amc8-2010-02", "amc8-2010-03", "amc8-2010-04",
+    "amc8-2010-05", "amc8-2010-06", "amc8-2010-07", "amc8-2010-08",
+    "amc8-2010-09", "amc8-2010-10", "amc8-2010-11", "amc8-2010-12",
+    "amc8-2010-13", "amc8-2010-14", "amc8-2010-15", "amc8-2010-16",
+    "amc8-2010-17", "amc8-2010-18", "amc8-2010-19", "amc8-2010-20",
+    "amc8-2010-21", "amc8-2010-22", "amc8-2010-23", "amc8-2010-24",
+    "amc8-2010-25"
   ],
   "pilotReview": {"status": "implementation-reviewed", "date": "2026-09-22", "notes": "docs/seo-implementation.md"},
   "diagramDescriptions": {
+    "amc8-2010-03": ["Bar graph of the price in dollars for months 1 through 10: 17, 14, 10, 12, 12, 13, 11, 16, 14, 11."],
+    "amc8-2010-17": ["Six unit squares form the bottom row; four unit squares are above columns 2–5. P is the bottom-left corner. X and Y are the endpoints of the right edge of the upper row, with X above Y. Q lies strictly between them; segment PQ crosses the grid diagonally."],
+    "amc8-2010-18": ["Vertical rectangle ABCD, A lower left, B lower right, C upper right, D upper left; equal semicircles attach outward to horizontal sides AB and DC."],
+    "amc8-2010-19": ["Two concentric circles centered at C; horizontal chord AD of the outer circle touches the inner circle at B. Segments AC, CD, and perpendicular CB form two right triangles."],
+    "amc8-2010-23": ["Circle O centered at the coordinate origin; P(-1,1), Q(1,1), R(-1,-1), S(1,-1) are on its boundary. Horizontal diameters PQ and RS define inward-facing semicircles meeting at O."],
     "amc8-2011-03": ["Five-by-five grid of tiles: eight gray tiles ring the central white tile within the middle three-by-three grid. All 16 tiles in the outer border are white."],
     "amc8-2011-07": ["Four congruent squares in a two-by-two arrangement. Upper left: four equal vertical strips with the leftmost strip outlined thickly. Upper right: four equal quarters, with the triangular upper-right half of the top-right quarter outlined. Lower left: four equal quarters, with the lower-right triangular half of the top-left quarter and the entire lower-left quarter outlined together. Lower right: four equal quarters, with only the lower-left outlined."],
     "amc8-2011-09": ["Distance-time line graph, hours horizontally and miles vertically, with straight segments joining points (0,0), (1,5), (2,15), (4,20) and (7,35)."],

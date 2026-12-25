@@ -25322,7 +25322,7 @@ const amc2010Problems: Problem[] = [
     "category": "Algebra",
     "subcategory": "Arithmetic",
     "difficulty": 1,
-    "statement": "At Euclid Middle School the mathematics teachers are Mrs. Germain, Mr. Newton, and Mrs. Young. There are 11 students in Mrs. Germain's class, 8 students in Mr. Newton's class, and 9 students in Mrs. Young's class taking the AMC 8 this year. How many mathematics students at Euclid Middle School are taking the contest?",
+    "statement": "At Euclid Middle School the mathematics teachers are Miss Germain, Mr. Newton, and Mrs. Young. There are 11 students in Miss Germain's class, 8 students in Mr. Newton's class, and 9 students in Mrs. Young's class taking the AMC 8 this year. How many mathematics students at Euclid Middle School are taking the contest?",
     "choices": [
       {
         "label": "A",
@@ -25349,8 +25349,8 @@ const amc2010Problems: Problem[] = [
     "shortAnswer": "28",
     "solutionSteps": [
       {
-        "title": "Mrs. Germain's class",
-        "body": "Mrs. Germain has 11 students taking the contest."
+        "title": "Miss Germain's class",
+        "body": "Miss Germain has 11 students taking the contest."
       },
       {
         "title": "Mr. Newton's class",
@@ -25391,7 +25391,7 @@ const amc2010Problems: Problem[] = [
     "animation": {
       "type": "classroom-tally",
       "data": {
-        "classes": ["Mrs. Germain|11", "Mr. Newton|8", "Mrs. Young|9"]
+        "classes": ["Miss Germain|11", "Mr. Newton|8", "Mrs. Young|9"]
       }
     },
     "tags": [
@@ -25993,7 +25993,7 @@ const amc2010Problems: Problem[] = [
     "category": "Algebra",
     "subcategory": "Rate",
     "difficulty": 2,
-    "statement": "As Emily is riding her bicycle on a long straight road, she spots Emerson skating in the same direction 1/2 mile in front of her. After she passes him, she can see him in her rear mirror until he is 1/2 mile behind her. Emily rides at a constant rate of 12 miles per hour, and Emerson skates at a constant rate of 8 miles per hour. For how many minutes can Emily see Emerson?",
+    "statement": "As Emily is riding her bicycle on a long straight road, she spots Emerson skating in the same direction 1/2 mile in front of her. After she passes him, she can see him in her rear view mirror until he is 1/2 mile behind her. Emily rides at a constant rate of 12 miles per hour, and Emerson skates at a constant rate of 8 miles per hour. For how many minutes can Emily see Emerson?",
     "choices": [
       {
         "label": "A",
@@ -26096,7 +26096,7 @@ const amc2010Problems: Problem[] = [
     "choices": [
       {
         "label": "A",
-        "text": "64"
+        "text": "63"
       },
       {
         "label": "B",
