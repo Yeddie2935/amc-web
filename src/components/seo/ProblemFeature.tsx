@@ -2,7 +2,11 @@ import { lazy, Suspense, useState } from "react";
 import { useLocalProgress } from "../../hooks/useLocalProgress";
 import type { Problem } from "../../types/amc";
 const Animation = lazy(() => import("../animation/AnimationRenderer").then(m => ({ default: m.AnimationRenderer })));
-export default function ProblemFeature({ problem }: { problem: Problem }) {
+type StandaloneProblem = Problem & { animationSolutionSteps?: Problem["solutionSteps"] };
+export default function ProblemFeature({ problem }: { problem: StandaloneProblem }) {
+  const animationProblem = problem.animationSolutionSteps
+    ? { ...problem, solutionSteps: problem.animationSolutionSteps }
+    : problem;
   const progress = useLocalProgress([problem]);
   const [answer,setAnswer] = useState("");
   const [result,setResult] = useState<string | null>(null);
@@ -14,6 +18,6 @@ export default function ProblemFeature({ problem }: { problem: Problem }) {
     <button onClick={() => progress.toggleBookmark(problem.id)}>{progress.progress.bookmarkedIds.includes(problem.id) ? "Remove bookmark" : "Bookmark problem"}</button>
     <button onClick={() => setAnimation(value => !value)}>{animation ? "Hide animated explanation" : "Play animated explanation"}</button></div>
     {result && <p role="status">{result}</p>}
-    {animation && <Suspense fallback={<p>Loading the visual explanation…</p>}><Animation problem={problem} /></Suspense>}
+    {animation && <Suspense fallback={<p>Loading the visual explanation…</p>}><Animation problem={animationProblem} /></Suspense>}
   </section>;
 }

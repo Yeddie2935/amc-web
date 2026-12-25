@@ -3,6 +3,37 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2017-04": [
+    {"title": "Calculate using scientific notation", "body": "Multiply 3.15 by 7.928564, then multiply by 100, because the original factors are 3.15 × 10⁻⁴ and 7.928564 × 10⁶.", "equation": "3.15 × 7.928564 × 100 = 2497.49766"},
+    {"title": "Compare the nearby choices", "body": "The product is between 2400 and 2500. Its difference from 2400 is less than 100, while the difference from 2100 is more than 300. All other choices are farther away, so 2400 is closest."},
+  ],
+  "amc8-2017-08": [
+    {"title": "Rule out a prime house number", "body": "No two-digit prime can be even or divisible by 7. If primality were true, only the statement about the digit 9 could also be true, giving at most two true statements."},
+    {"title": "Find the even multiples of 7", "body": "All three non-prime statements must be true. The two-digit multiples of 14 are 14, 28, 42, 56, 70, 84, and 98."},
+    {"title": "Apply the digit clue", "body": "Only 98 contains a 9. Its units digit is 8."},
+  ],
+  "amc8-2017-09": [
+    {"title": "Find the allowed totals", "body": "The number of marbles N is divisible by both 3 and 4, so N=12k for a positive integer k. The blue and red counts are 4k and 3k."},
+    {"title": "Express the yellow count", "body": "After the blue and red marbles and the six green marbles, the remaining count is 12k−4k−3k−6=5k−6.", "equation": "Y=5k−6"},
+    {"title": "Find the smallest feasible value", "body": "If k=1, the yellow count is negative, which is impossible. For k=2 it is 4, and every increase in k adds 5 yellow marbles. The minimum is therefore 4."},
+  ],
+  "amc8-2017-11": [
+    {"title": "Consider whether the side length is odd or even", "body": "Let n be the tiles along each side. Each diagonal passes through n tiles. For even n the diagonals share no tile, giving 2n, an even number. Since the total is 37, n must be odd."},
+    {"title": "Count the shared center tile", "body": "For odd n, exactly one central tile lies on both diagonals. Subtract the duplicate count.", "equation": "2n−1=37"},
+    {"title": "Square the side length", "body": "Solving gives n=19, so the entire square contains 19×19 tiles.", "equation": "19²=361"},
+  ],
+  "amc8-2017-13": [
+    {"title": "Count the decisive games", "body": "Each decisive game gives one win and one loss. A draw contributes neither, so the total number of wins equals the total number of losses regardless of draws."},
+    {"title": "Count the known wins", "body": "Peter and Emma together won 4+3=7 games."},
+    {"title": "Count the losses", "body": "All three players lost 2+3+3=8 games in total."},
+    {"title": "Find the missing win", "body": "Kyler must have won 8−7=1 game."},
+  ],
+  "amc8-2017-25": [
+    {"title": "Join the four points with straight segments", "body": "Triangle UST is equilateral with side 2, since US=UT=2 and the included angle is 60°. The chord of a 60° arc of radius 2 is also 2, so chords SR and TR are each length 2. Triangle SRT is therefore a second equilateral triangle with side 2."},
+    {"title": "Find the area before accounting for curves", "body": "Together the two equilateral triangles form a rhombus. Each triangle has altitude √3 and area √3.", "equation": "A(rhombus)=2√3"},
+    {"title": "Measure one curved cut-out", "body": "Each inward arc removes a circular segment: a 60° sector of radius 2 minus its equilateral triangle of side 2.", "equation": "A(segment)=2π/3−√3"},
+    {"title": "Subtract both circular segments", "body": "Remove two equal segments from the rhombus to find the requested region.", "equation": "2√3−2(2π/3−√3)=4√3−4π/3"},
+  ],
   "amc8-2018-03": [
     { title: "Find the elimination numbers", body: "Counting proceeds one integer at a time. The first five numbers that are multiples of 7 or contain the digit 7 are 7, 14, 17, 21, and 27. A student leaves at each of those numbers." },
     { title: "Track the changing circle", body: "Arn counts 1 and 7, so leaves at 7. Bob starts again at 8; after counting through the remaining five students, Cyd leaves at 14. Dan counts 15, Eve 16, and Fon 17, so Fon leaves. Bob counts 18, Cyd and Fon are already gone, then Dan 19, Eve 20, Bob 21. Bob leaves at 21." },

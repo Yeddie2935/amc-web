@@ -120,7 +120,18 @@ export function createCatalog() {
 export function getInteractionData(kind: string, id: string) {
   if (kind === "problems" && overrides.problemIds.includes(id)) {
     const problem = sampleProblems.find(p => p.id === id);
-    return problem && { ...problem, statement: getReviewedStatement(problem), solutionSteps: getReviewedWrittenSolution(problem) };
+    if (!problem) return undefined;
+    const written = getReviewedWrittenSolution(problem);
+    // Standalone written improvements must not shorten or extend the original
+    // animation timeline: custom scenes may use the original step indices.
+    return {
+      ...problem,
+      statement: getReviewedStatement(problem),
+      solutionSteps: written,
+      ...(written.length !== problem.solutionSteps.length
+        ? { animationSolutionSteps: problem.solutionSteps }
+        : {}),
+    };
   }
   if (kind !== "lessons") return undefined;
   const bundle = getLessonBundle(id);
