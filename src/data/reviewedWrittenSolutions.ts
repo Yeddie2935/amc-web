@@ -3,6 +3,27 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2004-13": [
+    {"title":"Why Bill cannot be oldest","body":"If Bill is oldest, both statements I and II are true. This contradicts exactly one true statement."},
+    {"title":"Why Amy must be oldest","body":"If Amy is not oldest, Bill or Celine is oldest. In the first case I is true as well as II. In the second case Celine is not youngest, so III is also true. Either case is impossible."},
+    {"title":"Determine the remaining order","body":"Amy is oldest, making I and II false. Statement III must therefore be true, so Celine is second and Bill is youngest."},
+  ],
+  "amc8-2004-14": [
+    {"title":"Read the vertices","body":"Use the upper-left dot as the origin with y increasing downward. The ordered vertices are (0,5), (3,6), (10,0), and (4,10)."},
+    {"title":"Count the boundary points","body":"The four vertices and the midpoint (7,5) on the long right slanted edge are the only boundary lattice points, for B=5."},
+    {"title":"Count the interior points","body":"The nine interior grid rows from top to bottom contain 1, 1, 2, 2, 2, 5, 4, 3, and 1 interior dots, giving I=21."},
+    {"title":"Apply Pick's theorem","body":"For a lattice polygon, area is the number of interior dots plus half the boundary dots minus 1.","equation":"21 + 5/2 − 1 = 22½"},
+  ],
+  "amc8-2004-15": [
+    {"title":"Count the existing tiles","body":"There is one dark center tile, six bright tiles around it and twelve dark tiles in the next ring."},
+    {"title":"Count the new outer ring","body":"The new border is a hexagonal ring with four tiles along each of its six sides, counting the corner tiles on both adjacent sides. There are six repeated corner counts.","equation":"6 × 4 − 6 = 18"},
+    {"title":"Compare the final totals","body":"There are 6+18=24 bright tiles and 13 dark tiles. The difference is 24−13=11."},
+  ],
+  "amc8-2004-17": [
+    {"title":"List the possible group sizes","body":"Each friend gets at least one pencil. The positive triples adding to six, ignoring order, are (4,1,1), (3,2,1), and (2,2,2)."},
+    {"title":"Assign the amounts to the friends","body":"For (4,1,1), choose the friend receiving four: 3 ways. For (3,2,1), the three amounts are different, so 3×2×1=6 ways. For (2,2,2), there is only one way."},
+    {"title":"Add the disjoint cases","body":"The total is 3+6+1=10 ways."},
+  ],
   "amc8-2005-03": [
     {"title":"Identify the line of symmetry","body":"BD runs from the upper-right corner to the lower-left. Number the rows and columns 1 to 4 from the top left; cells on BD satisfy row+column=5."},
     {"title":"Pair the reflected cells","body":"Reflecting cell (r,c) across BD gives cell (5−c,5−r). The black cell (1,4) is on BD and already matches itself."},
