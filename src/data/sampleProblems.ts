@@ -24339,7 +24339,7 @@ const amc2009Problems: Problem[] = [
     "category": "Algebra",
     "subcategory": "Ratios",
     "difficulty": 3,
-    "statement": "A recipe that makes 5 servings of hot chocolate requires 2 squares of chocolate, 1/4 cup sugar, 1 cup water and 4 cups milk. Jordan has 5 squares of chocolate, 2 cups of sugar, lots of water, and 7 cups of milk. If he maintains the same ratio of ingredients, what is the greatest number of servings of hot chocolate he can make?",
+    "statement": "A recipe that makes 5 servings of hot chocolate requires 2 squares of chocolate, 1/4 cup sugar, 1 cup water and 4 cups milk. Jordan has 5 squares of chocolate, 2 cups of sugar, lots of water, and 7 cups of milk. If she maintains the same ratio of ingredients, what is the greatest number of servings of hot chocolate she can make?",
     "choices": [
       {
         "label": "A",
@@ -25130,7 +25130,7 @@ const amc2009Problems: Problem[] = [
     "category": "Logic",
     "subcategory": "Cryptarithms",
     "difficulty": 5,
-    "statement": "The letters A, B, C and D represent digits. If AB − CA = A and AB + CA = DA, what digit does D represent?",
+    "statement": "The letters A, B, C and D all represent different digits. If AB − CA = A and AB + CA = DA, what digit does D represent?",
     "choices": [
       {
         "label": "A",
@@ -25224,7 +25224,7 @@ const amc2009Problems: Problem[] = [
     "category": "Geometry",
     "subcategory": "Surface area",
     "difficulty": 5,
-    "statement": "A one-cubic-foot cube is cut into four pieces by three cuts parallel to the top face of the cube. The first cut is 1/2 foot from the top face. The second cut is 1/3 foot below the first cut, and the third cut is 1/17 foot below the second cut. From the top to the bottom the pieces are labeled A, B, C, and D. The pieces are then glued together end to end as shown in the second diagram. What is the total surface area of this solid in square feet?",
+    "statement": "A one-cubic-foot cube is cut into four pieces by three cuts parallel to the top face of the cube. The first cut is 1/2 foot from the top face. The second cut is 1/3 foot below the first cut, and the third cut is 1/17 foot below the second cut. From the top to the bottom the pieces are labeled A, B, C, and D. The pieces are then glued together end to end in the order C, B, A, D as shown in the second diagram. What is the total surface area of this solid in square feet?",
     "choices": [
       {
         "label": "A",

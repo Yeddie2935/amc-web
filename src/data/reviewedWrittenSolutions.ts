@@ -3,6 +3,48 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2009-04": [
+    {"title":"Look at the pieces","body":"The pieces are straight bars of lengths 1, 2, 3, 4, and 5 unit squares."},
+    {"title":"Test the longest bar","body":"A 5-square bar must fit in a straight row or column."},
+    {"title":"Inspect B","body":"Figure B has no straight row or column containing five squares."},
+    {"title":"Use the given condition","body":"The problem states exactly four of the five shapes can be formed. Since B has no run of five cells to hold the longest bar, it must be the unique impossible figure."},
+    {"title":"Conclude","body":"Figure B cannot be formed."},
+  ],
+  "amc8-2009-08": [
+    {"title":"Use arbitrary sides","body":"Call the original length L and width W."},
+    {"title":"Increase the length","body":"The new length is 1.1L."},
+    {"title":"Decrease the width","body":"The new width is 0.9W."},
+    {"title":"Multiply","body":"The new area is 1.1L×0.9W=0.99LW."},
+    {"title":"Compare","body":"Divide by original area LW to obtain 0.99, or 99%."},
+  ],
+  "amc8-2009-11": [
+    {"title":"Convert to cents","body":"The totals are 143 cents and 195 cents."},
+    {"title":"Factor both totals","body":"143=11×13 and 195=3×5×13."},
+    {"title":"Find the pencil price","body":"The only common divisors of 143 and 195 are 1 and 13. At 1¢, 195 sixth graders would have bought pencils, exceeding 30. Therefore the price is 13¢."},
+    {"title":"Count each group","body":"143/13=11 seventh graders and 195/13=15 sixth graders."},
+    {"title":"Find the difference","body":"15−11=4."},
+  ],
+  "amc8-2009-16": [
+    {"title":"Find every digit group","body":"Sort the digits a≤b≤c. Since a³≤24, a is 1 or 2. For a=1, bc=24 permits (3,8),(4,6). For a=2, bc=12 permits (2,6),(3,4). The other factor pairs either use a digit above 9 or violate the sorting."},
+    {"title":"Count arrangements","body":"The three distinct-digit groups give 6 arrangements each; the repeated-2 group gives 3."},
+    {"title":"Add","body":"6+6+3+6=21."},
+  ],
+  "amc8-2009-18": [
+    {"title":"Read the rule","body":"White tiles occur precisely where both row and column numbers are odd."},
+    {"title":"Count white rows and columns","body":"The 7 by 7 picture has four such rows and four white columns. A 15 by 15 floor has eight odd row numbers and eight odd column numbers."},
+    {"title":"Multiply","body":"There are 8×8=64 white tiles."},
+  ],
+  "amc8-2009-20": [
+    {"title":"Classify by horizontal side","body":"Any nondegenerate triangle has two vertices on one row and one on the other. Reflect as needed. For base of 1 column interval the apex is aligned with an endpoint or outside by 1 or 2 intervals (3 classes). For base of 2 intervals it is between endpoints, aligned with an endpoint, or outside by 1 interval (3 classes). For base of 3 it is aligned with an endpoint or inside (2 classes)."},
+    {"title":"Check that the eight types differ","body":"Normalize column spacing to 1 and let t>0 be squared row separation. Squared-side triples are {1,t,t+1}, {1,t+1,t+4}, {1,t+4,t+9}, {4,t+1,t+1}, {4,t,t+4}, {4,t+1,t+9}, {9,t,t+9}, {9,t+1,t+4}. Their sums are 2t plus 2,6,14,6,8,14,18,14. In the two sum-6 triples, greatest entries differ. In the three sum-14 triples, the last has smaller greatest entry; the other two have different smallest entries. Thus all are non-congruent."},
+    {"title":"Add","body":"3+3+2=8."},
+  ],
+  "amc8-2009-25": [
+    {"title":"Cut and reassemble","body":"The slab heights are A=1/2, B=1/3, C=1/17, D=11/102 foot. Place them end to end in order C,B,A,D."},
+    {"title":"Top and bottom areas","body":"The four top faces and four bottom faces have area 8 in all."},
+    {"title":"Two long side views","body":"Each long side consists of four rectangles of width 1 with heights summing to 1. Together these add 2."},
+    {"title":"Front and back views","body":"From C toward D, exposed end heights are C, B−C, and A−B, totaling A=1/2. From D toward C, the heights D and A−D also total 1/2. Each face is 1 foot wide. Total 8+2+1=11."},
+  ],
   "amc8-2010-07": [
     {"title":"Make four cents","body":"At least four pennies are necessary to pay 4¢. No other denomination is small enough."},
     {"title":"Cover 5 and 24 cents","body":"At least seven coins below a quarter are necessary. If there were at most six, with exactly four pennies the other two must be dimes even to reach 24¢; that purse cannot make 5¢. With five or more pennies, at most one other coin remains and the value is below 24¢."},
