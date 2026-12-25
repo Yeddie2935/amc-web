@@ -3,6 +3,24 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2001-22": [
+    {"title":"Start at 100","body":"Twenty correct answers give 100 points."},
+    {"title":"Account for any lost answer","body":"Replacing a correct answer with an unanswered question loses 4 points, or with an incorrect answer loses 5 points."},
+    {"title":"Rule out 97","body":"To earn 97, the loss would be only 3, which is impossible."},
+    {"title":"Check the other choices","body":"18 correct and 0, 1 or 2 unanswered produce 90, 91 or 92 points. 19 correct and one incorrect produce 95 points. Thus 97 is the only impossible score."},
+  ],
+  "amc8-2001-23": [
+    {"title":"Scale the triangle","body":"Take each side of RST to have length 2, so adjacent points on a side are 1 unit apart. A vertex and the opposite midpoint are √3 apart by the altitude of an equilateral triangle."},
+    {"title":"Classify triples with two outer vertices","body":"With no outer vertices, XYZ has sides 1,1,1. With three outer vertices, RST has sides 2,2,2. With two outer vertices, their midpoint is collinear; either of the other two midpoints gives sides 1,√3,2."},
+    {"title":"Classify triples with one outer vertex","body":"Its two adjacent midpoints form an equilateral triangle with side 1. An adjacent midpoint and the opposite midpoint give sides 1,1,√3. These exhaust the possibilities."},
+    {"title":"Count the distinct side-length sets","body":"The four sets are (1,1,1), (1,1,√3), (1,√3,2), and (2,2,2). All four occur, and by side-side-side they give exactly four noncongruent triangles."},
+  ],
+  "amc8-2001-25": [
+    {"title":"Bound the multiplier","body":"Every allowed number is at least 2457 and at most 7542. A multiplier greater than 3 would exceed 7542, so only 2 and 3 are possible."},
+    {"title":"Check factor 2","body":"The even answer choices divided by 2 give 2862, 3627, and 3771, none of which use exactly digits 2, 4, 5, 7."},
+    {"title":"Check factor 3","body":"The five choices divided by 3 give 1908, 2415, 2418, 2475, 2514. Only 2475 uses the four required digits."},
+    {"title":"Verify","body":"7425 = 3 × 2475, so the answer is 7425."},
+  ],
   "amc8-2002-01": [
     {"title":"Find the upper bound","body":"Each line meets a circle in at most two points. Two distinct lines meet each other in at most one point, so the total cannot exceed 2+2+1=5."},
     {"title":"Achieve all five intersections","body":"Choose two lines crossing inside the circle, for example two perpendicular diameters. Each crosses the circumference at two distinct points, and the lines cross at the center, a fifth distinct point."},
@@ -630,6 +648,7 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2001-19") return "Car M traveled at a constant speed for a given time. This is shown by the dashed line. Car N traveled at twice the speed for the same distance. If Car N's speed and time are shown as a solid line, which graph illustrates this?";
   if (problem.id === "amc8-2002-14") return "A merchant offers a large group of items at 30% off. Later, the merchant takes 20% off these sale prices and claims the final price is 50% off the original price. What is the total discount?";
   if (problem.id === "amc8-2003-10") return "Problems 8, 9 and 10 use the same cookie-shape data. Four friends, Art, Roger, Paul and Trisha, bake cookies of the same thickness. Art's cookies are trapezoids, Roger's are rectangles, Paul's are parallelograms, and Trisha's are triangles, as shown. Each friend uses the same amount of dough, and Art makes exactly 12 cookies. How many cookies will be in one batch of Trisha's cookies?";
   if (problem.id === "amc8-2003-12") return "When a fair six-sided die is tossed on a table top, the bottom face cannot be seen. What is the probability that the product of the numbers on the five visible faces is divisible by 6?";

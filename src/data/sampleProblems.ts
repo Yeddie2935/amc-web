@@ -5346,7 +5346,7 @@ const amc2001Problems: Problem[] = [
     "sourceName": "2001 AMC 8",
     "license": "CC BY-NC-SA",
     "imageUrls": [
-      "/amc8-diagrams/2001/problem-08-bracing.svg"
+      "/amc8-diagrams/2001/problem-07-kite.svg"
     ],
     "needsDiagram": true
   },
@@ -5443,7 +5443,7 @@ const amc2001Problems: Problem[] = [
     "sourceName": "2001 AMC 8",
     "license": "CC BY-NC-SA",
     "imageUrls": [
-      "/amc8-diagrams/2001/problem-09-waste.svg"
+      "/amc8-diagrams/2001/problem-07-kite.svg"
     ],
     "needsDiagram": true
   },
@@ -6367,7 +6367,7 @@ const amc2001Problems: Problem[] = [
     "sourceName": "2001 AMC 8",
     "license": "CC BY-NC-SA",
     "imageUrls": [
-      "/amc8-diagrams/2001/problem-19-speed-graphs.svg"
+      "/amc8-diagrams/2001/problem-19-speed-graphs-reviewed.svg"
     ],
     "needsDiagram": true
   },
