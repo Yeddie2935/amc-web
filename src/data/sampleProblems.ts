@@ -44239,7 +44239,7 @@ const amc2018Problems: Problem[] = [
       },
       {
         "label": "C",
-        "text": "89"
+        "text": "91"
       },
       {
         "label": "D",

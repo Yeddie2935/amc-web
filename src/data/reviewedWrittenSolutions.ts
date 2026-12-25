@@ -3,6 +3,41 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2018-03": [
+    { title: "Find the elimination numbers", body: "Counting proceeds one integer at a time. The first five numbers that are multiples of 7 or contain the digit 7 are 7, 14, 17, 21, and 27. A student leaves at each of those numbers." },
+    { title: "Track the changing circle", body: "Arn counts 1 and 7, so leaves at 7. Bob starts again at 8; after counting through the remaining five students, Cyd leaves at 14. Dan counts 15, Eve 16, and Fon 17, so Fon leaves. Bob counts 18, Cyd and Fon are already gone, then Dan 19, Eve 20, Bob 21. Bob leaves at 21." },
+    { title: "Find the survivor", body: "Dan and Eve are left. Dan counts 22, Eve 23, Dan 24, Eve 25, Dan 26, and Eve 27. Eve must leave, so Dan is the sole survivor.", equation: "7 Arn; 14 Cyd; 17 Fon; 21 Bob; 27 Eve" },
+  ],
+  "amc8-2018-14": [
+    { title: "Choose the greatest possible first digit", body: "No digit is zero, since the product is positive. The first digit must divide 120. Nine does not divide it, while eight does, and the remaining product of 15 can be made from four digits (5, 3, 1, 1). Thus the greatest feasible first digit is eight.", equation: "120 / 8 = 15" },
+    { title: "Maximize the remaining digits from left to right", body: "The largest single-digit divisor of 15 is 5. After using it, the remaining product is 3. The largest next digit is 3, and the two remaining digits must both be 1.", equation: "N = 85311" },
+    { title: "Check and sum the digits", body: "The product is 8 × 5 × 3 × 1 × 1 = 120. We chose the largest feasible digit at every position, so no greater five-digit number works.", equation: "8 + 5 + 3 + 1 + 1 = 18" },
+  ],
+  "amc8-2018-19": [
+    { title: "Represent the signs by 1 and −1", body: "Let plus mean 1 and minus mean −1. Multiplying two signs implements exactly the pyramid rule: identical signs give 1, different signs give −1." },
+    { title: "Track the signs upward", body: "If the bottom signs are a, b, c, d, the second row is ab, bc, cd. The third row is ab²c and bc²d. Since b²=c²=1, the top sign is abcd.", equation: "(ab²c)(bc²d) = ab³c³d = abcd" },
+    { title: "Choose the fourth sign", body: "For each of the eight choices of a, b and c, exactly one choice of d makes their product 1. Thus exactly eight of the sixteen possible bottom rows give a plus at the top.", equation: "2³ × 1 = 8" },
+  ],
+  "amc8-2018-22": [
+    { title: "Use a square of side 1", body: "Set D=(0,0), A=(0,1), B=(1,1), C=(1,0), E=(1/2,0). Scaling the actual square to side 1 leaves all area fractions unchanged." },
+    { title: "Locate F", body: "Line AC has equation y=1−x. Line BE has equation y=2x−1. Equate the two expressions to get x=2/3 and y=1/3.", equation: "1−x=2x−1 ⇒ F=(2/3, 1/3)" },
+    { title: "Split the quadrilateral into triangles", body: "Draw DF. Triangle AFD has base AD of length 1 and horizontal height 2/3, so its area is 1/3. Triangle DFE has base DE of length 1/2 and vertical height 1/3, so its area is 1/12. Thus AFED is 5/12 of the square, and dividing its given area by 5/12 gives the whole area.", equation: "1/3 + 1/12 = 5/12; 45 × 12/5 = 108" },
+  ],
+  "amc8-2018-23": [
+    { title: "Count possible triangles", body: "Any choice of three different vertices gives one triangle. Order does not matter.", equation: "8 choose 3 = 56" },
+    { title: "Count triangles with at least one octagon side", body: "Choose one of the eight octagon sides, then one of the other six vertices. This gives 48 counts. A triangle formed from three consecutive vertices contains two octagon sides and is counted twice; there are exactly eight such triples. No triangle can have three octagon sides, so subtract one copy of each of the eight double-counted triangles.", equation: "8 × 6 − 8 = 40" },
+    { title: "Divide by all equally likely triangles", body: "Forty of the fifty-six triangles contain at least one side of the octagon.", equation: "40/56 = 5/7" },
+  ],
+  "amc8-2018-24": [
+    { title: "Model the section of the cube", body: "For side length s, give the section vertices coordinates E=(0,0,s), J=(s,0,s/2), C=(s,s,0), and I=(0,s,s/2). Each edge of EJCI has length √(s²+s²/4), so the section is a rhombus." },
+    { title: "Find its diagonals", body: "EC is a space diagonal of length s√3; JI joins the opposite vertical edge midpoints and has length s√2. Their horizontal projections run along perpendicular directions, and JI is horizontal, so the two diagonals meet at right angles.", equation: "EC=s√3; JI=s√2" },
+    { title: "Compute the squared area ratio", body: "The rhombus area is half the product of its diagonals, s²√6/2. A face of the cube has area s². Divide the two areas to obtain R, then square.", equation: "R=√6/2; R²=6/4=3/2" },
+  ],
+  "amc8-2018-25": [
+    { title: "Find the first possible base", body: "The lower bound is 2⁸+1=257. Since 6³=216 and 7³=343, the first included cube is 7³." },
+    { title: "Find the last possible base", body: "The upper bound is 2¹⁸+1=262145. The cube of 64 equals 2¹⁸=262144, while 65³=274625 exceeds the upper bound. Thus 64 is the last possible base." },
+    { title: "Count all the included bases", body: "Cubing is strictly increasing for positive integers, so every integer base from 7 through 64 yields one distinct cube in the interval.", equation: "64−7+1=58" },
+  ],
   "amc8-2019-13": [
     { title: "Write the two-digit palindromes", body: "A two-digit palindrome repeats the same digit. If that digit is d, its value is 10d + d, or 11d. The possible digits are 1 through 9.", equation: "11, 22, 33, …, 99" },
     { title: "Every possible sum is divisible by 11", body: "All three distinct palindromes are multiples of 11, so their sum is also a multiple of 11. This is a necessary condition for the number N." },
@@ -194,6 +229,8 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2018-02") return "What is the value of (1 + 1/1) × (1 + 1/2) × (1 + 1/3) × (1 + 1/4) × (1 + 1/5) × (1 + 1/6)?";
+  if (problem.id === "amc8-2018-17") return problem.statement.replace("while Ella rides her bicycle toward Bella’s house", "while Ella starts riding her bicycle toward Bella’s house at the same time");
   if (problem.id === "amc8-2019-17") return "What is the value of the product ((1 × 3)/(2 × 2)) × ((2 × 4)/(3 × 3)) × ((3 × 5)/(4 × 4)) × ⋯ × ((97 × 99)/(98 × 98)) × ((98 × 100)/(99 × 99))?";
   if (problem.id === "amc8-2019-22") return problem.statement.replace("lowered the new price by the same amount", "decreased the new price by the same percent");
   if (problem.id === "amc8-2020-22") return "A machine transforms a positive integer N into N/2 if N is even, or 3N + 1 if N is odd. For example, six successive applications starting at 7 give 7 → 22 → 11 → 34 → 17 → 52 → 26. When the same six-step process is applied to a different starting value of N, the final output is 1. What is the sum of all such positive integers N?";
