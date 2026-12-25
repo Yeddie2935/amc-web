@@ -3,6 +3,31 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-1999-06": [
+    {"title":"Set up the comparisons","body":"All five people have different amounts of money."},
+    {"title":"Read the first clue","body":"Flo has more than Jo and Bo."},
+    {"title":"Read the second clue","body":"Bo and Coe each have more than Moe."},
+    {"title":"Read the third clue","body":"Jo also has more than Moe, but less than Bo."},
+    {"title":"Compare all four with Moe","body":"Bo, Coe and Jo are directly above Moe. Flo has more than Bo, who has more than Moe, so Flo also has more than Moe. Thus Moe has the least."},
+  ],
+  "amc8-1999-08": [
+    {"title":"Read the net","body":"Treat G as the front face. B is immediately above it; R is to the left of B."},
+    {"title":"Fold B upward","body":"B folds up into the top face of the cube."},
+    {"title":"Fold the row around the sides","body":"Y folds to the right face and O folds around Y to become the back face."},
+    {"title":"Fold W underneath","body":"W is attached to the lower edge of Y, so it folds under the cube to the bottom face."},
+    {"title":"Compare top and bottom","body":"The top face is B and the bottom face is W. Therefore B is opposite W."},
+  ],
+  "amc8-1999-15": [
+    {"title":"Count the original plates","body":"There are 5 choices for the first letter, 3 for the second, and 4 for the third.","equation":"5 × 3 × 4 = 60"},
+    {"title":"Put both new letters into one set","body":"The three totals are 7×3×4=84, 5×5×4=100, and 5×3×6=90."},
+    {"title":"Put one new letter into each of two sets","body":"The three totals are 6×4×4=96, 6×3×5=90, and 5×4×5=100. Across all six possibilities, 100 is the maximum."},
+    {"title":"Find the increase","body":"100 − 60 = 40 additional plates."},
+  ],
+  "amc8-1999-21": [
+    {"title":"Mark the relevant intersections","body":"Call the crossing of the horizontal and steep line P, the crossing of the steep and falling diagonal Q, the central intersection of the diagonals R, and the bottom-left tip S. Triangle SQR has S angle 40° and R angle 70° supplementary to 110°."},
+    {"title":"Find angle Q","body":"In triangle SQR, Q=180°−40°−70°=70°. The angle at Q of triangle APQ is vertically opposite this angle, so it is also 70°."},
+    {"title":"Finish triangle APQ","body":"At P, the angle adjacent to 100° is 80°. Adding angles in triangle APQ gives A=180°−80°−70°=30°."},
+  ],
   "amc8-2000-05": [
     {"title":"Fit four terms into the window","body":"Start the eight-year period in the final year of one principal's term. The second and third principals serve the next six years; the fourth begins in year eight."},
     {"title":"Prove five cannot fit","body":"Five consecutive principals would require the middle three to finish their whole three-year terms within the eight-year window, already nine years. Thus four is maximal."},
@@ -680,6 +705,9 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-1999-08") return "Six squares are colored, front and back, and hinged together in a cube net. The net has G in the center, B above G, R to the left of B, Y to the right of G, O to the right of Y, and W below Y. Here R is red, B blue, O orange, Y yellow, G green, and W white. When folded into a cube, which face is opposite the white face W?";
+  if (problem.id === "amc8-1999-17") return "At Central Middle School, 108 students will eat an average of two cookies apiece. A cookie recipe makes 15 cookies and uses 2 eggs. They will make only full recipes, not partial recipes. Walter can buy eggs by the half-dozen. How many half-dozens should he buy to make enough cookies, with some eggs and some cookies possibly left over?";
+  if (problem.id === "amc8-1999-19") return "The same cookie recipe makes 15 cookies and uses 3 tablespoons of butter. Walter and Gretel must make enough pans of cookies to supply 216 cookies, using only full recipes, not partial recipes. There are 8 tablespoons in a stick of butter. How many sticks of butter will be needed, with some butter possibly left over?";
   if (problem.id === "amc8-2000-12") return "A block wall 100 feet long and 7 feet high will be constructed using blocks that are 1 foot high and either 2 feet long or 1 foot long (no blocks may be cut). The vertical joins in the blocks must be staggered as shown, and the wall must be even on the ends. What is the smallest number of blocks needed to build this wall?";
   if (problem.id === "amc8-2001-19") return "Car M traveled at a constant speed for a given time. This is shown by the dashed line. Car N traveled at twice the speed for the same distance. If Car N's speed and time are shown as a solid line, which graph illustrates this?";
   if (problem.id === "amc8-2002-14") return "A merchant offers a large group of items at 30% off. Later, the merchant takes 20% off these sale prices and claims the final price is 50% off the original price. What is the total discount?";

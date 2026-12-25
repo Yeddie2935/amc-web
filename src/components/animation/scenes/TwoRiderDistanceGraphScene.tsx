@@ -25,7 +25,7 @@ export function TwoRiderDistanceGraphScene({ problem, step, totalSteps }: Animat
   const aName = data.aName != null ? String(data.aName) : "Alberto";
   const aMiles = Math.round(num(data.aMiles, 60));
   const bName = data.bName != null ? String(data.bName) : "Bjorn";
-  const bMiles = Math.round(num(data.bMiles, 35));
+  const bMiles = Math.round(num(data.bMiles, 45));
   const diff = aMiles - bMiles;
   const answer = answerOf(problem);
   const valid = String(diff) === (problem.shortAnswer ?? "").replace(/[^\d]/g, "");
@@ -69,7 +69,7 @@ export function TwoRiderDistanceGraphScene({ problem, step, totalSteps }: Animat
             {i}
           </text>
         ))}
-        {[0, maxMiles / 3, (2 * maxMiles) / 3, maxMiles].map((m, i) => (
+        {Array.from({ length: 6 }, (_, i) => (i * maxMiles) / 5).map((m, i) => (
           <text key={`my${i}`} x={plotX0 - 6} y={y(m) + 3} textAnchor="end" fontSize="9" fontWeight="700" fill={DIM} fontFamily={FONT}>
             {Math.round(m)}
           </text>

@@ -304,7 +304,7 @@ const legacySampleProblems: Problem[] = [
     "category": "Algebra",
     "subcategory": "Graph interpretation",
     "difficulty": 1,
-    "statement": "The diagram shows the miles traveled by bikers Alberto and Bjorn. After four hours, about how many more miles has Alberto biked than Bjorn? In the graph, Alberto is at about 60 miles after 4 hours, while Bjorn is at about 35 miles after 4 hours.",
+    "statement": "The diagram shows the miles traveled by bikers Alberto and Bjorn. After four hours, about how many more miles has Alberto biked than Bjorn?",
     "choices": [
       {
         "label": "A",
@@ -327,8 +327,8 @@ const legacySampleProblems: Problem[] = [
         "text": "35"
       }
     ],
-    "answer": "C",
-    "shortAnswer": "25 miles",
+    "answer": "A",
+    "shortAnswer": "15 miles",
     "solutionSteps": [
       {
         "title": "Both start at zero",
@@ -340,21 +340,21 @@ const legacySampleProblems: Problem[] = [
       },
       {
         "title": "Read Bjorn's distance",
-        "body": "At 4 hours, Bjorn's line is near 35 miles."
+        "body": "At 4 hours, Bjorn's line is near 45 miles."
       },
       {
         "title": "Mark hour 4 on both lines",
-        "body": "A vertical line at 4 hours crosses Alberto's line at 60 and Bjorn's line at 35."
+        "body": "A vertical line at 4 hours crosses Alberto's line at 60 and Bjorn's line at 45."
       },
       {
         "title": "Subtract",
-        "body": "The difference is about 60 − 35 = 25 miles, so the answer is C.",
-        "equation": "60 − 35 = 25"
+        "body": "The difference is about 60 − 45 = 15 miles, so the answer is A.",
+        "equation": "60 − 45 = 15"
       }
     ],
     "animation": {
       "type": "two-rider-distance-graph",
-      "data": { "hours": 5, "maxMiles": 75, "readAt": 4, "aName": "Alberto", "aMiles": 60, "bName": "Bjorn", "bMiles": 35 }
+      "data": { "hours": 5, "maxMiles": 75, "readAt": 4, "aName": "Alberto", "aMiles": 60, "bName": "Bjorn", "bMiles": 45 }
     },
     "animationFrames": [
       {
@@ -364,13 +364,13 @@ const legacySampleProblems: Problem[] = [
       },
       {
         "title": "Read both riders",
-        "narration": "Mark Alberto near 60 miles and Bjorn near 35 miles.",
+        "narration": "Mark Alberto near 60 miles and Bjorn near 45 miles.",
         "visualHint": "Two dots appear on the riders' lines."
       },
       {
         "title": "Compare distances",
         "narration": "Subtract Bjorn's distance from Alberto's distance.",
-        "visualHint": "60 − 35 = 25 appears, then choice C is circled."
+        "visualHint": "60 − 45 = 15 appears, then choice A is circled."
       }
     ],
     "tags": [
@@ -491,7 +491,7 @@ const legacySampleProblems: Problem[] = [
     "category": "Logic",
     "subcategory": "Inequalities",
     "difficulty": 2,
-    "statement": "Bo, Coe, Flo, Joe, and Moe have different amounts of money. Neither Jo nor Bo has as much money as Flo. Both Bo and Coe have more than Moe. Jo has more than Moe, but less than Bo. Who has the least amount of money?",
+    "statement": "Bo, Coe, Flo, Jo, and Moe have different amounts of money. Neither Jo nor Bo has as much money as Flo. Both Bo and Coe have more than Moe. Jo has more than Moe, but less than Bo. Who has the least amount of money?",
     "choices": [
       {
         "label": "A",
@@ -507,7 +507,7 @@ const legacySampleProblems: Problem[] = [
       },
       {
         "label": "D",
-        "text": "Joe"
+        "text": "Jo"
       },
       {
         "label": "E",
@@ -522,33 +522,33 @@ const legacySampleProblems: Problem[] = [
         "body": "Five people with different amounts of money, compared only through clues."
       },
       {
-        "title": "Clue 1: Flo is above Bo and Joe",
-        "body": "Neither Joe nor Bo has as much money as Flo."
+        "title": "Clue 1: Flo is above Bo and Jo",
+        "body": "Neither Jo nor Bo has as much money as Flo."
       },
       {
         "title": "Clue 2: Bo and Coe are above Moe",
         "body": "Both Bo and Coe have more than Moe."
       },
       {
-        "title": "Clue 3: Joe is above Moe but below Bo",
-        "body": "Joe has more than Moe, but less than Bo."
+        "title": "Clue 3: Jo is above Moe but below Bo",
+        "body": "Jo has more than Moe, but less than Bo."
       },
       {
         "title": "Conclude",
-        "body": "Bo, Coe, Joe, and Flo are each shown to be above someone, but Moe is never shown to be above anyone. So Moe has the least money."
+        "body": "Bo, Coe, Jo, and Flo are each shown to be above someone, but Moe is never shown to be above anyone. So Moe has the least money."
       }
     ],
     "animation": {
       "type": "inequality-clues-least",
       "data": {
-        "people": ["Flo", "Bo", "Coe", "Joe", "Moe"],
+        "people": ["Flo", "Bo", "Coe", "Jo", "Moe"],
         "edges": [
           { "gt": "Flo", "lt": "Bo", "clue": 1 },
-          { "gt": "Flo", "lt": "Joe", "clue": 1 },
+          { "gt": "Flo", "lt": "Jo", "clue": 1 },
           { "gt": "Bo", "lt": "Moe", "clue": 2 },
           { "gt": "Coe", "lt": "Moe", "clue": 2 },
-          { "gt": "Joe", "lt": "Moe", "clue": 3 },
-          { "gt": "Bo", "lt": "Joe", "clue": 3 }
+          { "gt": "Jo", "lt": "Moe", "clue": 3 },
+          { "gt": "Bo", "lt": "Jo", "clue": 3 }
         ]
       }
     },
@@ -556,12 +556,12 @@ const legacySampleProblems: Problem[] = [
       {
         "title": "Make a ranking board",
         "narration": "Show the five names as movable cards.",
-        "visualHint": "Cards labeled Bo, Coe, Flo, Joe, Moe appear."
+        "visualHint": "Cards labeled Bo, Coe, Flo, Jo, Moe appear."
       },
       {
         "title": "Apply the clues",
-        "narration": "Move Bo, Coe, and Joe above Moe. Then move Flo above Bo and Joe.",
-        "visualHint": "Arrows show Bo > Moe, Coe > Moe, Joe > Moe, Flo > Bo."
+        "narration": "Move Bo, Coe, and Jo above Moe. Then move Flo above Bo and Jo.",
+        "visualHint": "Arrows show Bo > Moe, Coe > Moe, Jo > Moe, Flo > Bo."
       },
       {
         "title": "Identify the bottom",
@@ -2152,7 +2152,7 @@ const legacySampleProblems: Problem[] = [
         },
         {
           "label": "B",
-          "text": "1"
+          "text": "3"
         },
         {
           "label": "C",
@@ -2160,14 +2160,14 @@ const legacySampleProblems: Problem[] = [
         },
         {
           "label": "D",
-          "text": "3"
+          "text": "1"
         },
         {
           "label": "E",
           "text": "0"
         }
       ],
-      "answer": "B",
+      "answer": "D",
       "shortAnswer": "1",
       "solutionSteps": [
         {
@@ -2182,7 +2182,7 @@ const legacySampleProblems: Problem[] = [
         },
         {
           "title": "Conclude",
-          "body": "The remainder is 1, so the answer is B."
+          "body": "The remainder is 1, so the answer is D."
         }
       ],
       "animationFrames": [
@@ -2199,7 +2199,7 @@ const legacySampleProblems: Problem[] = [
         {
           "title": "State the remainder",
           "narration": "The power leaves remainder 1 when divided by 5.",
-          "visualHint": "Choice B is circled."
+          "visualHint": "Choice D is circled."
         }
       ],
       "animation": {
