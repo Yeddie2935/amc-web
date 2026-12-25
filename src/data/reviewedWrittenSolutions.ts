@@ -3,6 +3,29 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2011-09": [
+    {"title":"Read the graph's endpoint","body":"Carmen starts at 0 miles when time is 0, and finishes at 35 miles after 7 hours. The distance keeps increasing."},
+    {"title":"Use total distance and total time","body":"The slopes of individual sections give different speeds, but the average for the complete ride is the total distance divided by the total elapsed time."},
+    {"title":"Calculate the average","body":"Dividing 35 miles by 7 hours gives 5 miles per hour.","equation":"35÷7=5"},
+  ],
+  "amc8-2011-10": [
+    {"title":"Set aside the tip","body":"Of the $10 total, $2 goes to the tip, so the fare itself can be at most $8."},
+    {"title":"Account for the first half-mile","body":"The first half-mile costs $2.40. Subtract that from the fare budget.","equation":"8−2.40=5.60"},
+    {"title":"Count additional tenths of a mile","body":"Each additional tenth costs $0.20, so the remaining money buys 28 additional tenths of a mile.","equation":"5.60÷0.20=28"},
+    {"title":"Find total distance","body":"Add the first 0.5 mile, already paid for by the base fare, to the extra 2.8 miles.","equation":"0.5+28×0.1=3.3"},
+  ],
+  "amc8-2011-19": [
+    {"title":"Label all horizontal and vertical lines","body":"Number the six horizontal line levels 1–6 from top to bottom, and the six vertical line positions 1–6 from left to right. A rectangle is fixed by choosing its top and bottom levels and the two vertical sides that fully connect them."},
+    {"title":"Count rectangles whose top is level 1 or 2","body":"For top level 1, only bottom 4 works, with verticals (2,6). For top level 2, bottom levels 4 and 6 each work with verticals (3,5). This gives 1+2 rectangles."},
+    {"title":"Count rectangles whose top is level 3","body":"For bottom level 4, verticals (2,3), (2,4), or (3,4) give three rectangles. For bottom 5, verticals (1,3), (1,4), or (3,4) give another three. Bottom 6 cannot be joined by two valid vertical sides."},
+    {"title":"Finish the remaining top levels","body":"With top level 4, bottom 5 works using verticals (3,4), and bottom 6 works using (3,5). No rectangle starts at top level 5 or 6."},
+    {"title":"Add the counts","body":"Every rectangle has one unique top level, so there are no overlaps between counting groups.","equation":"1+2+6+2=11"},
+  ],
+  "amc8-2011-21": [
+    {"title":"Use the lower guesses","body":"Five of the ten guesses must be strictly below the age. The fifth smallest guess is 36, so the age must be greater than 36."},
+    {"title":"Find all off-by-one pairs in that range","body":"Two guesses one year from the true age must be two apart, one below and one above. For ages above 36, the possible pairs are 36 and 38 (age 37), and 47 and 49 (age 48)."},
+    {"title":"Apply primality","body":"48 is even and greater than 2, so it is composite. 37 is not divisible by 2, 3 or 5, the only primes at most √37, so it is prime. Norb is 37."},
+  ],
   "amc8-2012-05": [
     {"title":"Trace upward","body":"Start at the upper-left corner of the left arm and follow the boundary clockwise. The upward edges are 1, 1, X, 2, and 1.","equation":"1+1+X+2+1=5+X"},
     {"title":"Trace downward","body":"The downward edges are 1, 2, 1, and 6.","equation":"1+2+1+6=10"},
@@ -405,6 +428,8 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2011-07") return "The four congruent large squares shown are partitioned into congruent triangles or rectangles. A region of each square is enclosed by thick outlines. What percentage of the total area of the four squares lies inside those thick outlines?";
+  if (problem.id === "amc8-2011-25") return "A circle with radius 1 is inscribed in a square and circumscribed about another square as shown. Which fraction is closest to the ratio of the circle's shaded area to the shaded area between the two squares?";
   if (problem.id === "amc8-2012-02") return "In the county of East Westmore, statisticians estimate there is a baby born every 8 hours and a death every day. To the nearest hundred, how many people are added to the population of East Westmore each year?";
   if (problem.id === "amc8-2012-07") return "Isabella must take four 100-point tests in her math class. Her goal is to achieve an average grade of at least 95 on the tests. Her first two test scores were 97 and 91. After seeing her score on the third test, she realized she can still reach her goal. What is the lowest possible score she could have made on the third test?";
   if (problem.id === "amc8-2013-22") return "Toothpicks are used to make a grid that is 60 toothpicks long and 32 toothpicks high. How many toothpicks are used altogether?";

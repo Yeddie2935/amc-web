@@ -29021,7 +29021,7 @@ const amc2011Problems: Problem[] = [
       },
       {
         "label": "E",
-        "text": "12"
+        "text": "15"
       }
     ],
     "answer": "D",
