@@ -12,6 +12,29 @@ import { SimilarProblemLink } from "../components/problem/SimilarProblemLink";
 function Links({ links }: { links: ContentLink[] }) {
   return <ul className="fmj-public-links">{links.map(l => <li key={l.path}><a href={l.path}>{l.label}{l.path.includes("?problem=") ? " — try in the problem bank" : ""}</a></li>)}</ul>;
 }
+function PublishedSolutions({ links }: { links: ContentLink[] }) {
+  const byYear = new Map<number, ContentLink[]>();
+  const other: ContentLink[] = [];
+  for (const link of links) {
+    const match = link.path.match(/amc8-(\d{4})-\d{2}$/);
+    if (!match) { other.push(link); continue; }
+    const year = Number(match[1]);
+    const group = byYear.get(year) ?? [];
+    group.push(link);
+    byYear.set(year, group);
+  }
+  return <section className="fmj-published-solutions" aria-labelledby="published-solutions-heading">
+    <h2 id="published-solutions-heading">Published worked solutions</h2>
+    <p>Browse {links.length} worked solutions by contest year. Choose a year to expand its problems.</p>
+    {[...byYear.entries()].sort(([a], [b]) => b - a).map(([year, problems]) =>
+      <details key={year} className="fmj-solution-year">
+        <summary><span>{year} AMC 8</span><span className="fmj-solution-year-count">{problems.length} problems</span></summary>
+        <Links links={[...problems].sort((a, b) => a.path.localeCompare(b.path))} />
+      </details>
+    )}
+    {other.length > 0 && <Links links={other} />}
+  </section>;
+}
 async function fetchContent(kind: string, id: string) {
   const response = await fetch(`/content/${kind}/${encodeURIComponent(id)}.json`);
   if (!response.ok) throw new Error("Content unavailable");
@@ -46,13 +69,14 @@ export function PublicContentPage({ page }: { page: PageData }) {
     {page.lesson && <section className="fmj-lesson-overview"><h2>What you'll learn</h2><ul>{page.lesson.objectives.map(o => <li key={o}>{o}</li>)}</ul>{page.lesson.prerequisites.length > 0 && <><h2>Before you start</h2><Links links={page.lesson.prerequisites} /></>}</section>}
     {page.kind === "not-found" && <Links links={[{ label:"Explore the lessons",path:"/learn"},{label:"Browse AMC 8 problems",path:"/archive"}]} />}
     {page.lanes && !starter && <PracticeDirectory lanes={page.lanes} />}
-    {page.links && <section><h2>{page.kind === "year" ? "Problems in contest order" : page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
+    {page.links && page.kind !== "problems" && <section><h2>{page.kind === "year" ? "Problems in contest order" : page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
     {page.problem && <><ProblemStatement problem={page.problem} showTitle={false} diagrams={page.diagrams} />
       {page.problem.hints?.length ? <details className="fmj-public-details"><summary>Hints</summary><ol>{page.problem.hints.map(h => <li key={h}>{h}</li>)}</ol></details> : null}
       <details className="fmj-public-details" id="written-solution"><summary>Read the step-by-step solution</summary><WrittenSolution problem={page.problem} />
         {page.followUpPractice && <SimilarProblemLink link={page.followUpPractice} />}
       </details><AttributionNotice /></>}
     {load && <ClientFeature load={load} label={page.kind === "lesson" ? "guided lesson" : "practice tools"} />}
+    {page.kind === "problems" && page.links && <PublishedSolutions links={page.links} />}
     {page.lesson?.recap && <details className="fmj-public-details"><summary>Worked recap: {page.lesson.recap.title}</summary>{page.lesson.recap.paragraphs.map(p => <p key={p}>{p}</p>)}</details>}
     {page.related && page.related.length > 0 && <section><h2>Keep exploring</h2><Links links={page.related} /></section>}
     {page.lesson?.next.length ? <section><h2>Continue learning</h2><Links links={page.lesson.next} /></section> : null}

@@ -16,3 +16,13 @@
 .fmj-follow-up-practice p{margin:.25rem 0 .5rem}
 .fmj-follow-up-practice a{display:inline-flex;align-items:center;min-height:44px;color:#3730a3;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
 #problem-workspace{scroll-margin-top:6rem}
+
+.fmj-published-solutions > p { color: #64748b; margin-bottom: 1rem; }
+.fmj-solution-year { border: 1px solid #cbd5e1; border-radius: 10px; margin: .5rem 0; background: #fff; }
+.fmj-solution-year summary { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .75rem 1rem; cursor: pointer; color: #312e81; font-weight: 700; list-style: none; }
+.fmj-solution-year summary::-webkit-details-marker { display: none; }
+.fmj-solution-year summary::before { content: ""; width: .5rem; height: .5rem; flex-shrink: 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.fmj-solution-year[open] summary::before { transform: rotate(45deg); }
+.fmj-solution-year summary:focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; border-radius: 10px; }
+.fmj-solution-year-count { margin-left: auto; color: #64748b; font-size: .85rem; font-weight: 500; white-space: nowrap; }
+.fmj-solution-year .fmj-public-links { border-top: 1px solid #e2e8f0; margin: 0; padding: 1rem 1rem 1rem 2.25rem; }
