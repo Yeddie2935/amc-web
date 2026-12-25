@@ -3,6 +3,33 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2015-05": [
+    {"title":"Compare the extreme scores","body":"The minimum drops from 42 to 40 while the maximum remains 73. The range therefore increases from 31 to 33.","equation":"73−42=31; 73−40=33"},
+    {"title":"Check the other measures","body":"58 is still the most frequent score, and the new two middle scores are both 58, so mode and median remain 58. Since 40 is below the old average, adding it decreases the mean. The midpoint of the minimum and maximum decreases because the minimum dropped."},
+    {"title":"Identify the only increase","body":"Only the range increases."},
+  ],
+  "amc8-2015-08": [
+    {"title":"Apply the triangle inequality","body":"If x is the third side, then the triangle inequalities require 19−5<x<19+5.","equation":"14<x<24"},
+    {"title":"Bound every possible perimeter","body":"The perimeter is 5+19+x=24+x. Since x<24, every perimeter is strictly less than 48."},
+    {"title":"Check that 47 is too small","body":"We may choose x=23.5, which satisfies all the triangle inequalities. The corresponding perimeter is 47.5, greater than 47. Thus 48 is the smallest possible whole-number strict upper bound."},
+  ],
+  "amc8-2015-09": [
+    {"title":"Find the first and last daily totals","body":"The sequence is odd numbers increasing by 2. On day 20 the total is 1+19×2=39."},
+    {"title":"Pair from opposite ends","body":"Pair the first day with the last, the second with the next-to-last, and so on. Each pair sums to 40, such as 1+39 or 3+37. There are 10 pairs."},
+    {"title":"Compute the total","body":"The twenty days together account for 10 pairs of 40 widgets.","equation":"10×40=400"},
+  ],
+  "amc8-2015-23": [
+    {"title":"Find the target cup sums","body":"All the slips sum to 35. Dividing by five shows that the middle cup C must sum to 7; the required totals from A to E are 5,6,7,8,9."},
+    {"title":"Use the given slips","body":"B already has a 3, so it has only 3 left to fill. E already has a 2, so it has 7 left to fill."},
+    {"title":"Rule out impossible placements of 3.5","body":"Putting 3.5 in A leaves 1.5, too small for any slip. It cannot fit in B's remaining 3. C or E would each leave 3.5, impossible with the remaining slips: no second 3.5 exists and the smallest two slips sum to 4."},
+    {"title":"Verify D works","body":"A gets 2.5+2.5; B gets 3+3; C gets 3+4; D gets 3.5+4.5; E gets 2+2+2+3. This uses all twelve slips and meets every given condition, so D is the answer."},
+  ],
+  "amc8-2015-25": [
+    {"title":"Describe any orientation","body":"Let the fitted square have side s. By symmetry we can assume its lower edge rises at an angle θ between 0° and 45°. Let t be the sum of the horizontal and vertical projections of a unit-length side, so t=cos θ+sin θ and 1≤t≤√2. The horizontal and vertical spans of the rotated square are both st. To fit inside the original 5-inch square we need st≤5.","equation":"s≤5/t"},
+    {"title":"Use the inner corners as a second bound","body":"The four cutout inner corners are (±1.5,±1.5) measured from the original center. In axes parallel to the tilted square's sides, they occupy the four quadrants, with each coordinate at most 1.5t in magnitude. Suppose s>3t. Since its bounding box has width st, the fitted square's center lies within (5−st)/2<1 of the original center in each original coordinate (using t≥1). In its own tilted axes, its center therefore has coordinates of magnitude less than t. Choose the inner corner in the same quadrant as this center. Both coordinate differences are then at most 1.5t<s/2, placing that corner strictly inside the fitted square, which would overlap a deleted corner. This is impossible.","equation":"s≤3t"},
+    {"title":"Combine the bounds","body":"Multiplying the two positive bounds s≤5/t and s≤3t gives s²≤15. This holds for translated as well as centered squares."},
+    {"title":"Construct a square attaining the bound","body":"Choose a centered tilted square with t=√(5/3), a value between 1 and √2, and s=√15. Its horizontal and vertical spans are 5, and each cutout inner corner lies on one of its sides. The whole removed corner stays on the outside of that side, so the square fits in the remaining region. Thus 15 square inches is achievable and maximal.","equation":"s²=15"},
+  ],
   "amc8-2016-05": [
     {"title":"Find numbers ending in 3","body":"The remainder upon division by 10 is the units digit. Write N=10a+3, with a an integer from 1 to 9."},
     {"title":"Use the digit sum modulo 9","body":"Since 10 leaves remainder 1 upon division by 9, N leaves the same remainder as a+3. This digit sum is between 4 and 12; the only such value leaving remainder 1 is 10. Thus a=7 and N=73.","equation":"a+3=10 ⇒ a=7"},
@@ -292,6 +319,8 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2015-01") return "How many square yards of carpet are required to cover a rectangular floor that is 12 feet long and 9 feet wide? (There are 3 feet in a yard.)";
+  if (problem.id === "amc8-2015-18") return "An arithmetic sequence is a sequence in which the same constant is added to each term to get the next, such as 2, 5, 8, 11, 14. Each row and each column in a 5 by 5 array is an arithmetic sequence with five terms. The top-left entry is 1, the top-right entry is 25, the bottom-left entry is 17, the bottom-right entry is 81, and the center is X. What is X?";
   if (problem.id === "amc8-2016-21") return "A box contains 3 red chips and 2 green chips. Chips are drawn randomly, one at a time without replacement, until all 3 of the reds are drawn or until both green chips are drawn. What is the probability that the 3 reds are drawn?";
   if (problem.id === "amc8-2018-02") return "What is the value of (1 + 1/1) × (1 + 1/2) × (1 + 1/3) × (1 + 1/4) × (1 + 1/5) × (1 + 1/6)?";
   if (problem.id === "amc8-2018-17") return problem.statement.replace("while Ella rides her bicycle toward Bella’s house", "while Ella starts riding her bicycle toward Bella’s house at the same time");
