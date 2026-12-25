@@ -3,6 +3,38 @@ import type { Problem, SolutionStep } from "../types/amc";
 // Editorial replacements for written reasoning only. Keep original statements,
 // answers, diagrams, and shared animation content unchanged.
 const reviewed: Partial<Record<string, SolutionStep[]>> = {
+  "amc8-2012-05": [
+    {"title":"Trace upward","body":"Start at the upper-left corner of the left arm and follow the boundary clockwise. The upward edges are 1, 1, X, 2, and 1.","equation":"1+1+X+2+1=5+X"},
+    {"title":"Trace downward","body":"The downward edges are 1, 2, 1, and 6.","equation":"1+2+1+6=10"},
+    {"title":"Balance the vertical distances","body":"Because the path is closed, the total upward distance equals the total downward distance. Thus 5+X=10 and X=5."},
+  ],
+  "amc8-2012-11": [
+    {"title":"Identify the only possible unique mode","body":"Six is the only number already repeated. Choosing x equal to 3, 4, 5 or 7 would create a tie with 6; a unique new mode cannot occur with just one extra number. The unique mode must therefore be 6."},
+    {"title":"Match the mean to the mode","body":"Seven numbers whose mean is 6 must sum to 42. The six known numbers sum to 31.","equation":"7×6−31=11"},
+    {"title":"Check the median","body":"With x=11 the ordered list is 3,4,5,6,6,7,11. Its fourth number is 6, its unique mode is 6 and its mean is 6, as needed."},
+  ],
+  "amc8-2012-16": [
+    {"title":"Maximize the contribution of place values","body":"The total is the weighted sum of all ten digits, weighted by their place values. Whenever a smaller digit is assigned a higher place than a larger digit, swapping them increases the sum by their difference times the difference in place values."},
+    {"title":"Group digits by position","body":"A maximum therefore uses 9 and 8 at the ten-thousands positions, 7 and 6 at the thousands, 5 and 4 at the hundreds, 3 and 2 at the tens, and 1 and 0 at the ones. Both leading digits are nonzero."},
+    {"title":"Check the options","body":"Only 87431 picks one member of each pair in the required order. Its partner uses the remaining digits in matching positions.","equation":"87431+96520=183951"},
+  ],
+  "amc8-2012-18": [
+    {"title":"Find the two smallest allowable primes","body":"The smallest primes at least 50 are 53 and 59. The number must be composite, so it has at least two prime factors counted with multiplicity."},
+    {"title":"Rule out smaller products","body":"If there are exactly two prime factors, they must be different to avoid a square. Their least possible product is 53×59=3127. If there are three or more factors, the number is at least 53³, which is larger than 3127."},
+    {"title":"Verify the minimum","body":"The number 3127 is the product of two different primes, neither less than 50, so it satisfies every condition.","equation":"53×59=3127"},
+  ],
+  "amc8-2012-22": [
+    {"title":"Bound the median","body":"The median is the fifth value of nine distinct integers. With all three added numbers smaller than 2, the fifth value is 3; with all three greater than 14, it is 9. Changing their placements cannot push the median outside these bounds."},
+    {"title":"Show each known value can be the median","body":"For a candidate already present, 3,4,6,9, the number of fixed entries below it is respectively 1,2,3,4. Choose respectively 3,2,1,0 of the three new entries below it, choosing the rest above. There are then exactly four entries below it and four above."},
+    {"title":"Show each missing value can be the median","body":"Insert 5,7 or 8 as a new entry. For 5 there are three fixed numbers below it; add one other number below and one above. For 7 or 8 there are four fixed numbers below it, so put the remaining two entries above. In all cases the added entries can be distinct."},
+    {"title":"Count all possible values","body":"Each integer from 3 through 9 is achievable, and none outside that interval is possible.","equation":"9−3+1=7"},
+  ],
+  "amc8-2012-25": [
+    {"title":"Find the side lengths","body":"The large square has area 5, so its side length a+b is √5. The small square has area 4, so every side is 2."},
+    {"title":"Use a corner right triangle","body":"At a corner adjacent to the marked vertex, the small square's side forms the hypotenuse of a right triangle. Its two perpendicular legs have lengths a and b: the rotated square's successive sides make identical quarter-turns, so the short and long segments alternate around the larger square.","equation":"a²+b²=4"},
+    {"title":"Subtract the square equations","body":"Expand the square of the larger square's side and subtract the smaller square's side squared.","equation":"(a+b)²−(a²+b²)=5−4=1"},
+    {"title":"Solve for the product","body":"The expression on the left equals 2ab, so ab=1/2."},
+  ],
   "amc8-2013-19": [
     {"title":"Identify what each girl knows","body":"Each knows her own score; Hannah has shown her score to both, while Bridget and Cassie have not shown theirs."},
     {"title":"Use Cassie's statement","body":"For Cassie to know she did not score lowest, she must know someone scored below her. Hannah is the only other score she has seen, so Cassie scored above Hannah."},
@@ -373,6 +405,8 @@ export function getReviewedWrittenSolution(problem: Problem): SolutionStep[] {
 
 // Accessible transcriptions and clarifications from existing licensed problem material.
 export function getReviewedStatement(problem: Problem): string {
+  if (problem.id === "amc8-2012-02") return "In the county of East Westmore, statisticians estimate there is a baby born every 8 hours and a death every day. To the nearest hundred, how many people are added to the population of East Westmore each year?";
+  if (problem.id === "amc8-2012-07") return "Isabella must take four 100-point tests in her math class. Her goal is to achieve an average grade of at least 95 on the tests. Her first two test scores were 97 and 91. After seeing her score on the third test, she realized she can still reach her goal. What is the lowest possible score she could have made on the third test?";
   if (problem.id === "amc8-2013-22") return "Toothpicks are used to make a grid that is 60 toothpicks long and 32 toothpicks high. How many toothpicks are used altogether?";
   if (problem.id === "amc8-2013-25") return "A ball with diameter 4 inches starts at point A to roll along the track shown. The track is comprised of 3 semicircular arcs whose radii are R1=100 inches, R2=60 inches, and R3=80 inches, respectively. The ball always remains in contact with the track and does not slip. What is the distance in inches the center of the ball travels over the course from A to B?";
   if (problem.id === "amc8-2014-23") return "Three members of the Euclid Middle School girls' softball team have 2-digit prime uniform numbers. Ashley says the sum of Bethany's and Caitlin's numbers is today's date. Bethany says the sum of Ashley's and Caitlin's numbers is her birthday earlier this month. Caitlin says the sum of Ashley's and Bethany's numbers is her birthday later this month. What number does Caitlin wear?";

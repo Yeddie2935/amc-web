@@ -90,10 +90,20 @@
     "amc8-2013-13", "amc8-2013-14", "amc8-2013-15", "amc8-2013-16",
     "amc8-2013-17", "amc8-2013-18", "amc8-2013-19", "amc8-2013-20",
     "amc8-2013-21", "amc8-2013-22", "amc8-2013-23", "amc8-2013-24",
-    "amc8-2013-25"
+    "amc8-2013-25",
+    "amc8-2012-01", "amc8-2012-02", "amc8-2012-03", "amc8-2012-04",
+    "amc8-2012-05", "amc8-2012-06", "amc8-2012-07", "amc8-2012-08",
+    "amc8-2012-09", "amc8-2012-10", "amc8-2012-11", "amc8-2012-12",
+    "amc8-2012-13", "amc8-2012-14", "amc8-2012-15", "amc8-2012-16",
+    "amc8-2012-17", "amc8-2012-18", "amc8-2012-19", "amc8-2012-20",
+    "amc8-2012-21", "amc8-2012-22", "amc8-2012-23", "amc8-2012-24",
+    "amc8-2012-25"
   ],
   "pilotReview": {"status": "implementation-reviewed", "date": "2026-09-22", "notes": "docs/seo-implementation.md"},
   "diagramDescriptions": {
+    "amc8-2012-05": ["A closed stepped polygon of right angles. Starting at the upper-left corner of the left arm and going clockwise, the boundary runs right 4, up 1, right 1, up 1, right 2, down 1, right 3, down 2, left 2, down 1, left 1, down 6, left an unlabeled distance, up X, left 2, up 2, left 2, up 1."],
+    "amc8-2012-24": ["At left, a radius-2 circle has dots at its top, right, bottom, and left. At right, those four quarter-circle arcs have been reversed inward to form a four-pointed star, with one dot at each tip."],
+    "amc8-2012-25": ["An outer upright square contains a rotated inner square touching each side once. The left-side vertex divides the outer edge into a short lower segment labeled a and a longer upper segment labeled b."],
     "amc8-2013-06": ["Three rows of touching boxes: top row 6, 5, blank; middle row 30 under 6 and 5, then a blank under 5 and the upper blank; bottom row 600."],
     "amc8-2013-18": ["An open rectangular fort with four thick walls and a solid floor, with outer edges labeled 12 feet long, 10 feet wide and 5 feet high."],
     "amc8-2013-22": ["The upper-left corner of a rectangular toothpick grid, showing individual horizontal and vertical toothpicks forming adjoining squares, with dotted extensions to the right and down."],
