@@ -8,13 +8,15 @@ import { ExamHistory } from "../components/seo/ExamHistory";
 import { EXAM_HISTORY_KEY, archiveExam, mergeExamHistory, readExamHistory, saveExamHistory } from "../lib/examHistory";
 import { AttributionNotice } from "../components/attribution/AttributionNotice";
 import "../styles/examPage.css";
+import {getStudyFollowup,associateFollowup,isFollowupAttempt} from "../lib/studyStore";
 
-export function ExamSetup({ onStart }: { onStart: (year: number, mode: ExamMode) => void }) {
-  const [year, setYear] = useState(examYears[0]);
+export function ExamSetup({ onStart, suggestedYear }: { onStart: (year: number, mode: ExamMode) => void; suggestedYear?:number }) {
+  const [year, setYear] = useState(suggestedYear??examYears[0]);
   const [mode, setMode] = useState<ExamMode>("timed");
   return <div className="fmj-exam-setup">
     <section className="fmj-exam-panel">
       <h2>Choose your exam</h2>
+      {suggestedYear&&<p className="fmj-exam-note">Study plan follow-up: {suggestedYear} AMC 8. Only an attempt started for this paper from your plan will count as its follow-up.</p>}
       <label className="fmj-exam-select">Contest year <select value={year} onChange={e=>setYear(Number(e.target.value))}>{examYears.map(y=><option key={y} value={y}>{y} AMC 8</option>)}</select></label>
       <fieldset className="fmj-exam-modes"><legend>Exam mode</legend>
         <label><input type="radio" name="exam-mode" checked={mode==="timed"} onChange={()=>setMode("timed")}/><span><strong>Timed exam</strong><small>40 minutes, just like the contest. The clock continues when you leave.</small></span></label>
@@ -69,6 +71,8 @@ function ExamWorkspace({attempt,now,onAction,onDiscard}:{attempt:ExamAttempt;now
 function readInitial(){return readExamAttempt(getStorage(),examBank,Date.now())}
 export function ExamPage(){
   const [initial]=useState(readInitial);
+  const [followup]=useState(()=>getStudyFollowup(getStorage(),window.location.hash));
+  const [linkedAttempt,setLinkedAttempt]=useState(followup?.attemptId??null);
   const [attempt,setAttempt]=useState<ExamAttempt|null>(initial.attempt);
   const ref=useRef(attempt);
   const storageWriteFailed=useRef(false);
@@ -135,7 +139,9 @@ export function ExamPage(){
       if(latest.attempt.submittedAt!==null)archive(latest.attempt);
       setWarning("A saved exam already exists. Resume it or explicitly start over.");return;
     }
-    setResuming(false);setNow(t);commit(newExamAttempt(year,mode,examBank,t,globalThis.crypto?.randomUUID?.()??`exam-${t}-${Math.random().toString(36).slice(2)}`));
+    setResuming(false);setNow(t);const next=newExamAttempt(year,mode,examBank,t,globalThis.crypto?.randomUUID?.()??`exam-${t}-${Math.random().toString(36).slice(2)}`);commit(next);
+    if(followup&&year===followup.year){if(associateFollowup(getStorage(),window.location.hash,next))setLinkedAttempt(next.attemptId);else setWarning("The exam started, but this browser could not link it to your study plan. Your exam remains usable.");}
+
   }
   const remaining=attempt?remainingSeconds(attempt,now):null;
   const historical=!activeAttempt&&viewedId?history.find(item=>item.attemptId===viewedId):undefined;
@@ -163,8 +169,10 @@ export function ExamPage(){
   return <>
     {warning&&<p className="fmj-exam-warning" role="status">{warning}</p>}
     {historyWarning&&<p className="fmj-exam-warning" role="status">{historyWarning}</p>}
+    {followup&&activeAttempt&&attempt?.attemptId!==linkedAttempt&&<p className="fmj-exam-warning">You already have an exam in progress. Resume it or explicitly start over before starting the study plan follow-up. <a href="/dashboard#study-plan">Back to study plan</a></p>}
+    {(attempt?.submittedAt!=null&&isFollowupAttempt(getStorage(),attempt.attemptId)||historical&&isFollowupAttempt(getStorage(),historical.attemptId))&&<p className="fmj-exam-warning"><a href="/dashboard#study-plan">Return to your study plan to review this follow-up →</a></p>}
     <div ref={viewRef}>
-    {historical?<><button className="fmj-exam-action fmj-exam-history-back" onClick={returnToHistory}>← Back to exam history</button><ExamResults key={historical.attemptId} attempt={historical}/></>:!attempt?<ExamSetup onStart={start}/>:attempt.submittedAt!==null?<ExamResults key={attempt.attemptId} attempt={attempt} onNewExam={()=>setDiscard(true)}/>:resuming?<section className="fmj-exam-panel fmj-exam-resume"><h2>Resume your {attempt.year} AMC 8</h2><p>{Object.keys(attempt.answers).length} of 25 answered · {remaining===null?"Untimed":formatDuration(remaining)+" remaining"}</p><p className="fmj-exam-note">Your previous answers and flags are saved on this device. A timed exam does not pause.</p><div className="fmj-exam-dialog-actions"><button className="fmj-exam-primary" onClick={()=>{tick();setResuming(false)}}>Resume exam</button><button className="fmj-exam-action" onClick={()=>setDiscard(true)}>Start over</button></div></section>:<ExamWorkspace attempt={attempt} now={now} onAction={act} onDiscard={()=>setDiscard(true)}/>}
+    {historical?<><button className="fmj-exam-action fmj-exam-history-back" onClick={returnToHistory}>← Back to exam history</button><ExamResults key={historical.attemptId} attempt={historical}/></>:!attempt?<ExamSetup onStart={start} suggestedYear={followup?.year}/>:attempt.submittedAt!==null?<ExamResults key={attempt.attemptId} attempt={attempt} onNewExam={()=>setDiscard(true)}/>:resuming?<section className="fmj-exam-panel fmj-exam-resume"><h2>Resume your {attempt.year} AMC 8</h2><p>{Object.keys(attempt.answers).length} of 25 answered · {remaining===null?"Untimed":formatDuration(remaining)+" remaining"}</p><p className="fmj-exam-note">Your previous answers and flags are saved on this device. A timed exam does not pause.</p><div className="fmj-exam-dialog-actions"><button className="fmj-exam-primary" onClick={()=>{tick();setResuming(false)}}>Resume exam</button><button className="fmj-exam-action" onClick={()=>setDiscard(true)}>Start over</button></div></section>:<ExamWorkspace attempt={attempt} now={now} onAction={act} onDiscard={()=>setDiscard(true)}/>}
     {!activeAttempt&&!historical&&<ExamHistory attempts={history} onReview={review} onClear={!attempt?()=>setClearHistory(true):undefined}/>}
     </div>
     {discard&&<ConfirmDialog title="Start a new exam?" body={activeAttempt?"This removes your in-progress exam and its saved answers. Completed exam history and other Mathinking progress are not affected.":"Choose another paper. Your completed result stays in exam history; if browser storage is unavailable, it stays only in this open tab."} confirmLabel={activeAttempt?"Discard and choose a new exam":"Choose a new exam"} onCancel={()=>setDiscard(false)} onConfirm={()=>{setDiscard(false);setResuming(false);setViewedId(null);commit(null)}}/>}

@@ -666,3 +666,4 @@
 .fmj-home-exam-cta-copy small { display: block; margin-top: 5px; color: #475569; font-size: .85rem; line-height: 1.5; }
 .fmj-home-exam-arrow { flex: none; font-size: 1.4rem; }
 .fmj-home-daily-cta{background:#eef2ff;border-color:#c7d2fe}
+.fmj-home-study-link{margin:10px 0;font-size:.92rem;font-weight:750}.fmj-home-study-link a{display:inline-flex;min-height:44px;align-items:center;color:#3730a3}

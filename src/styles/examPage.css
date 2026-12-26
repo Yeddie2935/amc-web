@@ -128,3 +128,4 @@ button.fmj-exam-primary:hover{background:var(--fmj-primary-dark)}
 .fmj-exam-result-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .fmj-exam-result-actions a{color:var(--fmj-primary-dark);font-weight:650;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:480px){.fmj-exam-history-stats{gap:6px}.fmj-exam-history-stats>div{padding:8px}.fmj-exam-history-list li{grid-template-columns:minmax(0,1fr) auto;gap:8px}.fmj-exam-history-list li button{grid-column:1/-1;width:100%}}
+.fmj-study-exam-cta{display:inline-flex;min-height:44px;align-items:center;padding:10px 14px;background:#4338ca;color:white!important;border-radius:10px;font-weight:750;text-decoration:none;margin:0 6px 6px 0}.fmj-study-exam-cta:focus-visible{outline:3px solid #818cf8;outline-offset:3px}

@@ -3,6 +3,7 @@ import { summarizeByCategory } from "../lib/problemUtils";
 import { useLocalProgress } from "../hooks/useLocalProgress";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { SiteFooter } from "../components/layout/SiteFooter";
+import { StudyPlanPanel } from "../components/study/StudyPlanPanel";
 
 export function DashboardPage({ embedded = false }: { embedded?: boolean } = {}) {
   const Container = embedded ? "div" : "main";
@@ -14,9 +15,10 @@ export function DashboardPage({ embedded = false }: { embedded?: boolean } = {})
     <>
       {!embedded && <SiteHeader currentPage="dashboard" />}
       <Container className={embedded ? "fmj-interactive-body" : "fmj-page"}>
+        <StudyPlanPanel/>
         <section className="fmj-page-heading">
           <p className="fmj-eyebrow">Dashboard</p>
-          <Heading>Your progress.</Heading>
+          <Heading>Your bank progress.</Heading>
           <p>
             Your progress is saved on this browser.
           </p>
@@ -70,7 +72,7 @@ export function DashboardPage({ embedded = false }: { embedded?: boolean } = {})
           </article>
         </section>
 
-        <button type="button" className="fmj-reset-progress" onClick={resetProgress}>
+        <button type="button" className="fmj-reset-progress" onClick={()=>{if(window.confirm("Reset bank, lesson and quick-practice progress on this browser? Your study plan, exams and daily challenge will not be cleared."))resetProgress()}}>
           Reset local progress
         </button>
       </Container>

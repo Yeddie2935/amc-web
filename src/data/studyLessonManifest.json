@@ -1,0 +1,1209 @@
+{
+  "F1": {
+    "title": "Number Sense & Estimation",
+    "minutes": 24,
+    "beatIds": [
+      "magnitude-sort",
+      "calculator-sanity-check",
+      "friendly-factors",
+      "name-estimation",
+      "contest-product",
+      "exact-or-estimate",
+      "lightning-transfer",
+      "control-the-answer",
+      "between-whole-numbers"
+    ],
+    "bankIds": [
+      "amc8-2017-04",
+      "amc8-2001-05"
+    ]
+  },
+  "F2": {
+    "title": "Fractions, Decimals & Percents",
+    "minutes": 25,
+    "beatIds": [
+      "name-three-eighths",
+      "same-point",
+      "three-eighths-names",
+      "same-numerator",
+      "decimal-magnitude",
+      "percent-needs-whole",
+      "name-representations",
+      "contest-order",
+      "one-quantity-many-names",
+      "compare-two-quantities"
+    ],
+    "bankIds": [
+      "amc8-2019-03"
+    ]
+  },
+  "F3": {
+    "title": "Ratios & Proportions",
+    "minutes": 23,
+    "beatIds": [
+      "which-comparison",
+      "sports-car-batches",
+      "add-or-scale",
+      "equivalent-batches",
+      "corresponding-order",
+      "name-ratio-proportion",
+      "missing-batch",
+      "ratio-recap",
+      "units-per-one"
+    ],
+    "bankIds": [
+      "amc8-2009-02"
+    ]
+  },
+  "F4": {
+    "title": "Rates, Units & Proportional Reasoning",
+    "minutes": 24,
+    "beatIds": [
+      "ticket-unit-rate",
+      "rebuild-ticket-total",
+      "choose-operation-by-units",
+      "faster-time",
+      "name-rate",
+      "storm-unit-chain",
+      "fixed-fee-trap",
+      "printer-transfer",
+      "unit-recap"
+    ],
+    "bankIds": [
+      "amc8-2001-05"
+    ]
+  },
+  "F5": {
+    "title": "Percent Change",
+    "minutes": 23,
+    "beatIds": [
+      "grow-one-hundred",
+      "new-base",
+      "name-changing-base",
+      "successive-discounts",
+      "compose-changes",
+      "reverse-percent",
+      "percentage-points",
+      "percent-change-recap"
+    ],
+    "bankIds": [
+      "amc8-2002-14"
+    ]
+  },
+  "F6": {
+    "title": "Averages & Basic Statistics",
+    "minutes": 26,
+    "beatIds": [
+      "balance-piles",
+      "noninteger-mean",
+      "different-summaries",
+      "name-statistics",
+      "combined-tests",
+      "unequal-groups",
+      "equal-cross-connection",
+      "statistics-recap",
+      "show-the-shape"
+    ],
+    "bankIds": [
+      "amc8-2006-12",
+      "amc8-1999-13"
+    ]
+  },
+  "F7": {
+    "title": "Graphs, Tables & Data",
+    "minutes": 24,
+    "beatIds": [
+      "flat-story",
+      "race-graph",
+      "downward-means",
+      "read-the-scale",
+      "height-or-rate",
+      "table-pattern",
+      "name-graph-reading",
+      "temperature-trend",
+      "graph-recap",
+      "from-line-to-rule"
+    ],
+    "bankIds": [
+      "amc8-2019-05"
+    ]
+  },
+  "A1": {
+    "title": "Expressions, Variables & Translating Relationships",
+    "minutes": 26,
+    "beatIds": [
+      "strip-puzzle",
+      "name-quantity",
+      "write-rule",
+      "several-values",
+      "target-claim",
+      "name-algebra",
+      "sort-statements",
+      "equal-both-directions",
+      "bike-relationship",
+      "bike-application",
+      "practice-ribbon",
+      "practice-changing",
+      "practice-remaining",
+      "practice-claim",
+      "practice-packing",
+      "consolidate",
+      "balance-hook"
+    ],
+    "bankIds": [
+      "amc8-2007-05"
+    ]
+  },
+  "A2": {
+    "title": "Linear Equations",
+    "minutes": 29,
+    "beatIds": [
+      "balance-puzzle",
+      "remove-matched-weights",
+      "share-both-sides",
+      "check-the-bag",
+      "name-equivalent-equations",
+      "justify-subtraction",
+      "same-value-new-form",
+      "contest-score",
+      "guppy-transfer",
+      "practice-ticket-rolls",
+      "practice-equal-packs",
+      "practice-farm-stand",
+      "practice-two-sides",
+      "practice-consecutive",
+      "solution-routine",
+      "two-unknown-hook"
+    ],
+    "bankIds": [
+      "amc8-2002-17",
+      "amc8-2024-12"
+    ]
+  },
+  "A3": {
+    "title": "Systems of Equations",
+    "minutes": 30,
+    "beatIds": [
+      "seven-riders",
+      "bicycle-tricycle-anchor",
+      "two-constraints",
+      "scale-rider-equation",
+      "subtract-constraints",
+      "name-system",
+      "substitution-connection",
+      "same-pair",
+      "check-riders",
+      "pairwise-boxes",
+      "practice-animals",
+      "practice-coins",
+      "practice-tickets",
+      "practice-sum-difference",
+      "practice-rectangle",
+      "system-routine",
+      "more-unknowns-reflection"
+    ],
+    "bankIds": [
+      "amc8-2003-04",
+      "amc8-2008-13"
+    ]
+  },
+  "A4": {
+    "title": "Inequalities, Bounds & Optimization",
+    "minutes": 28,
+    "beatIds": [
+      "capacity-puzzle",
+      "translate-at-most",
+      "endpoint-choice",
+      "positive-transform",
+      "negative-direction",
+      "name-feasible-interval",
+      "festival-optimization",
+      "feasible-before-extreme",
+      "block-wall-transfer",
+      "practice-aquarium-jugs",
+      "practice-negative-bound",
+      "practice-qualifying-time",
+      "practice-donation-boxes",
+      "practice-rectangle-limit",
+      "constraint-routine",
+      "two-variable-region-hook"
+    ],
+    "bankIds": [
+      "amc8-2000-12",
+      "original-a4-festival-tickets"
+    ]
+  },
+  "A5": {
+    "title": "Functions & Defined Operations",
+    "minutes": 27,
+    "beatIds": [
+      "machine-first",
+      "function-notation",
+      "star-anchor",
+      "inside-out-order",
+      "mapping-view",
+      "name-functions",
+      "diamond-rule",
+      "composition-order",
+      "practice-function-value",
+      "practice-triangle-rule",
+      "practice-composition",
+      "practice-reverse-machine",
+      "practice-order-difference",
+      "function-routine",
+      "reverse-rule-hook"
+    ],
+    "bankIds": [
+      "amc8-2016-10"
+    ]
+  },
+  "A6": {
+    "title": "Coordinates, Lines & Graphs",
+    "minutes": 28,
+    "beatIds": [
+      "table-to-points",
+      "points-satisfy-rule",
+      "rise-over-run",
+      "scale-trap",
+      "name-lines-slope",
+      "delivery-rate",
+      "line-box-transfer",
+      "practice-coordinate-order",
+      "practice-point-on-line",
+      "practice-travel-slope",
+      "practice-negative-slope",
+      "practice-extrapolate-line",
+      "graph-routine",
+      "curved-change-hook"
+    ],
+    "bankIds": [
+      "amc8-2023-07",
+      "original-a6-delivery-rate"
+    ]
+  },
+  "A7": {
+    "title": "Patterns & Sequences",
+    "minutes": 27,
+    "beatIds": [
+      "ambiguous-prefix",
+      "rule-cards",
+      "index-versus-value",
+      "recursive-explicit",
+      "name-sequences",
+      "tribonacci-anchor",
+      "arithmetic-or-not",
+      "practice-arithmetic-term",
+      "practice-recursive-add",
+      "practice-explicit-rule",
+      "practice-double-plus-one",
+      "practice-repeating-color",
+      "sequence-routine",
+      "units-digit-hook"
+    ],
+    "bankIds": [
+      "amc8-2009-05",
+      "original-a7-ambiguous-prefix"
+    ]
+  },
+  "A8": {
+    "title": "Exponents & Roots",
+    "minutes": 28,
+    "beatIds": [
+      "factor-meaning",
+      "base-exponent-roles",
+      "same-base-product",
+      "addition-trap",
+      "square-root-area",
+      "zero-exponent",
+      "name-powers-roots",
+      "power-slots-transfer",
+      "practice-five-cubed",
+      "practice-square-root",
+      "practice-combine-powers",
+      "practice-sum-squared",
+      "practice-square-perimeter",
+      "power-root-routine",
+      "prime-cycle-hook"
+    ],
+    "bankIds": [
+      "amc8-2023-06",
+      "original-a8-factor-meaning"
+    ]
+  },
+  "N1": {
+    "title": "Divisibility",
+    "minutes": 30,
+    "beatIds": [
+      "equal-groups-puzzle",
+      "remainder-zero",
+      "language-triangle",
+      "name-divisibility",
+      "last-digit-structure",
+      "digit-sum-structure",
+      "authentic-missing-eleven",
+      "one-is-special",
+      "authentic-remainder-transfer",
+      "practice-pack-boxes",
+      "practice-factor-language",
+      "practice-last-digit",
+      "practice-missing-nine",
+      "practice-common-boundary",
+      "divisibility-recap",
+      "prime-factor-hook"
+    ],
+    "bankIds": [
+      "amc8-2014-08",
+      "amc8-2018-07",
+      "original-n1-six-groups"
+    ]
+  },
+  "N2": {
+    "title": "Primes & Prime Factorization",
+    "minutes": 32,
+    "beatIds": [
+      "split-sixty",
+      "terminal-factors",
+      "two-paths-one-inventory",
+      "name-prime-factorization",
+      "odd-composite-trap",
+      "exponent-compression",
+      "authentic-primes-of-250",
+      "one-prime-many-copies",
+      "authentic-square-cube",
+      "practice-factor-eightyfour",
+      "practice-classify-one",
+      "practice-path-independence",
+      "practice-exponent-rebuild",
+      "practice-square-multiplier",
+      "prime-recap",
+      "inventory-comparison-hook"
+    ],
+    "bankIds": [
+      "amc8-2007-03",
+      "amc8-2009-17",
+      "original-n2-split-sixty"
+    ]
+  },
+  "N3": {
+    "title": "GCD & LCM",
+    "minutes": 32,
+    "beatIds": [
+      "two-prime-trays",
+      "shared-tray",
+      "sufficient-tray",
+      "name-gcd-lcm",
+      "operation-choice",
+      "product-overcounts",
+      "reconstruction-check",
+      "authentic-common-multiples",
+      "multiplicity-matters",
+      "authentic-ratio",
+      "practice-gcd-fortyeight-sixty",
+      "practice-lcm-twelve-eighteen",
+      "practice-both-fortyfive-sixty",
+      "practice-bus-cycles",
+      "practice-common-after-hundred",
+      "gcd-lcm-recap",
+      "number-structure-reflection"
+    ],
+    "bankIds": [
+      "amc8-2003-19",
+      "amc8-2013-10",
+      "original-n3-two-trays"
+    ]
+  },
+  "N4": {
+    "title": "Factors & Divisor Counting",
+    "minutes": 32,
+    "beatIds": [
+      "divisor-grid-seventy-two",
+      "zero-and-full-exponents",
+      "coverage-and-pairs",
+      "independent-choices",
+      "name-divisor-count",
+      "factor-pair-check",
+      "authentic-factor-triples",
+      "construction-order",
+      "authentic-factors-of-2020",
+      "practice-count-180",
+      "practice-power-of-two",
+      "practice-multiples-of-twelve",
+      "practice-odd-divisors",
+      "practice-square-divisors",
+      "divisor-count-recap",
+      "constraint-reflection"
+    ],
+    "bankIds": [
+      "amc8-2022-03",
+      "amc8-2020-17",
+      "original-n4-grid-seventy-two"
+    ]
+  },
+  "N5": {
+    "title": "Remainders & Modular Arithmetic",
+    "minutes": 32,
+    "beatIds": [
+      "five-position-walk",
+      "remainder-bound",
+      "same-slot-difference",
+      "quotient-fades",
+      "name-congruence",
+      "same-slot-not-equal",
+      "equivalent-descriptions",
+      "authentic-two-remainders",
+      "combine-residues",
+      "authentic-gold-coins",
+      "practice-remainder-137",
+      "practice-valid-remainder",
+      "practice-same-class",
+      "practice-product-residues",
+      "practice-two-conditions",
+      "remainder-recap",
+      "power-cycle-hook"
+    ],
+    "bankIds": [
+      "amc8-2016-05",
+      "amc8-2006-23",
+      "original-n5-five-position-walk"
+    ]
+  },
+  "N6": {
+    "title": "Units Digits & Cycles",
+    "minutes": 30,
+    "beatIds": [
+      "authentic-power-cycle",
+      "verify-return",
+      "remainder-zero-slot",
+      "compare-base-cycles",
+      "name-cycle-method",
+      "base-reduction",
+      "recurrence-control",
+      "authentic-cycle-sum",
+      "practice-seven-twenty-three",
+      "practice-power-six",
+      "practice-power-three-fifty",
+      "practice-sum-cycles",
+      "practice-nested-exponent",
+      "cycle-recap",
+      "periodic-state-reflection"
+    ],
+    "bankIds": [
+      "amc8-2012-12",
+      "amc8-2000-14"
+    ]
+  },
+  "N7": {
+    "title": "Digits, Place Value & Number Bases",
+    "minutes": 33,
+    "beatIds": [
+      "swap-tens-ones",
+      "digit-versus-numeral",
+      "leading-zero",
+      "name-weighted-sum",
+      "base-five-bundles",
+      "name-base-b",
+      "digit-legality",
+      "authentic-additive-numeral",
+      "additive-versus-positional",
+      "exchange-principle",
+      "authentic-largest-sum",
+      "practice-value-of-eight",
+      "practice-leading-zero",
+      "practice-convert-base-five",
+      "practice-write-base-five",
+      "practice-maximize-base-seven",
+      "place-value-recap",
+      "weighted-language-reflection"
+    ],
+    "bankIds": [
+      "amc8-2025-02",
+      "amc8-2012-16",
+      "original-n7-swap-352"
+    ]
+  },
+  "C1": {
+    "title": "Addition vs Multiplication",
+    "minutes": 26,
+    "beatIds": [
+      "estimate-outfits",
+      "outfit-grid",
+      "why-product",
+      "dessert-shelves",
+      "name-two-moves",
+      "structure-not-keywords",
+      "unequal-branches",
+      "overlap-check",
+      "guided-signal-panel",
+      "practice-near-reading",
+      "practice-near-cones",
+      "practice-mixed-ferries",
+      "practice-mixed-symbol-border",
+      "practice-challenge-events",
+      "c1-recap",
+      "tree-hook"
+    ],
+    "bankIds": [
+      "original-c1-signal-panel"
+    ]
+  },
+  "C2": {
+    "title": "Systematic Listing & Trees",
+    "minutes": 29,
+    "beatIds": [
+      "count-c1-endpoints",
+      "museum-route-attempt",
+      "suspicious-five-line-list",
+      "audit-the-tree",
+      "name-systematic-listing",
+      "paths-versus-finishes",
+      "authentic-bunny-hops",
+      "harvest-tree-method",
+      "practice-introduction",
+      "practice-signal-strings",
+      "practice-even-badges",
+      "practice-art-stations",
+      "practice-grid-detour",
+      "practice-sensor-code",
+      "systematic-list-recap",
+      "casework-hook"
+    ],
+    "bankIds": [
+      "amc8-2024-13",
+      "original-c2-museum-routes"
+    ]
+  },
+  "C3": {
+    "title": "Factorials & Ordered Arrangements",
+    "minutes": 28,
+    "beatIds": [
+      "five-friend-lineup",
+      "why-choices-shrink",
+      "what-order-changes",
+      "name-factorial",
+      "empty-arrangement",
+      "factorial-boundaries",
+      "identical-tiles",
+      "factorial-equation-transfer",
+      "practice-introduction",
+      "practice-near-books",
+      "practice-near-medals",
+      "practice-mixed-flags",
+      "practice-mixed-committee",
+      "practice-challenge-endpoints",
+      "c3-recap",
+      "overcounting-hook"
+    ],
+    "bankIds": [
+      "amc8-2020-12",
+      "original-c3-five-friend-lineup"
+    ]
+  },
+  "C4": {
+    "title": "Did We Find Them All?",
+    "minutes": 26,
+    "beatIds": [
+      "step-sequence-puzzle",
+      "prove-completeness",
+      "sort-by-move-count",
+      "finish-each-bin",
+      "notice-three-tests",
+      "name-casework",
+      "choose-case-variable",
+      "guided-zero-position",
+      "harvest-bank-idea",
+      "practice-introduction",
+      "practice-near-parity",
+      "practice-near-ordered-cards",
+      "practice-mixed-counters",
+      "practice-mixed-score-tokens",
+      "practice-bank-transfer",
+      "casework-recap",
+      "next-question"
+    ],
+    "bankIds": [
+      "amc8-2002-19",
+      "amc8-2011-23",
+      "original-c4-step-sequences"
+    ]
+  },
+  "C5": {
+    "title": "Count What You Don't Want",
+    "minutes": 28,
+    "beatIds": [
+      "change-one-thing",
+      "find-clean-opposite",
+      "choose-whole",
+      "finish-zero-count",
+      "notice-whole-minus-opposite",
+      "name-complement",
+      "play-code",
+      "prepare-dice-grid",
+      "guided-dice-complement",
+      "harvest-grid-idea",
+      "practice-introduction",
+      "practice-near-lanterns",
+      "practice-near-spinner",
+      "practice-mixed-repeat",
+      "practice-mixed-officers",
+      "practice-bank-transfer",
+      "complement-recap",
+      "probability-hook"
+    ],
+    "bankIds": [
+      "amc8-2001-18",
+      "amc8-2016-17",
+      "original-c5-at-least-one-zero"
+    ]
+  },
+  "C6": {
+    "title": "When Two Lists Mean One Thing",
+    "minutes": 22,
+    "beatIds": [
+      "two-person-team-puzzle",
+      "why-division-works",
+      "name-overcounting",
+      "unequal-ice-cream-multiplicity",
+      "guided-round-robin",
+      "harvest-round-robin",
+      "practice-introduction",
+      "practice-near-beacons",
+      "practice-near-duets",
+      "practice-mixed-identical-flags",
+      "practice-mixed-two-scoops",
+      "practice-bank-transfer",
+      "uniform-multiplicity-recap",
+      "three-person-group-hook"
+    ],
+    "bankIds": [
+      "amc8-2012-14",
+      "amc8-2014-16",
+      "original-c6-two-person-team"
+    ]
+  },
+  "C7": {
+    "title": "Choosing Without Order",
+    "minutes": 24,
+    "beatIds": [
+      "three-person-hook-return",
+      "choose-three-from-five",
+      "bundle-coverage-check",
+      "name-combinations",
+      "guided-choosing-starters",
+      "same-word-different-outcome",
+      "practice-introduction",
+      "practice-near-gallery",
+      "practice-near-handshakes",
+      "practice-mixed-event-officers",
+      "practice-mixed-code-team",
+      "practice-bank-buffet",
+      "combination-checklist",
+      "grid-path-hook"
+    ],
+    "bankIds": [
+      "amc8-2004-04",
+      "amc8-2001-14",
+      "original-c7-inspection-pairs"
+    ]
+  },
+  "C8": {
+    "title": "Sets, Intersections & Venn Diagrams",
+    "minutes": 24,
+    "beatIds": [
+      "sort-property-cards",
+      "which-regions-count",
+      "name-set-regions",
+      "badge-board-union",
+      "count-the-universe",
+      "guided-equal-sets",
+      "practice-set-size",
+      "practice-integer-board",
+      "practice-divisible-or",
+      "c8-consolidate",
+      "double-count-hook"
+    ],
+    "bankIds": [
+      "amc8-2007-13",
+      "original-c8-badge-board"
+    ]
+  },
+  "C9": {
+    "title": "Inclusion–Exclusion",
+    "minutes": 25,
+    "beatIds": [
+      "repair-the-double-layer",
+      "flower-bed-anchor",
+      "name-the-correction",
+      "disjoint-check",
+      "practice-robotics-art",
+      "three-set-copy-audit",
+      "name-three-set-ledger",
+      "practice-divisibility",
+      "practice-three-clubs",
+      "c9-consolidate",
+      "more-sets-hook"
+    ],
+    "bankIds": [
+      "amc8-1999-09",
+      "original-c9-robotics-art",
+      "original-c9-divisible-two-or-five",
+      "original-c9-three-clubs"
+    ]
+  },
+  "C10": {
+    "title": "Grid Paths & Pascal's Triangle",
+    "minutes": 26,
+    "beatIds": [
+      "step-position-return",
+      "tiny-grid-anchor",
+      "predecessor-rule",
+      "choose-step-positions",
+      "same-additions-triangle",
+      "name-two-views",
+      "checkerboard-guided",
+      "practice-robot-route",
+      "practice-closed-intersection",
+      "practice-two-closed-intersections",
+      "c10-consolidate",
+      "state-recurrence-hook"
+    ],
+    "bankIds": [
+      "amc8-2020-21",
+      "original-c10-tiny-grid",
+      "original-c10-practice-robot",
+      "original-c10-practice-closed-intersection",
+      "original-c10-challenge-two-closed"
+    ]
+  },
+  "P1": {
+    "title": "Probability as Counting",
+    "minutes": 30,
+    "beatIds": [
+      "rebuild-coin-grid",
+      "mark-one-head",
+      "compare-to-whole",
+      "head-count-trap",
+      "name-probability-model",
+      "labeled-spinner",
+      "guided-at-least-one-head",
+      "authentic-penny-match",
+      "practice-fair-spinner",
+      "practice-matching-coins",
+      "practice-number-cards",
+      "practice-two-spinners",
+      "practice-product-even",
+      "probability-recap",
+      "dependent-events-hook"
+    ],
+    "bankIds": [
+      "amc8-2000-21",
+      "original-p1-at-least-one-head"
+    ]
+  },
+  "P2": {
+    "title": "Dependent Events",
+    "minutes": 32,
+    "beatIds": [
+      "shrink-the-pool",
+      "predict-second-red",
+      "replacement-reset",
+      "guided-two-reds",
+      "name-dependent-events",
+      "sort-event-relationships",
+      "authentic-largest-card",
+      "practice-two-gold",
+      "practice-two-even",
+      "practice-exactly-one-blue",
+      "practice-same-color",
+      "practice-exactly-two-odd",
+      "dependent-recap",
+      "opposite-event-hook"
+    ],
+    "bankIds": [
+      "amc8-2017-10",
+      "original-p2-two-red-tiles"
+    ]
+  },
+  "P3": {
+    "title": "Complementary Probability",
+    "minutes": 30,
+    "beatIds": [
+      "recognize-the-opposite",
+      "partition-red-events",
+      "authentic-traffic-light",
+      "name-complementary-probability",
+      "translate-opposites",
+      "practice-nonprime-card",
+      "practice-at-least-one-tail",
+      "predict-dice-opposite",
+      "authentic-dice-transfer",
+      "practice-not-exactly-one",
+      "practice-three-spinner",
+      "practice-repeat-challenge",
+      "complement-audit",
+      "overlapping-events-hook"
+    ],
+    "bankIds": [
+      "amc8-1999-10",
+      "amc8-2001-18"
+    ]
+  },
+  "G1": {
+    "title": "Angles & Parallel Lines",
+    "minutes": 31,
+    "beatIds": [
+      "same-turn-different-rays",
+      "turn-benchmarks",
+      "intersection-families",
+      "parallel-proof",
+      "name-angle-relations",
+      "clock-angle",
+      "bisector-transfer",
+      "practice-intersection",
+      "practice-transversal",
+      "practice-parallel-condition",
+      "practice-clock",
+      "practice-angle-chain",
+      "angle-routine",
+      "moving-triangle-hook"
+    ],
+    "bankIds": [
+      "amc8-1999-02",
+      "amc8-2000-13",
+      "original-g1-same-turn"
+    ]
+  },
+  "G2": {
+    "title": "Triangles",
+    "minutes": 31,
+    "beatIds": [
+      "angle-sum-invariant",
+      "equal-sides-lock",
+      "rotated-isosceles",
+      "exterior-derived",
+      "name-triangle-constraints",
+      "triangle-chase",
+      "role-cases-transfer",
+      "practice-missing-angle",
+      "practice-rotated",
+      "practice-isosceles-angle",
+      "practice-exterior",
+      "practice-nested",
+      "triangle-routine",
+      "right-triangle-hook"
+    ],
+    "bankIds": [
+      "amc8-2014-09",
+      "amc8-2009-19",
+      "original-g2-moving-vertex"
+    ]
+  },
+  "G3": {
+    "title": "Perimeter & Area",
+    "minutes": 29,
+    "beatIds": [
+      "boundary-or-cover",
+      "tile-the-interior",
+      "same-area-different-edge",
+      "triangle-height",
+      "name-perimeter-area",
+      "same-fence-garden",
+      "practice-two-measures",
+      "practice-units",
+      "practice-fixed-perimeter",
+      "practice-slanted-triangle",
+      "practice-same-area",
+      "measurement-routine",
+      "irregular-region-hook"
+    ],
+    "bankIds": [
+      "amc8-1999-05",
+      "original-g3-boundary-cover"
+    ]
+  },
+  "G4": {
+    "title": "Area Decomposition",
+    "minutes": 27,
+    "beatIds": [
+      "l-shape-anchor",
+      "coverage-audit",
+      "choose-a-route",
+      "name-decomposition",
+      "midpoint-transfer",
+      "practice-l-shape",
+      "practice-frame",
+      "practice-overlap",
+      "practice-congruence",
+      "practice-diagonal-cut",
+      "decomposition-routine",
+      "strategy-reflection"
+    ],
+    "bankIds": [
+      "amc8-2000-06",
+      "amc8-2000-25"
+    ]
+  },
+  "G5": {
+    "title": "Right Triangles & Pythagorean Theorem",
+    "minutes": 32,
+    "beatIds": [
+      "side-square-puzzle",
+      "area-to-length",
+      "right-angle-gate",
+      "find-hypotenuse",
+      "name-pythagorean",
+      "walk-distance",
+      "isosceles-side-transfer",
+      "practice-hypotenuse",
+      "practice-missing-leg",
+      "practice-not-right",
+      "practice-coordinate-distance",
+      "practice-rectangle-diagonal",
+      "pythagorean-routine",
+      "distance-reflection"
+    ],
+    "bankIds": [
+      "amc8-2005-07",
+      "amc8-2007-14",
+      "original-g5-side-squares"
+    ]
+  },
+  "G6": {
+    "title": "Similarity & Scale Factors",
+    "minutes": 31,
+    "beatIds": [
+      "whole-shape-scale",
+      "match-correspondence",
+      "area-growth",
+      "similar-not-congruent",
+      "name-similarity",
+      "kite-waste",
+      "triangle-ring-transfer",
+      "practice-missing-side",
+      "practice-correspondence",
+      "practice-area-scale",
+      "practice-congruence",
+      "practice-perimeter-area",
+      "similarity-routine",
+      "hidden-scale-reflection"
+    ],
+    "bankIds": [
+      "amc8-2001-09",
+      "amc8-2023-19",
+      "original-g6-whole-shape"
+    ]
+  },
+  "G7": {
+    "title": "Quadrilaterals & Polygons",
+    "minutes": 29,
+    "beatIds": [
+      "nested-square",
+      "property-badges",
+      "triangulate-polygon",
+      "regular-condition",
+      "turn-around",
+      "name-polygon-structure",
+      "polygon-chain-transfer",
+      "practice-family",
+      "practice-insufficient",
+      "practice-angle-sum",
+      "practice-regular",
+      "practice-exterior",
+      "polygon-routine",
+      "transform-shape-hook"
+    ],
+    "bankIds": [
+      "amc8-2009-09",
+      "original-g7-square-family"
+    ]
+  },
+  "G8": {
+    "title": "Circles, Arcs & Sectors",
+    "minutes": 32,
+    "beatIds": [
+      "rim-or-disc",
+      "radius-diameter",
+      "radius-scaling",
+      "angle-selects-fraction",
+      "name-circle-measures",
+      "annulus-guided",
+      "concentric-sector-transfer",
+      "practice-radius",
+      "practice-two-measures",
+      "practice-sector",
+      "practice-scale",
+      "practice-annulus-sector",
+      "circle-routine",
+      "geometric-chance-hook"
+    ],
+    "bankIds": [
+      "amc8-2010-19",
+      "amc8-2024-18",
+      "original-g8-rim-disc"
+    ]
+  },
+  "G9": {
+    "title": "Transformations & Symmetry",
+    "minutes": 31,
+    "beatIds": [
+      "move-one-triangle",
+      "orientation-change",
+      "dilation-contrast",
+      "test-the-fold",
+      "name-transformations",
+      "shape-symmetry",
+      "diagonal-grid-transfer",
+      "practice-translation",
+      "practice-rotation",
+      "practice-reflection",
+      "practice-dilation",
+      "practice-composition",
+      "transformation-routine",
+      "folding-net-hook"
+    ],
+    "bankIds": [
+      "amc8-2010-06",
+      "amc8-2005-03",
+      "original-g9-rigid-copy"
+    ]
+  },
+  "G10": {
+    "title": "3D Geometry",
+    "minutes": 32,
+    "beatIds": [
+      "layers-or-skin",
+      "touching-faces",
+      "base-times-height",
+      "three-dimensional-scale",
+      "name-solid-measures",
+      "cube-surface",
+      "cylinder-transfer",
+      "practice-prism-both",
+      "practice-units",
+      "practice-cube-chain",
+      "practice-scale",
+      "practice-open-box",
+      "solid-routine",
+      "net-hook"
+    ],
+    "bankIds": [
+      "amc8-2000-22",
+      "amc8-2019-09",
+      "original-g10-layers-skin"
+    ]
+  },
+  "G11": {
+    "title": "Nets & Spatial Visualization",
+    "minutes": 31,
+    "beatIds": [
+      "white-face-prediction",
+      "shared-edge-hinges",
+      "opposite-pair-elimination",
+      "orientation-tracker",
+      "rotate-the-paper",
+      "name-net-tracking",
+      "practice-cross-opposite",
+      "practice-t-opposite",
+      "practice-opposite-inventory",
+      "practice-new-adjacency",
+      "practice-rolls",
+      "practice-staircase",
+      "spatial-routine",
+      "geometry-synthesis"
+    ],
+    "bankIds": [
+      "amc8-1999-08"
+    ]
+  },
+  "S1": {
+    "title": "Work Backwards",
+    "minutes": 29,
+    "beatIds": [
+      "authentic-number-machine",
+      "undo-last-first",
+      "two-ways-to-twenty-two",
+      "test-the-branch",
+      "name-work-backwards",
+      "choose-the-direction",
+      "practice-display-chain",
+      "practice-lab-log",
+      "practice-two-move-machine",
+      "practice-delivery-record",
+      "practice-state-machine",
+      "work-backwards-recap",
+      "nonunique-hook"
+    ],
+    "bankIds": [
+      "amc8-2020-22"
+    ]
+  },
+  "S2": {
+    "title": "Logic & Constraint Elimination",
+    "minutes": 30,
+    "beatIds": [
+      "four-token-puzzle",
+      "converse-trap",
+      "name-constraint-elimination",
+      "authentic-money-order",
+      "prove-the-survivor",
+      "authentic-truth-statements",
+      "practice-three-boxes",
+      "practice-book-shelf",
+      "practice-door-signs",
+      "practice-workshop-days",
+      "practice-two-true",
+      "logic-recap",
+      "constraint-language-hook"
+    ],
+    "bankIds": [
+      "amc8-1999-06",
+      "amc8-2004-13",
+      "original-s2-four-tokens"
+    ]
+  },
+  "S3": {
+    "title": "Parity & Invariants",
+    "minutes": 30,
+    "beatIds": [
+      "even-move-puzzle",
+      "predictable-toggle",
+      "why-parity-persists",
+      "name-invariant",
+      "authentic-odd-expressions",
+      "authentic-square-parity",
+      "same-parity-not-same",
+      "choose-the-property",
+      "practice-odd-sum",
+      "practice-even-process",
+      "practice-color-toggle",
+      "practice-conserved-sum",
+      "practice-two-coin-flips",
+      "invariant-recap",
+      "beyond-parity-hook"
+    ],
+    "bankIds": [
+      "amc8-2005-08",
+      "amc8-2014-13",
+      "original-s3-even-moves-anchor"
+    ]
+  },
+  "S4": {
+    "title": "Pigeonhole & Guaranteed Outcomes",
+    "minutes": 27,
+    "beatIds": [
+      "authentic-martian-socks",
+      "maximum-safe-state",
+      "name-pigeonhole",
+      "likely-versus-certain",
+      "practice-four-colors",
+      "practice-birth-months",
+      "practice-six-containers",
+      "practice-matching-gloves",
+      "practice-difference-ten",
+      "guarantee-recap",
+      "guarantee-design-hook"
+    ],
+    "bankIds": [
+      "amc8-2005-16"
+    ]
+  }
+}

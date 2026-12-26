@@ -186,6 +186,7 @@ export function HomePage({ problemCount }: { problemCount: number }) {
               <span className="fmj-home-exam-arrow" aria-hidden="true">→</span>
             </a>
 
+            <p className="fmj-home-study-link"><a href="/dashboard#study-plan">Build a personalized study plan or continue studying →</a></p>
             <div className="fmj-home-stats" aria-label="Mathinking at a glance">
               <div>
                 <strong>{curriculumNodes.length}</strong>

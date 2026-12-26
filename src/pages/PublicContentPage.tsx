@@ -87,6 +87,7 @@ export function PublicContentPage({ page }: { page: PageData }) {
     {page.breadcrumbs.length > 0 && <nav aria-label="Breadcrumb"><ol className="fmj-breadcrumbs">{page.breadcrumbs.map((b,i) => <li key={b.path}>{i===page.breadcrumbs.length-1 ? <span aria-current="page">{b.label}</span> : <a href={b.path}>{b.label}</a>}</li>)}</ol></nav>}
     <section className="fmj-page-heading"><h1>{starter ? "Quick AMC 8 practice" : page.heading}</h1>
       {starter ? <a href="/practice">Browse practice by topic and difficulty</a> : <p>{page.lesson?.intro ?? page.description}</p>}</section>
+    {(page.kind==="lesson"||page.kind==="problems"||page.kind==="problem") && <p><a href="/dashboard#study-plan">← Your study plan</a></p>}
     {page.lesson && <section className="fmj-lesson-overview"><h2>What you'll learn</h2><ul>{page.lesson.objectives.map(o => <li key={o}>{o}</li>)}</ul>{page.lesson.prerequisites.length > 0 && <><h2>Before you start</h2><Links links={page.lesson.prerequisites} /></>}</section>}
     {page.kind === "not-found" && <Links links={[{ label:"Explore the lessons",path:"/learn"},{label:"Browse AMC 8 problems",path:"/archive"}]} />}
     {page.kind === "practice" && !starter && <p className="fmj-daily-practice-link"><a href="/daily">Daily Challenge: one AMC 8 problem, every day →</a></p>}

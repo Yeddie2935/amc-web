@@ -9,6 +9,7 @@ import { SKILL_LANES } from "../lib/skills";
 import { filterProblemsBySkill } from "../lib/problemFilters";
 import overrides from "./content-overrides.json";
 import { normalizePath } from "./site";
+import studyManifest from "../data/studyLessonManifest.json";
 import { DAILY_CYCLE, DAILY_WEEKLY_BANDS, DAILY_ORIGINALS, DAILY_OVERRIDES, validOverrides } from "../lib/dailySchedule";
 import type { ContentLink, PageData } from "./types";
 
@@ -20,6 +21,9 @@ export const notFoundPage: PageData = { kind: "not-found", path: "/404", title: 
 
 export function createCatalog() {
   const records: PageData[] = [];
+  if(Object.keys(studyManifest).length!==curriculumNodes.length)throw Error("Study lesson manifest is stale");
+  for(const n of curriculumNodes){const lesson=getLessonBundle(n.id)?.lesson,m=studyManifest[n.id as keyof typeof studyManifest];if(!lesson||!m||m.title!==lesson.title||m.minutes!==lesson.estimatedMinutes||JSON.stringify(m.beatIds)!==JSON.stringify(lesson.beats.map(b=>b.id))||JSON.stringify(m.bankIds)!==JSON.stringify([...new Set([...lesson.beats.filter(b=>b.kind==="problem"&&b.source==="bank").map(b=>(b as {problemId:string}).problemId),...(lesson.practice?.excludeProblemIds??[])])]))throw Error("Study lesson manifest is stale: "+n.id)}
+
   const bank = new Map(sampleProblems.map(p => [p.id, p]));
   if (bank.size !== sampleProblems.length) throw new Error("Duplicate problem IDs");
   for (const [source, target] of Object.entries(reviewedSimilarProblems)) {

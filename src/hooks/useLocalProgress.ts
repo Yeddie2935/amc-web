@@ -21,10 +21,10 @@ function readProgress(): ProblemProgress {
     const parsed = JSON.parse(raw) as Partial<ProblemProgress>;
 
     return {
-      solvedIds: parsed.solvedIds ?? [],
-      missedIds: parsed.missedIds ?? [],
-      bookmarkedIds: parsed.bookmarkedIds ?? [],
-      attempts: parsed.attempts ?? [],
+      solvedIds: Array.isArray(parsed.solvedIds) ? parsed.solvedIds.filter(id=>typeof id==="string") : [],
+      missedIds: Array.isArray(parsed.missedIds) ? parsed.missedIds.filter(id=>typeof id==="string") : [],
+      bookmarkedIds: Array.isArray(parsed.bookmarkedIds) ? parsed.bookmarkedIds.filter(id=>typeof id==="string") : [],
+      attempts: Array.isArray(parsed.attempts) ? parsed.attempts.filter(a=>a&&typeof a.problemId==="string"&&typeof a.selectedAnswer==="string"&&typeof a.correctAnswer==="string"&&typeof a.isCorrect==="boolean"&&typeof a.attemptedAt==="string") : [],
     };
   } catch {
     return EMPTY_PROGRESS;
