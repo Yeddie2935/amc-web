@@ -1,0 +1,18 @@
+# Practice Exams: implementation and release notes
+
+## Scope
+`/exams` is a canonical static-catalog page, linked in site navigation. Interactive exam code loads only on that route. The year list comes from AMC 8 bank records, sorted descending, validating 25 unique ordered questions and A–E choices. Neither question/lesson content nor the problem bank's progress store is modified. Official AMC 8 format (25 questions, 40 minutes, one point per correct answer, no penalty) is documented by the [MAA AMC overview](https://maa.org/student-programs/amc/) and [2023 instructions](https://maa.org/wp-content/uploads/2024/08/2023-Problems-AMC8-PDF.pdf#page=1). This simulator is independent practice, not an official administration.
+
+The one active or completed attempt lives in `mathinking-mock-exam-v1`. Starting another requires discarding the existing attempt. State is validated against the bank, updated immediately, and restored with an absolute deadline. A device without available local storage can complete an in-memory attempt, but should keep the page open. Timed auto-submission is enforced on actions, wake/focus, and every timer tick; when returning after the deadline, the elapsed time is capped at 40 minutes. Like any client-only simulator it relies on the device clock and does not enforce contest security. There are no accounts, services, exam answer uploads, or new analytics. No per-question time tracking.
+
+After submission, show raw practice scores, per-topic denominators (not proficiency estimates), question outcomes, and links to the existing written and animated solutions. Recommendations use approved lesson mappings or matching reviewed topic evidence; the targeted practice links are distinct questions outside the selected exam. Fewer than five answered questions and perfect attempts get non-diagnostic next steps. A broader adaptive plan is out of scope.
+
+## Verification
+- `npm run build` and `VERCEL_ENV=preview npm run build`; production sitemap 760 (759 existing + /exams), preview noindex and no sitemap URLs.
+- `node tools/test-exam-architecture.mjs`, `test-exam-engine.mjs`, `test-exam-report.mjs`, `test-exam-recommendations.mjs` (in tools/).
+- `CHROME_PATH=<Chrome-compatible binary> node tools/qa-exam.mjs` after a local build. Tests 320/390/768/desktop, keyboard, flags, clear/edit, skip, confirm/cancel, reload/leave/return, time expiry, storage failure, 27 selector starts, score/report/review links and quick-practice completion. QA runs entirely on localhost.
+- `CHROME_PATH=<Chrome-compatible binary> npm run qa:seo:preview` for preview isolation and production regression (all canonical routes, representative bank/archive/lessons/animations, redirects, responsive).
+- `npm run validate:learn`, `node tools/test-lesson-progress.mjs`, `node tools/validate-similar-problems.mjs`, `node tools/test-seo-animation-timeline.mjs`, `node tools/test-seo-1999-batch.mjs`, `node tools/test-published-solutions-dropdowns.mjs`. Older year batch tests retain their original per-release data checks.
+- `node tools/build-exam-preview.mjs [output.html]` makes a private standalone working copy of the real exam UI, embedding all diagram files and loading no analytics. The production site is not affected. `CHROME_PATH=<binary> node tools/qa-exam-preview.mjs [output.html]` checks the offline HTML; review destinations link to existing public pages, where the new deep-link auto-open behavior only appears once candidate is deployed.
+
+Analytics event instrumentation (start, completion, review, without answer/identity payload) is a separate optional proposal. Do not introduce this until approved.

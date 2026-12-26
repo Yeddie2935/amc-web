@@ -55,6 +55,7 @@ export function createCatalog() {
     const problems = filterProblemsBySkill(sampleProblems, lane.id);
     return { ...lane, counts: [1,2,3,4,5].map(d => problems.filter(p => p.difficulty === d).length) };
   }) });
+  add("exams", "/exams", "AMC 8 Practice Exams", "Take a full past AMC 8 paper in a 40-minute timed exam or untimed practice, then review your results with worked solutions.");
   add("archive", "/archive", "AMC 8 Past Problems & Solutions by Year", "Browse AMC 8 problems in contest order, open worked solutions, and use the problem bank to practice any year.", { links: yearLinks });
   add("problems", "/problems", "AMC 8 Problem Bank", `Search ${sampleProblems.length} AMC 8 problems by topic, year, and difficulty. Use hints and step-by-step explanations to develop your reasoning.`, { links: overrides.problemIds.map(problemLink) });
   add("tips", "/tips", "How to Prepare for AMC 8", "Build an AMC 8 study routine with guided lessons, focused practice, and review of past problems.");

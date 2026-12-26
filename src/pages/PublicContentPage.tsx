@@ -46,6 +46,25 @@ export function PublicContentPage({ page }: { page: PageData }) {
   useEffect(() => {
     setStarter(page.kind === "practice" && new URLSearchParams(window.location.search).get("session") === "starter");
   }, [page.kind]);
+  useEffect(() => {
+    if (page.kind !== "problem") return;
+    let frame: number | undefined;
+    function openWritten() {
+      if (window.location.hash !== "#written-solution") return;
+      const details = document.getElementById("written-solution") as HTMLDetailsElement | null;
+      if (details) {
+        details.open = true;
+        if (frame !== undefined) cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => details.scrollIntoView({ block: "start" }));
+      }
+    }
+    openWritten();
+    window.addEventListener("hashchange", openWritten);
+    return () => {
+      window.removeEventListener("hashchange", openWritten);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [page.kind]);
   const load = useMemo(() => {
     if (page.kind === "lesson") return async () => {
       const [module,bundle] = await Promise.all([import("../components/seo/LessonFeature"),fetchContent("lessons",page.lesson!.id)]);
@@ -56,6 +75,7 @@ export function PublicContentPage({ page }: { page: PageData }) {
       return { default: () => <module.default problem={problem} /> };
     };
     if (page.kind === "practice") return async () => { const m = await import("./PracticePage");return {default: () => <m.PracticePage embedded />}; };
+    if (page.kind === "exams") return async () => { const m = await import("./ExamPage"); return { default: m.ExamPage }; };
     if (page.kind === "archive") return async () => { const m = await import("./ArchivePage");return {default: () => <m.ArchivePage embedded />}; };
     if (page.kind === "problems") return async () => { const m = await import("./ProblemBankPage");return {default: () => <m.ProblemBankPage embedded />}; };
     if (page.kind === "dashboard") return async () => { const m = await import("./DashboardPage");return {default: () => <m.DashboardPage embedded />}; };
