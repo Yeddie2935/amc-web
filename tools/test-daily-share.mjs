@@ -13,9 +13,14 @@ try{
  assert.equal(await shareDaily(text,{clipboard:{writeText:async()=>{throw Error()}}}),"manual");
  let lessons=0,practice=0;
  for(let i=0;i<DAILY_CYCLE.length;i++){
-  const picks=dailyRecommendations(resolveChallenge(addDays(DAILY_EPOCH,i)));
+  const picks=dailyRecommendations({id:"legacy:"+DAILY_CYCLE[i],date:addDays(DAILY_EPOCH,i),number:i+1,ref:{source:"archive",problemId:DAILY_CYCLE[i]}});
   if(picks.lesson){assert(/^\/learn\/[A-Z]\d+$/.test(picks.lesson.path));lessons++}
   if(picks.practice){assert(picks.practice.path.startsWith("/problems?"));assert(picks.practice.path.includes("trail="+DAILY_CYCLE[i]));practice++}
  }
- assert.equal(practice,509);assert(lessons>0);console.log("Share: native, copied, cancelled, manual fallback, exact dated spoiler-free URL; "+lessons+" approved lesson matches, "+practice+" reviewed similar links.");
+ assert.equal(practice,509);assert(lessons>0);
+ for(let i=0;i<945;i++){
+  const challenge=resolveChallenge(addDays(DAILY_EPOCH,i+1)),picks=dailyRecommendations(challenge);
+  if(picks.practice)assert(picks.practice.path.includes("trail="+challenge.ref.problemId));
+ }
+console.log("Share: native, copied, cancelled, manual fallback, exact dated spoiler-free URL; "+lessons+" approved lesson matches, "+practice+" reviewed similar links.");
 }finally{await vite.close()}

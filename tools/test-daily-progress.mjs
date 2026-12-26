@@ -24,6 +24,12 @@ try{
  const readOnly={getItem:()=>JSON.stringify({version:1,records}),setItem(){throw Error()}};
  assert(!p.recordDailyAttempt(readOnly,{},d(4),choice(4),c,at(d(4))).saved);
  assert.equal(p.recordDailyAttempt(storage,records,d(5),choice(5),c,at(d(4))).records[d(5)],undefined);
+ // Existing V1 browser progress must remain valid across the new policy.
+ const oldRecord={date:"2026-12-26",challengeId:"daily-v1:2026-12-26:archive:amc8-2019-14",choice:"A",submittedAt:at("2026-12-26")};
+ raw=JSON.stringify({version:1,records:{"2026-12-26":oldRecord}});
+ assert.deepEqual(p.readDailyHistory(storage,c,at("2026-12-27")).records,{"2026-12-26":oldRecord});
+ const continued=p.recordDailyAttempt(storage,{},"2026-12-27",choice(1),c,at("2026-12-27"));
+ assert.equal(p.dailyStats(continued.records,"2026-12-27",c).streak,2);
  const valid=records[d(0)];const stale={...valid,choice:choice(0),submittedAt:valid.submittedAt+100};assert.deepEqual(p.mergeDailyHistory({[d(0)]:stale},{[d(0)]:valid})[d(0)],valid);
  console.log("Daily state: immutable attempts, participation and accuracy, missed day/yesterday carry, archive practice, corruption, stale/future/blocked/read-only storage, cross-tab earliest merge.");
 }finally{await vite.close()}

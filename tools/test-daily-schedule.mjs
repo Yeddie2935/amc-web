@@ -11,10 +11,11 @@ try{
  const catalog=createCatalog();
  const similar=JSON.parse(fs.readFileSync("src/data/similarProblems.json","utf8"));
  assert.equal(createHash("sha256").update(fs.readFileSync("src/data/dailyCycle.json")).digest("hex"),"3feaff50508a9eb14f2dfcd6ced03018f6d12a18f26f86035acd49816631c903","Frozen V1 ordering must never change");
+ assert.equal(createHash("sha256").update(fs.readFileSync("src/data/dailyWeeklyBands.json")).digest("hex"),"0e64d338dddc4919593cd152aecb80161efc1030b6523b21c4b7b0de382ebd50","Published weekly bands must stay frozen");
  const ids=s.DAILY_CYCLE;assert(ids.length>=180);assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,675);
  let intermediate=0;
  for(let i=0;i<ids.length;i++){
-  const date=s.addDays(s.DAILY_EPOCH,i),c=s.resolveChallenge(date),next=s.resolveChallenge(s.addDays(s.DAILY_EPOCH,(i+1)%ids.length));
+  const date=s.addDays(s.DAILY_EPOCH,i),c={id:"legacy:"+ids[i],date,number:i+1,ref:{source:"archive",problemId:ids[i]}},next={...c,ref:{source:"archive",problemId:ids[(i+1)%ids.length]}};
   assert.equal(c.ref.problemId,ids[i]);assert.equal(c.number,i+1);
   const data=dailyContent(c),p=data.problem,q=dailyContent(next).problem;
   assert.equal(p.contest,"AMC 8");assert.equal(p.sourceType,"AMC");assert.equal(p.license,"CC BY-NC-SA");
@@ -25,9 +26,39 @@ try{
   (p.imageUrls??[]).forEach((url,j)=>{assert(data.diagramDescriptions[j]);assert(fs.existsSync("public"+url))});
   assert.notEqual(p.category,q.category);assert.notEqual(p.year,q.year);assert.notEqual(similar[p.id],q.id);assert.notEqual(similar[q.id],p.id);
   if(p.difficulty===2||p.difficulty===3)intermediate++;
-  assert.equal(s.resolveChallenge(s.addDays(date,ids.length)).ref.problemId,p.id);
+
  }
  assert(intermediate/ids.length>.5);
+ // Historical launch date is immutable despite the prospective rule change.
+ assert.deepEqual(s.resolveChallenge("2026-12-26"),{id:"daily-v1:2026-12-26:archive:amc8-2019-14",date:"2026-12-26",number:1,ref:{source:"archive",problemId:"amc8-2019-14"}});
+ assert.equal(s.DAILY_WEEKLY_EPOCH,"2026-12-27");
+ assert.equal(s.DAILY_WEEKLY_BANDS.length,3);
+ assert.equal(new Set(s.DAILY_WEEKLY_BANDS.flat()).size,405);
+ for(let b=0;b<3;b++){
+  const pool=s.DAILY_WEEKLY_BANDS[b];assert.equal(pool.length,135);
+  for(const id of pool){const p=sampleProblems.find(p=>p.id===id);assert(p.problemNumber>=11+b*5&&p.problemNumber<=15+b*5);assert(ids.includes(id));}
+ }
+ const seen=[new Set(),new Set(),new Set()],counts=[0,0,0],bandForDay=[2,0,0,1,1,1,2];
+ let prev=dailyContent(s.resolveChallenge(s.DAILY_EPOCH)).problem;
+ const firstOccurrence=new Map();
+ for(let i=0;i<945;i++){
+  const date=s.addDays(s.DAILY_WEEKLY_EPOCH,i),c=s.resolveChallenge(date),p=dailyContent(c).problem;
+  const dow=new Date(date+"T00:00:00Z").getUTCDay(),b=bandForDay[dow];
+  assert.equal(c.number,i+2);assert.equal(s.weeklyArchiveBand(date),b);
+  assert(p.problemNumber>=11+5*b&&p.problemNumber<=15+5*b);
+  assert.equal(p.id,s.DAILY_WEEKLY_BANDS[b][counts[b]%135]);
+  if(counts[b]%135===0)seen[b].clear();
+  assert(!seen[b].has(p.id));seen[b].add(p.id);counts[b]++;
+  assert.notEqual(prev.category,p.category);assert.notEqual(prev.year,p.year);assert.notEqual(similar[prev.id],p.id);assert.notEqual(similar[p.id],prev.id);prev=p;
+  if(!firstOccurrence.has(p.id))firstOccurrence.set(p.id,i);
+  const repeated=s.resolveChallenge(s.addDays(date,945));
+  assert.equal(repeated.ref.problemId,p.id);assert.notEqual(repeated.id,c.id);
+ }
+ assert.deepEqual(counts,[270,405,270]);
+ assert.equal(firstOccurrence.size,405);
+ assert(firstOccurrence.get("amc8-2019-14")>450,"Launch challenge should not recur early");
+ const next=dailyContent(s.resolveChallenge(s.addDays(s.DAILY_WEEKLY_EPOCH,945))).problem;
+ assert.notEqual(prev.category,next.category);assert.notEqual(prev.year,next.year);assert.notEqual(similar[prev.id],next.id);assert.notEqual(similar[next.id],prev.id);
  assert.equal(s.easternDate(Date.parse("2027-01-01T04:59:59Z")),"2026-12-31");
  assert.equal(s.easternDate(Date.parse("2027-01-01T05:00:00Z")),"2027-01-01");
  for(const [t,day,hours] of [["2027-03-14T05:00:00Z","2027-03-14",23],["2027-11-07T04:00:00Z","2027-11-07",25]]){
@@ -42,6 +73,10 @@ try{
  assert.deepEqual(s.resolveChallenge(s.DAILY_EPOCH,[o]),first);
  for(let i=0;i<ids.length;i++){const d=s.addDays(s.DAILY_EPOCH,i);if(d!==date)assert.deepEqual(s.resolveChallenge(d,[o]),s.resolveChallenge(d));}
  assert.throws(()=>s.validOverrides([o],known,originals,[],date));assert.throws(()=>s.validOverrides([],known,originals,[o]));assert.throws(()=>s.validOverrides([{...o,ref:{source:"archive",problemId:ids[0]}}],known,originals,[o]));
+ // An archive override outside the required band is rejected; original
+ // fixtures remain supported, and the first dated challenge is unchanged.
+ const wrongBand={date:"2026-12-27",addedOn:"2026-12-26",ref:{source:"archive",problemId:"amc8-2019-14"}};
+ assert.throws(()=>s.validOverrides([wrongBand],known,originals,[],wrongBand.addedOn),/weekday/);
  assert.equal(Object.keys(s.DAILY_ORIGINALS).length,0);assert.equal(s.DAILY_OVERRIDES.length,0);
- console.log("Schedule: 675 valid unique reviewed sources, all cycle junctions category/year/similarity safe, "+intermediate+" level 2–3, DST/leap/midnight, immutable dated override fixture and exhaustion tested.");
+ console.log("Schedule: legacy 675 reviewed sources retained; 405 unique weekly problems, all 945 dates and cycle boundary checked for exact weekday ranges, no repeats within each band, diverse adjacent topics/years, preserved launch ID, DST/leap/midnight, future original fixture.");
 }finally{await vite.close()}

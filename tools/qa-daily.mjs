@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
+import {createServer} from "vite";
 
 // Only local generated builds: never generate fake attempts on production.
 const base="http://127.0.0.1:4173";
@@ -42,9 +43,11 @@ try{
  async function view(w,h){await send("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:1,mobile:w<=768})}
  async function noOverflow(label){assert(await ev("document.documentElement.scrollWidth<=innerWidth+1"),label)}
  async function shot(name,selector){if(selector)await ev(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:"start"})`);await pause(150);const s=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});await fs.writeFile(path.join(".seo-build",`daily-${name}.png`),Buffer.from(s.data,"base64"))}
- const cycle=JSON.parse(await fs.readFile("src/data/dailyCycle.json","utf8"));
- const problem=async i=>JSON.parse(await fs.readFile("dist/content/problems/"+cycle[i]+".json","utf8"));
  const d=i=>new Date(Date.UTC(2026,11,26+i)).toISOString().slice(0,10);
+ const vite=await createServer({server:{middlewareMode:true},appType:"custom",optimizeDeps:{noDiscovery:true,include:[]}});
+ let cycle;
+ try{const {resolveChallenge}=await vite.ssrLoadModule("/src/lib/dailySchedule.ts");cycle=Array.from({length:10},(_,i)=>resolveChallenge(d(i)).ref.problemId);}finally{await vite.close()}
+ const problem=async i=>JSON.parse(await fs.readFile("dist/content/problems/"+cycle[i]+".json","utf8"));
  const at=(i,h=17)=>Date.parse(d(i)+"T"+String(h).padStart(2,"0")+":00:00Z");
  const clock=async ms=>{await ev(`sessionStorage.setItem('qa-daily-now',${ms})`);await ev("window.dispatchEvent(new Event('focus'))");await pause(120)};
  const choose=c=>clickSelector(`.fmj-daily-choices input[value=${c}]`);

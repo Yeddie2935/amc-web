@@ -9,7 +9,7 @@ import { SKILL_LANES } from "../lib/skills";
 import { filterProblemsBySkill } from "../lib/problemFilters";
 import overrides from "./content-overrides.json";
 import { normalizePath } from "./site";
-import { DAILY_CYCLE, DAILY_ORIGINALS, DAILY_OVERRIDES, validOverrides } from "../lib/dailySchedule";
+import { DAILY_CYCLE, DAILY_WEEKLY_BANDS, DAILY_ORIGINALS, DAILY_OVERRIDES, validOverrides } from "../lib/dailySchedule";
 import type { ContentLink, PageData } from "./types";
 
 import { getSimilarProblemLink } from "../lib/similarProblemLinks";
@@ -36,6 +36,12 @@ export function createCatalog() {
   if (overrides.pilotReview.status !== "implementation-reviewed") throw new Error("Problem pilot requires a review record");
   if (published.size !== overrides.problemIds.length) throw new Error("Duplicate published problem ID");
   if (DAILY_CYCLE.length < 180 || new Set(DAILY_CYCLE).size !== DAILY_CYCLE.length || DAILY_CYCLE.some(id=>!published.has(id)||!bank.has(id))) throw new Error("Invalid frozen daily challenge cycle");
+  const weeklyIds=DAILY_WEEKLY_BANDS.flat();
+  if(DAILY_WEEKLY_BANDS.length!==3||weeklyIds.length!==405||new Set(weeklyIds).size!==405||
+    DAILY_WEEKLY_BANDS.some((band,i)=>band.length!==135||band.some(id=>{
+      const p=bank.get(id);
+      return !published.has(id)||!p||p.contest!=="AMC 8"||p.problemNumber===undefined||p.problemNumber<11+5*i||p.problemNumber>15+5*i;
+    }))) throw new Error("Invalid frozen weekly daily challenge bands");
   validOverrides(DAILY_OVERRIDES,published,DAILY_ORIGINALS);
   const problemLink = (id: string): ContentLink => {
     const p = bank.get(id);
