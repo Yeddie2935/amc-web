@@ -27,3 +27,19 @@
 .fmj-solution-year-count { margin-left: auto; color: #64748b; font-size: .85rem; font-weight: 500; white-space: nowrap; }
 .fmj-solution-year .fmj-public-links { border-top: 1px solid #e2e8f0; margin: 0; padding: 1rem 1rem 1rem 2.25rem; }
 .fmj-daily-practice-link a{display:inline-flex;min-height:44px;align-items:center;padding:8px 12px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;color:#3730a3;font-weight:700}
+
+/* Year-specific search landing page: real exam links, then individual problems. */
+.fmj-year-exam{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:clamp(1rem,3vw,1.75rem);border:1px solid #c7d2fe;border-radius:16px;background:#eef2ff;color:#1e1b4b}
+.fmj-year-exam h2{margin:0 0 .5rem;color:#312e81;font-size:clamp(1.25rem,2.5vw,1.6rem)}
+.fmj-year-exam p{margin:.35rem 0;line-height:1.5}
+.fmj-year-exam-actions{display:flex;flex-wrap:wrap;gap:.65rem;flex-shrink:0}
+.fmj-year-exam-actions a,.fmj-year-problems a{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.65rem .9rem;border:1px solid #c7d2fe;border-radius:10px;font-weight:700;text-decoration:none;text-align:center}
+.fmj-year-exam-actions .fmj-year-exam-primary{background:#4338ca;color:#fff;border-color:#4338ca}
+.fmj-year-exam-actions .fmj-year-exam-secondary{background:#fff;color:#3730a3}
+.fmj-year-exam-actions .fmj-year-exam-primary:hover{background:#3730a3}
+.fmj-year-exam-actions .fmj-year-exam-secondary:hover,.fmj-year-problems a:hover{background:#e0e7ff}
+.fmj-year-exam-actions a:focus-visible,.fmj-year-problems a:focus-visible{outline:2px solid #4338ca;outline-offset:3px}
+.fmj-year-problems{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem;padding:0;list-style:none}
+.fmj-year-problems a{background:#fff;color:#312e81;border-color:#dbe2ea;font-size:.9rem;white-space:nowrap}
+@media(max-width:800px){.fmj-year-exam{align-items:stretch;flex-direction:column;gap:.9rem}.fmj-year-exam-actions a{flex:1}}
+@media(max-width:560px){.fmj-year-problems{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.fmj-year-problems a{padding:.6rem .35rem}.fmj-year-exam-actions{flex-direction:column}}
