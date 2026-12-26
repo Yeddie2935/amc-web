@@ -1,4 +1,5 @@
 import { studyCatalog, studyCategories, type StudyCatalog } from "./studyContent";
+import {validTimingSample} from "./diagnosticTiming";
 import { validateRun, type StudyEvidence, type StudyRun, type StudyOutcome, type Focus } from "./studyEvidence";
 import { planStats, taskStatus, type StudyPlan, type StudyTask } from "./studyPlan";
 import { examBank } from "./examData";
@@ -23,10 +24,10 @@ function validateEvidence(v:unknown,catalog:StudyCatalog):v is StudyEvidence{
  if(!["exam","diagnostic"].includes(s.kind)||!id(s.id)||!stamp(s.completedAt))return false;
  if(s.kind==="exam"&&(!examBank.has(s.year)||!["timed","untimed"].includes(s.mode)||v.observations.length!==25||examBank.get(s.year)!.some((q,i)=>q.id!==v.observations[i]?.id)))return false;
  if(s.kind==="diagnostic"&&(v.observations.length<1||v.observations.length>10))return false;
- return v.observations.every(o=>obj(o)&&catalog.bank.has(o.id)&&["correct","incorrect","unanswered"].includes(o.outcome)&&typeof o.repeated==="boolean");
+ return v.observations.every(o=>obj(o)&&catalog.bank.has(o.id)&&["correct","incorrect","unanswered"].includes(o.outcome)&&typeof o.repeated==="boolean"&&(o.timing===undefined||s.kind==="diagnostic"&&validTimingSample(o.timing)));
 }
 function validateFocus(f:unknown,catalog:StudyCatalog):f is Focus{
- return obj(f)&&studyCategories(catalog).includes(f.category)&&string(f.reason)&&["review","coverage","stretch","manual"].includes(f.kind)&&Array.isArray(f.subcategories)&&f.subcategories.every(string)&&Array.isArray(f.sourceIds)&&f.sourceIds.every(id)&&Array.isArray(f.lessonIds)&&f.lessonIds.every(id);
+ return obj(f)&&studyCategories(catalog).includes(f.category)&&string(f.reason)&&["review","speed","coverage","stretch","manual"].includes(f.kind)&&Array.isArray(f.subcategories)&&f.subcategories.every(string)&&Array.isArray(f.sourceIds)&&f.sourceIds.every(id)&&Array.isArray(f.lessonIds)&&f.lessonIds.every(id);
 }
 export function validatePlan(v:unknown,catalog=studyCatalog):StudyPlan|null{
  if(!obj(v)||!id(v.id)||!stamp(v.createdAt)||![10,20,30].includes(v.minutes)||!validateEvidence(v.evidence,catalog)||!Array.isArray(v.focus)||v.focus.length<1||v.focus.length>3||!v.focus.every(f=>validateFocus(f,catalog))||!string(v.note)||!Array.isArray(v.tasks)||v.tasks.length<1||v.tasks.length>9||new Set(v.tasks.map(t=>t?.id)).size!==v.tasks.length||!(v.activeTaskId===null||v.tasks.some(t=>t?.id===v.activeTaskId)))return null;

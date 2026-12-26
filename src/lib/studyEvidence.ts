@@ -2,16 +2,17 @@ import { studyCatalog, studyCategories, type StudyCatalog } from "./studyContent
 import { validateAttempt, type ExamAttempt, type ExamChoice } from "./examEngine";
 import { examBank } from "./examData";
 import { scoreExam } from "./examReport";
+import {DIAGNOSTIC_BENCHMARK_SECONDS,DIAGNOSTIC_SLOW_RATIO,DIAGNOSTIC_TIMING_VERSION,validDiagnosticTiming,isSlowCorrect,type DiagnosticTiming,type TimingSample} from "./diagnosticTiming";
 import type { ProblemCategory } from "../types/amc";
 export type StudyOutcome="correct"|"incorrect"|"unanswered"|"revealed";
-export type Observation={id:string;outcome:StudyOutcome;repeated:boolean};
+export type Observation={id:string;outcome:StudyOutcome;repeated:boolean;timing?:TimingSample};
 export type StudySource={kind:"exam";id:string;year:number;mode:"timed"|"untimed";completedAt:number}|{kind:"diagnostic";id:string;completedAt:number}|{kind:"manual";category:ProblemCategory};
 export type StudyEvidence={source:StudySource;observations:Observation[]};
-export type TopicStats={category:ProblemCategory;correct:number;incorrect:number;unanswered:number;revealed:number;attempted:number;total:number;repeated:number};
-export type Focus={category:ProblemCategory;reason:string;subcategories:string[];sourceIds:string[];lessonIds:string[];kind:"review"|"coverage"|"stretch"|"manual"};
-export type EvidenceReport={kind:"review"|"coverage"|"stretch"|"manual"|"insufficient";topics:TopicStats[];focus:Focus[];note:string};
+export type TopicStats={category:ProblemCategory;correct:number;incorrect:number;unanswered:number;revealed:number;attempted:number;total:number;repeated:number;slowCorrect:number};
+export type Focus={category:ProblemCategory;reason:string;subcategories:string[];sourceIds:string[];lessonIds:string[];kind:"review"|"speed"|"coverage"|"stretch"|"manual"};
+export type EvidenceReport={kind:"review"|"speed"|"coverage"|"stretch"|"manual"|"insufficient";topics:TopicStats[];focus:Focus[];note:string};
 export type StudyItem={choice:ExamChoice|null;state:"open"|"answered"|"skipped"|"revealed";at:number|null};
-export type StudyRun={id:string;mode:"diagnostic"|"practice"|"check";ids:string[];repeatedIds:string[];cursor:number;items:Record<string,StudyItem>;startedAt:number;finishedAt:number|null};
+export type StudyRun={id:string;mode:"diagnostic"|"practice"|"check";ids:string[];repeatedIds:string[];cursor:number;items:Record<string,StudyItem>;startedAt:number;finishedAt:number|null;timing?:DiagnosticTiming};
 export const STUDY_CHOICES=["A","B","C","D","E"] as const;
 const time=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
 const object=(v:unknown):v is Record<string,any>=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -23,7 +24,7 @@ export function examEvidence(attempt:unknown,previous:readonly ExamAttempt[]=[])
 }
 export function newRun(id:string,mode:StudyRun["mode"],ids:string[],repeatedIds:string[],now:number,catalog=studyCatalog):StudyRun{
  if(!id||!time(now)||!ids.length||ids.length>25||new Set(ids).size!==ids.length||ids.some(id=>!catalog.bank.has(id))||repeatedIds.some(id=>!ids.includes(id)))throw Error("Invalid study questions.");
- return {id,mode,ids:[...ids],repeatedIds:[...new Set(repeatedIds)],cursor:0,items:{},startedAt:now,finishedAt:null};
+ return {id,mode,ids:[...ids],repeatedIds:[...new Set(repeatedIds)],cursor:0,items:{},startedAt:now,finishedAt:null,...(mode==="diagnostic"?{timing:{version:DIAGNOSTIC_TIMING_VERSION,questions:Object.fromEntries(ids.map(id=>[id,{elapsedMs:0,benchmarkMs:DIAGNOSTIC_BENCHMARK_SECONDS[catalog.bank.get(id)!.difficulty]*1000,slowRatio:DIAGNOSTIC_SLOW_RATIO}]))}}:{})};
 }
 export function validateRun(v:unknown,catalog=studyCatalog):StudyRun|null{
  if(!object(v)||typeof v.id!=="string"||!v.id||v.id.length>160||!["diagnostic","practice","check"].includes(v.mode)||!time(v.startedAt)||!(v.finishedAt===null||time(v.finishedAt)&&v.finishedAt>=v.startedAt)||!Array.isArray(v.ids)||!v.ids.length||v.ids.length>25||new Set(v.ids).size!==v.ids.length||v.ids.some((id:unknown)=>typeof id!=="string"||!catalog.bank.has(id))||!Array.isArray(v.repeatedIds)||new Set(v.repeatedIds).size!==v.repeatedIds.length||v.repeatedIds.some((id:unknown)=>!v.ids.includes(id))||!Number.isInteger(v.cursor)||v.cursor<0||v.cursor>=v.ids.length||!object(v.items))return null;
@@ -31,13 +32,21 @@ export function validateRun(v:unknown,catalog=studyCatalog):StudyRun|null{
   if(!v.ids.includes(id)||!object(item)||!["open","answered","skipped","revealed"].includes(item.state)||!(item.choice===null||STUDY_CHOICES.includes(item.choice))||item.state==="answered"&&item.choice===null||item.state==="skipped"&&item.choice!==null||item.state==="revealed"&&v.mode!=="practice"||!(item.state==="open"?item.at===null:time(item.at)&&item.at>=v.startedAt&&(v.finishedAt===null||item.at<=v.finishedAt)))return null;
  }
  if(v.finishedAt!==null&&v.ids.some((id:string)=>!v.items[id]||v.items[id].state==="open"))return null;
+ // Timing is optional for legacy assessments. Invalid additive data must not erase answers.
+ if(v.timing!==undefined&&(v.mode!=="diagnostic"||!validDiagnosticTiming(v.timing,v.ids))){const {timing,...rest}=v;return rest as StudyRun;}
  return v as StudyRun;
 }
-export type RunAction={kind:"choice";choice:ExamChoice|null}|{kind:"record"}|{kind:"skip"}|{kind:"reveal"}|{kind:"navigate";index:number}|{kind:"finish"};
+export type RunAction={kind:"time";id:string;elapsedMs:number}|{kind:"choice";choice:ExamChoice|null}|{kind:"record"}|{kind:"skip"}|{kind:"reveal"}|{kind:"navigate";index:number}|{kind:"finish"};
 export function changeRun(run:StudyRun,action:RunAction,now:number):StudyRun{
  if(action.kind==="navigate")return Number.isInteger(action.index)&&action.index>=0&&action.index<run.ids.length?{...run,cursor:action.index}:run;
  if(run.finishedAt!==null)return run;
  const id=run.ids[run.cursor],item=run.items[id]??{choice:null,state:"open",at:null};
+ if(action.kind==="time"){
+  if(run.mode!=="diagnostic"||!run.timing||action.id!==id||item.state!=="open"||!Number.isSafeInteger(action.elapsedMs)||action.elapsedMs<=0)return run;
+  const sample=run.timing.questions[id];const elapsedMs=sample.elapsedMs+action.elapsedMs;
+  if(!Number.isSafeInteger(elapsedMs))return run;
+  return {...run,timing:{...run.timing,questions:{...run.timing.questions,[id]:{...sample,elapsedMs}}}};
+ }
  if(!time(now))return run;
  const at=Math.max(run.startedAt,now,...Object.values(run.items).map(x=>x.at??0));
  if(action.kind==="finish"){
@@ -54,7 +63,7 @@ export function changeRun(run:StudyRun,action:RunAction,now:number):StudyRun{
  return {...run,items:{...run.items,[id]:next}};
 }
 export function runObservations(run:StudyRun,catalog=studyCatalog):Observation[]{
- return run.ids.map(id=>{const item=run.items[id],p=catalog.bank.get(id);return {id,repeated:run.repeatedIds.includes(id),outcome:item?.state==="answered"&&p?(item.choice===p.answer?"correct":"incorrect"):item?.state==="revealed"?"revealed":"unanswered"}});
+ return run.ids.map(id=>{const item=run.items[id],p=catalog.bank.get(id);const timing=run.timing?.questions[id];return {id,repeated:run.repeatedIds.includes(id),...(timing&&timing.elapsedMs>0?{timing}:{}),outcome:item?.state==="answered"&&p?(item.choice===p.answer?"correct":"incorrect"):item?.state==="revealed"?"revealed":"unanswered"}});
 }
 export function diagnosticEvidence(run:StudyRun,catalog=studyCatalog):StudyEvidence|null{
  const valid=validateRun(run,catalog);if(!valid||valid.mode!=="diagnostic"||valid.finishedAt===null)return null;
@@ -78,7 +87,7 @@ export function topicStats(obs:readonly Observation[],catalog=studyCatalog):Topi
  const rows=obs.filter(o=>catalog.bank.has(o.id)&&!seen.has(o.id)&&!!seen.add(o.id));
  return studyCategories(catalog).map(category=>{
   const list=rows.filter(o=>catalog.bank.get(o.id)?.category===category),count=(outcome:StudyOutcome)=>list.filter(o=>o.outcome===outcome).length;
-  return {category,total:list.length,correct:count("correct"),incorrect:count("incorrect"),unanswered:count("unanswered"),revealed:count("revealed"),attempted:count("correct")+count("incorrect"),repeated:list.filter(o=>o.repeated).length}
+  return {category,total:list.length,correct:count("correct"),incorrect:count("incorrect"),unanswered:count("unanswered"),revealed:count("revealed"),attempted:count("correct")+count("incorrect"),repeated:list.filter(o=>o.repeated).length,slowCorrect:list.filter(o=>o.outcome==="correct"&&!o.repeated&&isSlowCorrect(o.timing)).length}
  });
 }
 function lessonPicks(category:ProblemCategory,sourceIds:string[],manual:boolean,catalog:StudyCatalog){
@@ -97,20 +106,25 @@ export function recommendStudy(evidence:StudyEvidence,catalog=studyCatalog):Evid
   return {kind:"manual",topics,focus:[{category,reason:"You selected this topic. This is not an inferred weakness.",subcategories:[],sourceIds:[],lessonIds:lessonPicks(category,[],true,catalog),kind:"manual"}],note:"A student-selected focus, without assessment evidence."};
  }
  if(attempted<5)return {kind:"insufficient",topics,focus:[],note:`Only ${attempted} answers were recorded. Try a diagnostic or select a topic; skipped questions are not incorrect reasoning.`};
- const errors=topics.filter(t=>t.incorrect>0);
- let kind:EvidenceReport["kind"]=errors.length?"review":topics.some(t=>t.unanswered>0)?"coverage":"stretch";
- // Count matters, but shrink rates toward a modest prior; a single error
- // never earns a confident label. Skips are kept separate.
- const ranked=errors.length?[...errors].sort((a,b)=>(b.incorrect*(b.incorrect/(b.attempted+2)))-(a.incorrect*(a.incorrect/(a.attempted+2)))||b.incorrect-a.incorrect||a.category.localeCompare(b.category)):
- kind==="coverage"?topics.filter(t=>t.unanswered>0).sort((a,b)=>b.unanswered-a.unanswered||a.category.localeCompare(b.category)):
- topics.filter(t=>t.attempted>0).sort((a,b)=>b.attempted-a.attempted||a.category.localeCompare(b.category));
- const focus=ranked.slice(0,kind==="review"?3:kind==="coverage"?2:2).map(t=>{
-  const sourceIds=evidence.observations.filter(o=>catalog.bank.get(o.id)?.category===t.category&&(kind==="review"?o.outcome==="incorrect":kind==="coverage"?o.outcome==="unanswered":o.outcome==="correct")).map(o=>o.id);
+ const errors=topics.filter(t=>t.incorrect>0).sort((a,b)=>(b.incorrect*(b.incorrect/(b.attempted+2)))-(a.incorrect*(a.incorrect/(a.attempted+2)))||b.incorrect-a.incorrect||a.category.localeCompare(b.category));
+ // Lexicographic priority, never a weighted sum of time and accuracy.
+ // Familiar items and skipped questions cannot produce speed evidence.
+ const slow=evidence.source.kind==="diagnostic"?topics.filter(t=>!t.incorrect&&t.slowCorrect>0).sort((a,b)=>b.slowCorrect-a.slowCorrect||maxRatio(b.category)-maxRatio(a.category)||a.category.localeCompare(b.category)):[];
+ function maxRatio(category:ProblemCategory){return Math.max(0,...evidence.observations.filter(o=>catalog.bank.get(o.id)?.category===category&&o.outcome==="correct"&&!o.repeated&&isSlowCorrect(o.timing)).map(o=>o.timing!.elapsedMs/o.timing!.benchmarkMs))}
+ const coverage=topics.filter(t=>t.unanswered>0).sort((a,b)=>b.unanswered-a.unanswered||a.category.localeCompare(b.category));
+ const stretch=topics.filter(t=>t.attempted>0).sort((a,b)=>b.attempted-a.attempted||a.category.localeCompare(b.category));
+ const kind:EvidenceReport["kind"]=errors.length?"review":slow.length?"speed":coverage.length?"coverage":"stretch";
+ const ranked: {t:TopicStats;priority:Focus["kind"]}[]=errors.length||slow.length?
+  [...errors.map(t=>({t,priority:"review" as const})),...slow.map(t=>({t,priority:"speed" as const}))].slice(0,3):
+  (kind==="coverage"?coverage:stretch).slice(0,2).map(t=>({t,priority:kind as Focus["kind"]}));
+ const focus=ranked.map(({t,priority})=>{
+  const sourceIds=evidence.observations.filter(o=>catalog.bank.get(o.id)?.category===t.category&&(priority==="review"?o.outcome==="incorrect":priority==="speed"?o.outcome==="correct"&&!o.repeated&&isSlowCorrect(o.timing):priority==="coverage"?o.outcome==="unanswered":o.outcome==="correct")).map(o=>o.id);
   const subcategories=[...new Set(sourceIds.map(id=>catalog.bank.get(id)?.subcategory).filter((v):v is string=>!!v))];
-  const reason=kind==="review"?`${t.correct} of ${t.attempted} attempted correct; ${t.incorrect} incorrect, ${t.unanswered} skipped. ${t.attempted<3?"Small sample — a possible topic to review.":"A good topic to review."}`:
-   kind==="coverage"?`${t.unanswered} of ${t.total} skipped. Review pacing or coverage, not inferred weakness.`:
+  const reason=priority==="review"?`${t.correct} of ${t.attempted} attempted correct; ${t.incorrect} incorrect, ${t.unanswered} skipped. ${t.attempted<3?"Small sample — a possible topic to review.":"A good topic to review."}`:
+   priority==="speed"?`Speed practice: ${t.slowCorrect} correct, unfamiliar question(s) took longer than their difficulty targets (up to ${maxRatio(t.category).toFixed(1)}×). Practice fluency; no incorrect answers in this topic.`:
+   priority==="coverage"?`${t.unanswered} of ${t.total} skipped. Review pacing or coverage, not inferred weakness.`:
    `All ${t.attempted} attempted correct. Try a fresh stretch set, not remedial work.`;
-  return {category:t.category,reason,subcategories,sourceIds,lessonIds:kind==="stretch"?[]:lessonPicks(t.category,sourceIds,false,catalog),kind:kind as Focus["kind"]};
+  return {category:t.category,reason,subcategories,sourceIds,lessonIds:priority==="stretch"||priority==="speed"?[]:lessonPicks(t.category,sourceIds,false,catalog),kind:priority};
  });
- return {kind,topics,focus,note:"Evidence from this one assessment; small samples and repeated questions are not proof of mastery. Untested topics are unknown."};
+ return {kind,topics,focus,note:"Evidence from this one assessment; small samples and repeated questions are not proof of mastery. Untested topics are unknown."+(evidence.source.kind==="diagnostic"&&evidence.observations.some(o=>o.timing)?" Incorrect answers always take priority over slow correct answers. Timing is foreground solving time compared with configurable editorial targets, not observed averages.":"")};
 }

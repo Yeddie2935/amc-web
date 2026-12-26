@@ -49,7 +49,7 @@ export function createStudyPlan(evidence:StudyEvidence,minutes:Minutes,seen:Read
  }
  // If no appropriate lesson exists, review the exact missed/skipped work.
  if(!selectedLessons.length&&(report.kind==="review"||report.kind==="coverage")){
-  const items=[...new Set(report.focus.flatMap(f=>f.sourceIds))].slice(0,Math.max(2,minutes/5)).map(id=>({id,reason:"Review a question from your assessment.",repeated:true}));
+  const items=[...new Set(report.focus.filter(f=>f.kind!=="speed").flatMap(f=>f.sourceIds))].slice(0,Math.max(2,minutes/5)).map(id=>({id,reason:"Review a question from your assessment.",repeated:true}));
   if(items.length){tasks.push({...base("Review worked reasoning. This is not an independent attempt.",Math.min(minutes,items.length*3)),kind:"review",exercises:items,reviewedAt:null});session++}
  }
  const lessonExposed=new Set(selectedLessons.flatMap(id=>catalog.lessons[id].bankIds));
@@ -72,16 +72,16 @@ export function createStudyPlan(evidence:StudyEvidence,minutes:Minutes,seen:Read
    let selected:StudyExercise|undefined;
    // Rotate focus areas, but shrink gracefully if a specific pool is exhausted.
    for(let step=0;step<focus.length&&!selected;step++){
-    const f=focus[(i+stage+step)%focus.length];
+    const f=focus[(i+(focus.some(x=>x.kind==="speed")?0:stage)+step)%focus.length];
     const examples=f.sourceIds.map(id=>catalog.bank.get(id)).filter((q):q is Problem=>!!q);
     const average=examples.length?examples.reduce((n,q)=>n+q.difficulty,0)/examples.length:2;
-    const target=f.kind==="stretch"?4:Math.min(5,Math.max(1,Math.round(average)+(check?0:stage>0?0:-1)));
+    const target=f.kind==="stretch"?4:f.kind==="speed"?Math.round(average):Math.min(5,Math.max(1,Math.round(average)+(check?0:stage>0?0:-1)));
     const ranked=[...catalog.bank.values()].filter(p=>p.category===f.category&&!used.has(p.id)&&(!check||!exposure.has(p.id)&&![...practiceUsed,...lessonExposed].some(id=>catalog.similar[id]===p.id||catalog.similar[p.id]===id))&&(check||![...checkReserved].some(id=>catalog.similar[id]===p.id||catalog.similar[p.id]===id))).map(p=>{
      const similar=examples.some(q=>catalog.similar[q.id]===p.id||catalog.similar[p.id]===q.id);
      const skill=!!p.subcategory&&f.subcategories.includes(p.subcategory);
      return {p,similar,skill,match:examples.find(q=>catalog.similar[q.id]===p.id||catalog.similar[p.id]===q.id),repeated:exposure.has(p.id)}
-    }).filter(x=>{const strict=f.category==="Other"&&f.kind!=="manual"||check&&(f.kind==="review"||f.kind==="coverage")&&f.sourceIds.length>0;return !strict||x.similar||x.skill}).sort((a,b)=>Number(a.repeated)-Number(b.repeated)||Number(b.similar)-Number(a.similar)||Number(b.skill)-Number(a.skill)||Math.abs(a.p.difficulty-target)-Math.abs(b.p.difficulty-target)||a.p.id.localeCompare(b.p.id));
-    const best=ranked[0];if(best){selected={id:best.p.id,repeated:best.repeated,reason:best.similar?`Reviewed similar to ${questionLabel(best.match!.id)}`:best.skill?`Same subtopic: ${best.p.subcategory}`:`Same broad topic: ${f.category}`}}
+    }).filter(x=>{const strict=f.category==="Other"&&f.kind!=="manual"||check&&(f.kind==="review"||f.kind==="speed"||f.kind==="coverage")&&f.sourceIds.length>0;return !strict||x.similar||x.skill}).sort((a,b)=>Number(a.repeated)-Number(b.repeated)||Number(b.similar)-Number(a.similar)||Number(b.skill)-Number(a.skill)||Math.abs(a.p.difficulty-target)-Math.abs(b.p.difficulty-target)||a.p.id.localeCompare(b.p.id));
+    const best=ranked[0];if(best){selected={id:best.p.id,repeated:best.repeated,reason:(f.kind==="speed"?"Fluency practice · ":"")+(best.similar?`Reviewed similar to ${questionLabel(best.match!.id)}`:best.skill?`Same subtopic: ${best.p.subcategory}`:`Same broad topic: ${f.category}`)}}
    }
    if(!selected)break;out.push(selected);used.add(selected.id);if(!check)practiceUsed.add(selected.id);
   }
