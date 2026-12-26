@@ -4,6 +4,8 @@ import { EXAM_STORAGE_KEY, newExamAttempt, changeAttempt, applyDeadline, elapsed
 import { getReviewedStatement } from "../data/reviewedWrittenSolutions";
 import overrides from "../seo/content-overrides.json";
 import { ExamResults } from "../components/seo/ExamResults";
+import { ExamHistory } from "../components/seo/ExamHistory";
+import { EXAM_HISTORY_KEY, archiveExam, mergeExamHistory, readExamHistory, saveExamHistory } from "../lib/examHistory";
 import { AttributionNotice } from "../components/attribution/AttributionNotice";
 import "../styles/examPage.css";
 
@@ -73,8 +75,26 @@ export function ExamPage(){
   const [resuming,setResuming]=useState(!!initial.attempt&&initial.attempt.submittedAt===null);
   const [warning,setWarning]=useState(initial.warning);
   const [discard,setDiscard]=useState(false);
+  const [initialHistory]=useState(()=>readExamHistory(getStorage(),examBank));
+  const [history,setHistory]=useState(()=>mergeExamHistory(initialHistory.attempts,initial.attempt?[initial.attempt]:[]));
+  const historyRef=useRef(history);
+  const [historyWarning,setHistoryWarning]=useState(initialHistory.warning);
+  const [viewedId,setViewedId]=useState<string|null>(null);
+  const [clearHistory,setClearHistory]=useState(false);
+  const backToHistory=useRef(false);
   const [now,setNow]=useState(Date.now);
+  function updateHistory(next:ExamAttempt[]){historyRef.current=next;setHistory(next)}
+  function archive(attempt:ExamAttempt){
+    if(attempt.submittedAt===null)return;
+    const result=archiveExam(getStorage(),examBank,historyRef.current,attempt);
+    updateHistory(result.attempts);
+    setHistoryWarning(result.saved?result.warning:"Your browser could not save exam history. Completed results are available only while this tab stays open.");
+  }
   function commit(next:ExamAttempt|null){
+    // Archive before clearing the attempt slot or replacing it; old completed
+    // results remain reviewable even if the student chooses a new paper.
+    if(next?.submittedAt!=null)archive(next);
+    else if(!next&&ref.current?.submittedAt!=null)archive(ref.current);
     ref.current=next;setAttempt(next);
     storageWriteFailed.current=!saveExamAttempt(getStorage(),next);
     if(storageWriteFailed.current)setWarning(storageWarning);
@@ -83,7 +103,26 @@ export function ExamPage(){
   function tick(){const t=Date.now();setNow(t);const current=ref.current;if(current){const next=applyDeadline(current,t);if(next!==current)commit(next)}}
   const activeAttempt=!!attempt&&attempt.submittedAt===null;
   useEffect(()=>{if(!activeAttempt)return;const id=window.setInterval(tick,500);const focus=()=>tick();window.addEventListener("focus",focus);document.addEventListener("visibilitychange",focus);return()=>{clearInterval(id);window.removeEventListener("focus",focus);document.removeEventListener("visibilitychange",focus)}},[activeAttempt]);
-  useEffect(()=>{const receive=(e:StorageEvent)=>{if(e.key===EXAM_STORAGE_KEY){const result=readExamAttempt(getStorage(),examBank,Date.now());ref.current=result.attempt;setAttempt(result.attempt);setWarning(result.warning??"An exam was updated in another tab. This page is now synchronized.");setResuming(!!result.attempt&&result.attempt.submittedAt===null);setDiscard(false)}};window.addEventListener("storage",receive);return()=>window.removeEventListener("storage",receive)},[]);
+  useEffect(()=>{if(initial.attempt?.submittedAt!=null)archive(initial.attempt)},[]);
+  useEffect(()=>{
+    const receive=(e:StorageEvent)=>{
+      if(e.key===EXAM_HISTORY_KEY||e.key===null){
+        const result=readExamHistory(getStorage(),examBank);
+        if(!result.warning)updateHistory(result.attempts);
+        setHistoryWarning(result.warning);
+      }
+      if(e.key===EXAM_STORAGE_KEY||e.key===null){
+        const result=readExamAttempt(getStorage(),examBank,Date.now());
+        ref.current=result.attempt;setAttempt(result.attempt);
+        setWarning(result.warning??"An exam was updated in another tab. This page is now synchronized.");
+        setResuming(!!result.attempt&&result.attempt.submittedAt===null);
+        setViewedId(null);setDiscard(false);setClearHistory(false);
+        if(result.attempt?.submittedAt!=null)archive(result.attempt);
+      }
+    };
+    window.addEventListener("storage",receive);
+    return()=>window.removeEventListener("storage",receive);
+  },[]);
   function start(year:number,mode:ExamMode){
     if(ref.current){setDiscard(true);return}
     const t=Date.now();
@@ -93,27 +132,43 @@ export function ExamPage(){
     const latest=storageWriteFailed.current?{attempt:null}:readExamAttempt(getStorage(),examBank,t);
     if(latest.attempt){
       ref.current=latest.attempt;setAttempt(latest.attempt);setResuming(latest.attempt.submittedAt===null);
+      if(latest.attempt.submittedAt!==null)archive(latest.attempt);
       setWarning("A saved exam already exists. Resume it or explicitly start over.");return;
     }
     setResuming(false);setNow(t);commit(newExamAttempt(year,mode,examBank,t,globalThis.crypto?.randomUUID?.()??`exam-${t}-${Math.random().toString(36).slice(2)}`));
   }
   const remaining=attempt?remainingSeconds(attempt,now):null;
-  const view=!attempt?"setup":attempt.submittedAt!==null?"results":resuming?"resume":"active";
+  const historical=!activeAttempt&&viewedId?history.find(item=>item.attemptId===viewedId):undefined;
+  const view=historical?"history-results":!attempt?"setup":attempt.submittedAt!==null?"results":resuming?"resume":"active";
+  function review(id:string){setViewedId(id)}
+  function returnToHistory(){backToHistory.current=true;setViewedId(null)}
+  function clearSavedHistory(){
+    // To avoid resurrecting a completed current attempt, clearing is only
+    // offered in setup when the current slot is empty.
+    if(ref.current)return;
+    if(saveExamHistory(getStorage(),[])){updateHistory([]);setHistoryWarning(null)}
+    else setHistoryWarning("Your browser could not clear exam history. Your previous results have not been removed.");
+    setClearHistory(false);
+  }
   const previousView=useRef(view);
   const viewRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     if(previousView.current!==view){
       previousView.current=view;
-      const heading=viewRef.current?.querySelector("h2");
+      const heading=backToHistory.current?viewRef.current?.querySelector<HTMLElement>("#exam-history-heading"):viewRef.current?.querySelector("h2");
+      backToHistory.current=false;
       if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:"start"});}
     }
   },[view]);
   return <>
     {warning&&<p className="fmj-exam-warning" role="status">{warning}</p>}
+    {historyWarning&&<p className="fmj-exam-warning" role="status">{historyWarning}</p>}
     <div ref={viewRef}>
-    {!attempt?<ExamSetup onStart={start}/>:attempt.submittedAt!==null?<ExamResults attempt={attempt} onNewExam={()=>setDiscard(true)}/>:resuming?<section className="fmj-exam-panel fmj-exam-resume"><h2>Resume your {attempt.year} AMC 8</h2><p>{Object.keys(attempt.answers).length} of 25 answered · {remaining===null?"Untimed":formatDuration(remaining)+" remaining"}</p><p className="fmj-exam-note">Your previous answers and flags are saved on this device. A timed exam does not pause.</p><div className="fmj-exam-dialog-actions"><button className="fmj-exam-primary" onClick={()=>{tick();setResuming(false)}}>Resume exam</button><button className="fmj-exam-action" onClick={()=>setDiscard(true)}>Start over</button></div></section>:<ExamWorkspace attempt={attempt} now={now} onAction={act} onDiscard={()=>setDiscard(true)}/>}
+    {historical?<><button className="fmj-exam-action fmj-exam-history-back" onClick={returnToHistory}>← Back to exam history</button><ExamResults key={historical.attemptId} attempt={historical}/></>:!attempt?<ExamSetup onStart={start}/>:attempt.submittedAt!==null?<ExamResults key={attempt.attemptId} attempt={attempt} onNewExam={()=>setDiscard(true)}/>:resuming?<section className="fmj-exam-panel fmj-exam-resume"><h2>Resume your {attempt.year} AMC 8</h2><p>{Object.keys(attempt.answers).length} of 25 answered · {remaining===null?"Untimed":formatDuration(remaining)+" remaining"}</p><p className="fmj-exam-note">Your previous answers and flags are saved on this device. A timed exam does not pause.</p><div className="fmj-exam-dialog-actions"><button className="fmj-exam-primary" onClick={()=>{tick();setResuming(false)}}>Resume exam</button><button className="fmj-exam-action" onClick={()=>setDiscard(true)}>Start over</button></div></section>:<ExamWorkspace attempt={attempt} now={now} onAction={act} onDiscard={()=>setDiscard(true)}/>}
+    {!activeAttempt&&!historical&&<ExamHistory attempts={history} onReview={review} onClear={!attempt?()=>setClearHistory(true):undefined}/>}
     </div>
-    {discard&&<ConfirmDialog title="Start a new exam?" body="This removes the current exam and its saved answers from this browser. Your other Mathinking progress is not affected." confirmLabel="Discard and choose a new exam" onCancel={()=>setDiscard(false)} onConfirm={()=>{setDiscard(false);setResuming(false);commit(null)}}/>}
+    {discard&&<ConfirmDialog title="Start a new exam?" body={activeAttempt?"This removes your in-progress exam and its saved answers. Completed exam history and other Mathinking progress are not affected.":"Choose another paper. Your completed result stays in exam history; if browser storage is unavailable, it stays only in this open tab."} confirmLabel={activeAttempt?"Discard and choose a new exam":"Choose a new exam"} onCancel={()=>setDiscard(false)} onConfirm={()=>{setDiscard(false);setResuming(false);setViewedId(null);commit(null)}}/>}
+    {clearHistory&&<ConfirmDialog title="Clear exam history?" body="This permanently removes all completed exam results from this browser. Your other Mathinking progress is not affected." confirmLabel="Clear exam history" onCancel={()=>setClearHistory(false)} onConfirm={clearSavedHistory}/>}
     <AttributionNotice/>
   </>;
 }

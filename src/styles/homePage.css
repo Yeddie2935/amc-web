@@ -644,3 +644,24 @@
   text-underline-offset: 0.2em;
 }
 .fmj-home-resume-note { margin: 8px 0 0; color: #475569; font-size: .9rem; }
+
+.fmj-home-exam-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #1e40af;
+  text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.fmj-home-exam-cta:hover { border-color: #60a5fa; background: #dbeafe; }
+.fmj-home-exam-cta:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+.fmj-home-exam-cta-copy { min-width: 0; }
+.fmj-home-exam-cta-copy strong { display: block; font-size: 1.05rem; font-weight: 850; }
+.fmj-home-exam-cta-copy small { display: block; margin-top: 5px; color: #475569; font-size: .85rem; line-height: 1.5; }
+.fmj-home-exam-arrow { flex: none; font-size: 1.4rem; }

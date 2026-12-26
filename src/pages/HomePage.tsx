@@ -174,6 +174,14 @@ export function HomePage({ problemCount }: { problemCount: number }) {
 
             {saved && <p className="fmj-home-resume-note">Continue your saved set · Problem {saved.currentIndex + 1} of {saved.problemIds.length}</p>}
 
+            <a className="fmj-home-exam-cta" href="/exams">
+              <span className="fmj-home-exam-cta-copy">
+                <strong>Take a Practice Exam</strong>
+                <small>25-question AMC 8 papers · 40 minutes or untimed · instant results</small>
+              </span>
+              <span className="fmj-home-exam-arrow" aria-hidden="true">→</span>
+            </a>
+
             <div className="fmj-home-stats" aria-label="Mathinking at a glance">
               <div>
                 <strong>{curriculumNodes.length}</strong>

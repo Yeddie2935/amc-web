@@ -5,13 +5,13 @@ import { examBank } from "../../lib/examData";
 import { recommendExamNext } from "../../lib/examRecommendations";
 
 const outcomeLabel:Record<ExamOutcome,string>={correct:"Correct",incorrect:"Incorrect",unanswered:"Unanswered"};
-export function ExamResults({attempt,onNewExam}:{attempt:ExamAttempt;onNewExam:()=>void}){
+export function ExamResults({attempt,onNewExam}:{attempt:ExamAttempt;onNewExam?:()=>void}){
   const report=useMemo(()=>scoreExam(attempt,examBank.get(attempt.year)!),[attempt]);
   const next=useMemo(()=>recommendExamNext(report,attempt.year),[report,attempt.year]);
   const [filter,setFilter]=useState<"all"|"review">("all");
   const rows=report.outcomes.filter(row=>filter==="all"||row.outcome!=="correct");
   return <section className="fmj-exam-results" aria-label="Exam results">
-    <div className="fmj-exam-results-top"><div><p className="fmj-eyebrow">{attempt.reason==="timeout"?"Time is up · submitted automatically":"Exam complete"}</p><h2>{attempt.year} AMC 8 results</h2><p className="fmj-exam-note">{attempt.mode==="timed"?"Timed exam":"Untimed rehearsal"} · {formatDuration(report.elapsed)} elapsed</p></div><button className="fmj-exam-action" onClick={onNewExam}>Choose another exam</button></div>
+    <div className="fmj-exam-results-top"><div><p className="fmj-eyebrow">{attempt.reason==="timeout"?"Time is up · submitted automatically":"Exam complete"}</p><h2>{attempt.year} AMC 8 results</h2><p className="fmj-exam-note">{attempt.mode==="timed"?"Timed exam":"Untimed rehearsal"} · {formatDuration(report.elapsed)} elapsed</p></div>{onNewExam&&<div className="fmj-exam-result-actions"><a href="#exam-history">Exam history ↓</a><button className="fmj-exam-action" onClick={onNewExam}>Choose another exam</button></div>}</div>
     <div className="fmj-exam-score-layout">
       <section className="fmj-exam-panel"><p className="fmj-eyebrow">Practice score</p><div className="fmj-exam-score">{report.correct}<small> / {report.total}</small></div><p className="fmj-exam-note">One point per correct answer. This is your practice result, not an official contest score or predicted award.</p><div className="fmj-exam-score-stats">
         {([["Correct",report.correct,"correct"],["Incorrect",report.incorrect,"incorrect"],["Unanswered",report.unanswered,"unanswered"]] as const).map(([label,value,key])=><div key={key}><strong className={`fmj-exam-outcome-${key}`}>{value}</strong><small>{label}</small></div>)}
@@ -20,7 +20,7 @@ export function ExamResults({attempt,onNewExam}:{attempt:ExamAttempt;onNewExam:(
     </div>
     <section className="fmj-exam-panel fmj-exam-next" aria-labelledby="exam-next-heading">
       <h2 id="exam-next-heading">What to do next</h2>
-      {next.kind==="perfect"?<><p>You answered every question correctly. Try a different year's exam or a harder practice set to challenge yourself.</p><div className="fmj-exam-review-links"><button className="fmj-exam-action" onClick={onNewExam}>Choose another exam</button><a href="/practice?difficulty=5" target="_blank" rel="noopener">Explore level 5 practice ↗</a></div></>:next.kind==="insufficient"?<><p>There aren't enough attempted questions to draw useful topic conclusions. Try another year, or an untimed rehearsal, and review the questions you skipped.</p><button className="fmj-exam-action" onClick={onNewExam}>Choose another exam</button></>:<>
+      {next.kind==="perfect"?<><p>You answered every question correctly. Try a different year's exam or a harder practice set to challenge yourself.</p><div className="fmj-exam-review-links">{onNewExam&&<button className="fmj-exam-action" onClick={onNewExam}>Choose another exam</button>}<a href="/practice?difficulty=5" target="_blank" rel="noopener">Explore level 5 practice ↗</a></div></>:next.kind==="insufficient"?<><p>There aren't enough attempted questions to draw useful topic conclusions. Try another year, or an untimed rehearsal, and review the questions you skipped.</p>{onNewExam&&<button className="fmj-exam-action" onClick={onNewExam}>Choose another exam</button>}</>:<>
         <p>Start with questions you missed or skipped. These suggestions are based on this paper, not a diagnosis of your overall ability; a skipped question may simply reflect time pressure.</p>
         {!!next.lessons.length&&<><h3>Suggested lessons</h3><ul className="fmj-exam-next-list">{next.lessons.map(l=><li key={l.id}><a href={`/learn/${l.id}`} target="_blank" rel="noopener">{l.title} ↗</a><small>Question {l.sourceQuestion} · {l.reason}</small></li>)}</ul></>}
         {!next.lessons.length&&<p className="fmj-exam-note">No sufficiently specific approved lesson matches were found for these questions. Review their worked solutions first.</p>}

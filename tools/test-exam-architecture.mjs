@@ -8,6 +8,9 @@ try {
  assert.deepEqual(examYears,Array.from({length:28},(_,i)=>2026-i).filter(y=>y!==2021));
  for(const y of examYears){const questions=examBank.get(y);assert.equal(questions.length,25);assert.equal(new Set(questions.map(q=>q.id)).size,25);assert.deepEqual(questions.map(q=>q.problemNumber),Array.from({length:25},(_,i)=>i+1));}
  const $=load(fs.readFileSync("dist/exams.html","utf8"));assert.equal($('link[rel="canonical"]').attr("href"),"https://www.mathinking.org/exams");assert.equal($('nav[aria-label="Main navigation"] a[href="/exams"]').length,1);assert.equal($("h1").length,1);
+ const home=load(fs.readFileSync("dist/index.html","utf8"));
+ assert.equal(home('a.fmj-home-exam-cta[href="/exams"]').length,1);
+ assert.match(home('a.fmj-home-exam-cta').text(),/Take a Practice Exam/);
  const report=JSON.parse(fs.readFileSync(".seo-build/report.json","utf8"));
  assert.equal($('meta[name="robots"]').attr("content"),report.preview?"noindex, follow":"index, follow");
  const sitemap=load(fs.readFileSync("dist/sitemap.xml","utf8"),{xmlMode:true});

@@ -43,6 +43,9 @@ try{
  async function noOverflow(label){assert(await ev("document.documentElement.scrollWidth<=innerWidth+1"),label)}
  async function shot(name,selector){if(selector)await ev(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:"start"})`);await pause(150);const s=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});await fs.writeFile(path.join(".seo-build",`mock-exam-${name}.png`),Buffer.from(s.data,"base64"))}
  await view(1440,950);
+ await goto("/","a.fmj-home-exam-cta");
+ assert.equal(await ev("document.querySelector('a.fmj-home-exam-cta').getAttribute('href')"),"/exams");
+ for(const [w,h] of [[320,720],[390,844],[1440,950]]){await view(w,h);await noOverflow("home "+w);if(w===390)await shot("home-cta",".fmj-home-exam-cta")}
  await goto("/exams",".fmj-exam-setup");
  assert.equal(await ev("document.querySelector('.fmj-exam-select select').options.length"),27);
  assert.equal(await ev("document.querySelector('link[rel=canonical]').href"),"https://www.mathinking.org/exams");
@@ -91,13 +94,22 @@ try{
  await goto(animation,"#animated-explanation");await wait(()=>ev("!!document.querySelector('.fmj-fixed-stage')"),"animation link opens scene");
  await goto("/exams",".fmj-exam-results");assert.deepEqual(await ev("[...document.querySelectorAll('.fmj-exam-score-stats strong')].map(e=>Number(e.textContent))"),[10,5,10]);assert.equal(await ev("localStorage.getItem('fmj-amc8-progress-v2')"),originalProgress);
  console.log("PASS timed UI, keyboard, edits/flags, discard cancel, route/reload resume, exact 10/5/10 results, direct review links, 320/390/768/desktop.");
- await click("Choose another exam");await click("Discard and choose a new exam");await wait(()=>ev("!!document.querySelector('.fmj-exam-setup')"));
+ await click("Choose another exam");await click("Choose a new exam");await wait(()=>ev("!!document.querySelector('.fmj-exam-setup')"));
  await click("Start 2026 exam");await clickSelector(".fmj-exam-choices input[value=A]");const timeoutStart=await saved();await ev("sessionStorage.setItem('qa-clock-offset','2500000')");
  await wait(()=>ev("!!document.querySelector('.fmj-exam-results')"),"timeout");
  const end=await saved();assert.equal(end.reason,"timeout");assert.equal(end.submittedAt,timeoutStart.deadline);assert.deepEqual(end.answers,{"amc8-2026-01":"A"});
  await goto("/exams",".fmj-exam-results");assert.match(await ev("document.querySelector('.fmj-exam-results-top').textContent"),/Time is up/);
- console.log("PASS timed auto-submit and locked result across reload.");
- await click("Choose another exam");await click("Discard and choose a new exam");await wait(()=>ev("!!document.querySelector('.fmj-exam-setup')"));
+ const historyKey="mathinking-mock-exam-history-v1";
+ const readHistory=()=>ev(`JSON.parse(localStorage.getItem('${historyKey}')).attempts`);
+ assert.deepEqual((await readHistory()).map(a=>a.attemptId),[end.attemptId,start.attemptId]);
+ assert.equal(await ev("document.querySelectorAll('.fmj-exam-history-list li').length"),2);
+ for(const [w,h] of [[320,720],[390,844],[1440,950]]){await view(w,h);await noOverflow("history "+w);if(w===390)await shot("history",".fmj-exam-history")}
+ await ev("document.querySelectorAll('.fmj-exam-history-list button')[1].click()");await wait(()=>ev("!!document.querySelector('.fmj-exam-history-back')"));
+ assert.deepEqual(await ev("[...document.querySelectorAll('.fmj-exam-score-stats strong')].map(e=>Number(e.textContent))"),[10,5,10]);
+ assert.equal((await saved()).attemptId,end.attemptId);
+ await click("← Back to exam history");assert.equal(await ev("document.activeElement.id"),"exam-history-heading");
+ console.log("PASS timed auto-submit, cumulative history, historical review, and locked result across reload.");
+ await click("Choose another exam");await click("Choose a new exam");await wait(()=>ev("!!document.querySelector('.fmj-exam-setup')"));
  await clickSelector(".fmj-exam-modes label:nth-of-type(2) input");await click("Start 2026 exam");await clickSelector(".fmj-exam-choices input[value=C]");const untimed=await saved();assert.equal(untimed.deadline,null);
  await ev("sessionStorage.setItem('qa-clock-offset','10000000')");await goto("/exams",".fmj-exam-resume");await click("Resume exam");assert.equal((await saved()).answers["amc8-2026-01"],"C");assert.equal((await saved()).submittedAt,null);
  console.log("PASS untimed resume after long time away.");
@@ -110,7 +122,13 @@ try{
   await click("Start over");await click("Discard and choose a new exam");
   await wait(()=>ev("!!document.querySelector('.fmj-exam-setup')"));
  }
- console.log("PASS all 27 exams start in actual contest order from selector.");
+ assert.equal((await readHistory()).length,2);
+ await goto("/exams",".fmj-exam-setup");assert.equal(await ev("document.querySelectorAll('.fmj-exam-history-list li').length"),2);
+ await click("Clear history");await click("Cancel");assert.equal((await readHistory()).length,2);
+ await click("Clear history");await click("Clear exam history");
+ assert.equal(await ev(`localStorage.getItem('${historyKey}')`),null);
+ assert.equal(await ev("localStorage.getItem('fmj-amc8-progress-v2')"),originalProgress);
+ console.log("PASS all 27 exams start in actual contest order from selector; abandoned attempts excluded and clearing history preserves other progress.");
  // Existing quick practice still resumes and completes its own two-question session.
  await ev("localStorage.removeItem('fmj-amc8-quick-session-v1')");
  await goto("/practice?session=starter",".fmj-workspace");
