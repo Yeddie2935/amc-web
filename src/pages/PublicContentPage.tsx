@@ -75,6 +75,7 @@ export function PublicContentPage({ page }: { page: PageData }) {
       return { default: () => <module.default problem={problem} /> };
     };
     if (page.kind === "practice") return async () => { const m = await import("./PracticePage");return {default: () => <m.PracticePage embedded />}; };
+    if (page.kind === "daily") return async () => { const m = await import("./DailyPage"); return { default: m.DailyPage }; };
     if (page.kind === "exams") return async () => { const m = await import("./ExamPage"); return { default: m.ExamPage }; };
     if (page.kind === "archive") return async () => { const m = await import("./ArchivePage");return {default: () => <m.ArchivePage embedded />}; };
     if (page.kind === "problems") return async () => { const m = await import("./ProblemBankPage");return {default: () => <m.ProblemBankPage embedded />}; };
@@ -88,6 +89,7 @@ export function PublicContentPage({ page }: { page: PageData }) {
       {starter ? <a href="/practice">Browse practice by topic and difficulty</a> : <p>{page.lesson?.intro ?? page.description}</p>}</section>
     {page.lesson && <section className="fmj-lesson-overview"><h2>What you'll learn</h2><ul>{page.lesson.objectives.map(o => <li key={o}>{o}</li>)}</ul>{page.lesson.prerequisites.length > 0 && <><h2>Before you start</h2><Links links={page.lesson.prerequisites} /></>}</section>}
     {page.kind === "not-found" && <Links links={[{ label:"Explore the lessons",path:"/learn"},{label:"Browse AMC 8 problems",path:"/archive"}]} />}
+    {page.kind === "practice" && !starter && <p className="fmj-daily-practice-link"><a href="/daily">Daily Challenge: one AMC 8 problem, every day →</a></p>}
     {page.lanes && !starter && <PracticeDirectory lanes={page.lanes} />}
     {page.links && page.kind !== "problems" && <section><h2>{page.kind === "year" ? "Problems in contest order" : page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
     {page.problem && <><ProblemStatement problem={page.problem} showTitle={false} diagrams={page.diagrams} />

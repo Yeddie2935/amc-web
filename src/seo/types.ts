@@ -1,6 +1,6 @@
 import type { Problem } from "../types/amc";
 
-export type PageKind = "home" | "learn" | "lesson" | "practice" | "exams" | "archive" | "year" | "problems" | "problem" | "tips" | "license" | "dashboard" | "not-found";
+export type PageKind = "home" | "learn" | "lesson" | "practice" | "exams" | "daily" | "archive" | "year" | "problems" | "problem" | "tips" | "license" | "dashboard" | "not-found";
 export interface ContentLink { label: string; path: string }
 export interface DiagramInfo { alt: string; width: number; height: number }
 export interface LessonSummary {

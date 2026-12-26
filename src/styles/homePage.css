@@ -645,7 +645,7 @@
 }
 .fmj-home-resume-note { margin: 8px 0 0; color: #475569; font-size: .9rem; }
 
-.fmj-home-exam-cta {
+.fmj-home-exam-cta, .fmj-home-daily-cta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -659,9 +659,10 @@
   text-decoration: none;
   transition: border-color .15s, background .15s;
 }
-.fmj-home-exam-cta:hover { border-color: #60a5fa; background: #dbeafe; }
-.fmj-home-exam-cta:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+.fmj-home-exam-cta:hover, .fmj-home-daily-cta:hover { border-color: #60a5fa; background: #dbeafe; }
+.fmj-home-exam-cta:focus-visible, .fmj-home-daily-cta:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
 .fmj-home-exam-cta-copy { min-width: 0; }
 .fmj-home-exam-cta-copy strong { display: block; font-size: 1.05rem; font-weight: 850; }
 .fmj-home-exam-cta-copy small { display: block; margin-top: 5px; color: #475569; font-size: .85rem; line-height: 1.5; }
 .fmj-home-exam-arrow { flex: none; font-size: 1.4rem; }
+.fmj-home-daily-cta{background:#eef2ff;border-color:#c7d2fe}

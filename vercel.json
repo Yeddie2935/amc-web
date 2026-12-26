@@ -308,6 +308,7 @@
     }
   ],
   "headers": [
+    { "source": "/daily", "has": [{ "type": "query", "key": "date" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     {
       "source": "/dashboard",
       "headers": [

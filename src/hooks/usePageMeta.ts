@@ -7,6 +7,7 @@ export function usePageMeta(page: PageData) {
     const update = () => applyPageMetadata(page);
     update();
     window.addEventListener("popstate", update);
-    return () => window.removeEventListener("popstate", update);
+    window.addEventListener("daily-navigation", update);
+    return () => { window.removeEventListener("popstate", update); window.removeEventListener("daily-navigation", update); };
   }, [page]);
 }

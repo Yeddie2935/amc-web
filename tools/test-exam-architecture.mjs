@@ -14,7 +14,7 @@ try {
  const report=JSON.parse(fs.readFileSync(".seo-build/report.json","utf8"));
  assert.equal($('meta[name="robots"]').attr("content"),report.preview?"noindex, follow":"index, follow");
  const sitemap=load(fs.readFileSync("dist/sitemap.xml","utf8"),{xmlMode:true});
- assert.equal(sitemap("loc").length,report.preview?0:760);
+ assert.equal(sitemap("loc").length,report.preview?0:761);
  assert.equal(sitemap("loc").map((_,e)=>sitemap(e).text()).get().includes("https://www.mathinking.org/exams"),!report.preview);
  console.log("All 27 valid past exams, route, canonical, and navigation verified.");
 } finally {await server.close()}

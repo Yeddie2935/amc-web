@@ -23,7 +23,7 @@ assert.equal($("main a[href^='/problems/amc8-']").length, 675);
 const xml = load(fs.readFileSync("dist/sitemap.xml","utf8"), {xmlMode:true});
 const sitemap = new Set(xml("loc").map((_, e) => xml(e).text()).get());
 const report=JSON.parse(fs.readFileSync(".seo-build/report.json","utf8"));
-assert.equal(sitemap.size, report.preview ? 0 : 760);
+assert.equal(sitemap.size, report.preview ? 0 : 761);
 assert.equal(sitemap.has("https://www.mathinking.org/exams"),!report.preview);
 for (const a of section.find("a[href]").toArray()) assert.equal(sitemap.has("https://www.mathinking.org" + $(a).attr("href")),!report.preview);
 for (const year of years) {
@@ -31,4 +31,4 @@ for (const year of years) {
   assert.equal(archive("main a[href^='/problems/amc8-']").length, 25);
   assert.equal(archive("details.fmj-solution-year").length, 0);
 }
-console.log("Verified 27 closed year dropdowns below the bank, all 675 crawlable links, 759 prior URLs plus the new exams route, and 27 unchanged archives.");
+console.log("Verified 27 closed year dropdowns below the bank, all 675 crawlable links, 759 prior URLs plus exams and daily routes, and 27 unchanged archives.");

@@ -26,3 +26,4 @@
 .fmj-solution-year summary:focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; border-radius: 10px; }
 .fmj-solution-year-count { margin-left: auto; color: #64748b; font-size: .85rem; font-weight: 500; white-space: nowrap; }
 .fmj-solution-year .fmj-public-links { border-top: 1px solid #e2e8f0; margin: 0; padding: 1rem 1rem 1rem 2.25rem; }
+.fmj-daily-practice-link a{display:inline-flex;min-height:44px;align-items:center;padding:8px 12px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;color:#3730a3;font-weight:700}

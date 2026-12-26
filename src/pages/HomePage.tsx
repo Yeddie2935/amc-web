@@ -174,6 +174,10 @@ export function HomePage({ problemCount }: { problemCount: number }) {
 
             {saved && <p className="fmj-home-resume-note">Continue your saved set · Problem {saved.currentIndex + 1} of {saved.problemIds.length}</p>}
 
+            <a className="fmj-home-daily-cta" href="/daily">
+              <span className="fmj-home-exam-cta-copy"><strong>Try Today’s Daily Challenge</strong><small>One AMC 8 problem · a new challenge every day · build your streak</small></span>
+              <span className="fmj-home-exam-arrow" aria-hidden="true">→</span>
+            </a>
             <a className="fmj-home-exam-cta" href="/exams">
               <span className="fmj-home-exam-cta-copy">
                 <strong>Take a Practice Exam</strong>

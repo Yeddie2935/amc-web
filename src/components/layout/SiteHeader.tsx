@@ -1,5 +1,5 @@
 interface SiteHeaderProps {
-  currentPage?: "home" | "learn" | "practice" | "exams" | "archive" | "dashboard" | "problems" | "license" | "tips";
+  currentPage?: "home" | "learn" | "practice" | "exams" | "daily" | "archive" | "dashboard" | "problems" | "license" | "tips";
 }
 
 export function SiteHeader({ currentPage = "home" }: SiteHeaderProps) {
@@ -19,6 +19,9 @@ export function SiteHeader({ currentPage = "home" }: SiteHeaderProps) {
         </a>
         <a className={currentPage === "practice" ? "active" : ""} href="/practice">
           Practice
+        </a>
+        <a className={currentPage === "daily" ? "active" : ""} href="/daily">
+          Daily
         </a>
         <a className={currentPage === "exams" ? "active" : ""} href="/exams">
           Practice Exams

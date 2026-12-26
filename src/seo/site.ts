@@ -5,6 +5,7 @@ export const SITE = {
 } as const;
 
 export const FUNCTIONAL_QUERIES: Record<string, readonly string[]> = {
+  "/daily": ["date"],
   "/practice": ["skill", "category", "difficulty", "session"],
   "/problems": ["q", "problem", "year", "category", "difficulty", "status"],
 };

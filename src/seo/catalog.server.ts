@@ -9,6 +9,7 @@ import { SKILL_LANES } from "../lib/skills";
 import { filterProblemsBySkill } from "../lib/problemFilters";
 import overrides from "./content-overrides.json";
 import { normalizePath } from "./site";
+import { DAILY_CYCLE, DAILY_ORIGINALS, DAILY_OVERRIDES, validOverrides } from "../lib/dailySchedule";
 import type { ContentLink, PageData } from "./types";
 
 import { getSimilarProblemLink } from "../lib/similarProblemLinks";
@@ -34,6 +35,8 @@ export function createCatalog() {
   const published = new Set(overrides.problemIds);
   if (overrides.pilotReview.status !== "implementation-reviewed") throw new Error("Problem pilot requires a review record");
   if (published.size !== overrides.problemIds.length) throw new Error("Duplicate published problem ID");
+  if (DAILY_CYCLE.length < 180 || new Set(DAILY_CYCLE).size !== DAILY_CYCLE.length || DAILY_CYCLE.some(id=>!published.has(id)||!bank.has(id))) throw new Error("Invalid frozen daily challenge cycle");
+  validOverrides(DAILY_OVERRIDES,published,DAILY_ORIGINALS);
   const problemLink = (id: string): ContentLink => {
     const p = bank.get(id);
     if (!p) throw new Error(`Unknown related problem ${id}`);
@@ -56,6 +59,7 @@ export function createCatalog() {
     return { ...lane, counts: [1,2,3,4,5].map(d => problems.filter(p => p.difficulty === d).length) };
   }) });
   add("exams", "/exams", "AMC 8 Practice Exams", "Take a full past AMC 8 paper in a 40-minute timed exam or untimed practice, then review your results with worked solutions.");
+  add("daily", "/daily", "Daily Math Challenge", "One reviewed AMC 8 problem every day. Solve, explore the worked explanation, and build a daily practice streak. A new challenge arrives at midnight Eastern time.");
   add("archive", "/archive", "AMC 8 Past Problems & Solutions by Year", "Browse AMC 8 problems in contest order, open worked solutions, and use the problem bank to practice any year.", { links: yearLinks });
   add("problems", "/problems", "AMC 8 Problem Bank", `Search ${sampleProblems.length} AMC 8 problems by topic, year, and difficulty. Use hints and step-by-step explanations to develop your reasoning.`, { links: overrides.problemIds.map(problemLink) });
   add("tips", "/tips", "How to Prepare for AMC 8", "Build an AMC 8 study routine with guided lessons, focused practice, and review of past problems.");
