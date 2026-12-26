@@ -309,6 +309,8 @@
   ],
   "headers": [
     { "source": "/daily", "has": [{ "type": "query", "key": "date" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/exams", "has": [{ "type": "query", "key": "year" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/exams", "has": [{ "type": "query", "key": "mode" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     {
       "source": "/dashboard",
       "headers": [

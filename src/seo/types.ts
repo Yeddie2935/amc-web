@@ -30,4 +30,5 @@ export interface PageData {
   related?: ContentLink[];
   lanes?: PracticeLane[];
   year?: number;
+  examAvailable?: boolean;
 }

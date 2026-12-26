@@ -6,6 +6,7 @@ import { curriculumNodes } from "../data/curriculum";
 import { getLessonBundle } from "../data/lessons";
 import { curriculumProblemMappings } from "../data/curriculum/problemMappings";
 import { SKILL_LANES } from "../lib/skills";
+import { buildExamBank } from "../lib/examEngine";
 import { filterProblemsBySkill } from "../lib/problemFilters";
 import overrides from "./content-overrides.json";
 import { normalizePath } from "./site";
@@ -126,7 +127,16 @@ export function createCatalog() {
     if (neighbor) related.push(problemLink(neighbor.id));
     add("problem", `/problems/${id}`, `${p.year} AMC 8 Problem ${p.problemNumber}: Solution`, `Work through ${p.year} AMC 8 Problem ${p.problemNumber} on ${(p.subcategory ?? p.category).toLowerCase()} with a written solution, hints, and a visual explanation.`, { problem: { ...publicProblem, statement: getReviewedStatement(p), solutionSteps: getReviewedWrittenSolution(p) }, diagrams, related, followUpPractice, breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${p.year} AMC 8`, `/archive/${p.year}`), problemLink(id)] });
   }
-  for (const year of publishedYears) add("year", `/archive/${year}`, `${year} AMC 8 Problems & Solutions`, `Explore all 25 ${year} AMC 8 problems in contest order. Open published worked solutions or try a question in the problem bank.`, { year, links: sampleProblems.filter(p => p.year === year).map(p => problemLink(p.id)), breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${year} AMC 8`, `/archive/${year}`)] });
+  const exams = buildExamBank(sampleProblems);
+  for (const year of publishedYears) {
+    const questions = sampleProblems.filter(p => p.year === year).sort((a, b) => a.problemNumber! - b.problemNumber!);
+    const examAvailable = exams.has(year);
+    add("year", `/archive/${year}`, `${year} AMC 8 Problems & Solutions`,
+      examAvailable
+        ? `Take the full ${year} AMC 8 as a free 40-minute practice exam or untimed rehearsal. Browse all 25 problems with worked and animated explanations.`
+        : `Explore ${year} AMC 8 problems in contest order and review the available explanations.`,
+      { year, examAvailable, links: questions.map(p => problemLink(p.id)), breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${year} AMC 8`, `/archive/${year}`)] });
+  }
   const byPath = new Map(records.map(p => [p.path, p]));
   if (byPath.size !== records.length) throw new Error("Duplicate public paths");
   return { pages: records, resolve: (path: string) => byPath.get(normalizePath(path)) ?? notFoundPage };

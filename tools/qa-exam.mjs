@@ -46,6 +46,32 @@ try{
  await goto("/","a.fmj-home-exam-cta");
  assert.equal(await ev("document.querySelector('a.fmj-home-exam-cta').getAttribute('href')"),"/exams");
  for(const [w,h] of [[320,720],[390,844],[1440,950]]){await view(w,h);await noOverflow("home "+w);if(w===390)await shot("home-cta",".fmj-home-exam-cta")}
+ // Year search landing pages link directly to a selected paper without auto-start.
+ await goto("/archive/2025",".fmj-year-exam");
+ assert.equal(await ev("document.querySelectorAll('.fmj-year-problems a').length"),25);
+ for(const [w,h] of [[320,720],[390,844],[1440,950]]){await view(w,h);await noOverflow("year archive "+w);if(w===390||w===1440)await shot("archive-"+w,".fmj-year-exam")}
+ await clickSelector(".fmj-year-exam-secondary");
+ await wait(()=>ev("location.search.includes('year=2025')&&!!document.querySelector('.fmj-exam-setup')"),"untimed entry");
+ assert.equal(await ev("document.querySelector('.fmj-exam-select select').value"),"2025");
+ assert.equal(await ev("document.querySelector('.fmj-exam-modes input:checked').parentElement.textContent.includes('Untimed')"),true);
+ assert.equal(await saved(),null);
+ assert.match(await ev("document.querySelector('meta[name=robots]').content"),/noindex/);
+ assert.equal(await ev("document.querySelector('link[rel=canonical]').href"),"https://www.mathinking.org/exams");
+ await shot("year-preselected",".fmj-page-heading");
+ await click("Start 2025 exam");await wait(()=>ev("!!document.querySelector('.fmj-exam-question')"));
+ await clickSelector(".fmj-exam-choices input[value=A]");
+ const previous=await saved();assert.equal(previous.year,2025);assert.equal(previous.deadline,null);
+ await goto("/archive/2026",".fmj-year-exam");
+ await clickSelector(".fmj-year-exam-primary");
+ await wait(()=>ev("location.search.includes('year=2026')&&!!document.querySelector('.fmj-exam-resume')"),"conflicting paper");
+ assert.deepEqual(await saved(),previous);
+ await click("Switch to 2026 exam");await click("Cancel");assert.deepEqual(await saved(),previous);
+ await click("Switch to 2026 exam");await click("Discard and choose a new exam");await wait(()=>ev("!!document.querySelector('.fmj-exam-setup')"));
+ assert.equal(await saved(),null);assert.equal(await ev("document.querySelector('.fmj-exam-select select').value"),"2026");
+ assert.equal(await ev("document.querySelector('.fmj-exam-modes input:checked').parentElement.textContent.includes('Timed')"),true);
+ await goto("/exams?year=1999",".fmj-exam-setup");await wait(()=>ev("document.querySelector('.fmj-exam-select select').value==='1999'"),"year-only entry");assert.equal(await saved(),null);
+ await goto("/exams?year=2021&mode=untimed",".fmj-exam-setup");await wait(()=>ev("document.querySelector('.fmj-exam-select select').value==='2026'"),"invalid year fallback");assert.equal(await saved(),null);
+ console.log("PASS year archive responsive layout, timed/untimed deep links, no auto-start, year-only/invalid URLs, preserved existing attempt, cancel/explicit switch.");
  await goto("/exams",".fmj-exam-setup");
  assert.equal(await ev("document.querySelector('.fmj-exam-select select').options.length"),27);
  assert.equal(await ev("document.querySelector('link[rel=canonical]').href"),"https://www.mathinking.org/exams");
@@ -94,6 +120,10 @@ try{
  await goto(animation,"#animated-explanation");await wait(()=>ev("!!document.querySelector('.fmj-fixed-stage')"),"animation link opens scene");
  await goto("/exams",".fmj-exam-results");assert.deepEqual(await ev("[...document.querySelectorAll('.fmj-exam-score-stats strong')].map(e=>Number(e.textContent))"),[10,5,10]);assert.equal(await ev("localStorage.getItem('fmj-amc8-progress-v2')"),originalProgress);
  console.log("PASS timed UI, keyboard, edits/flags, discard cancel, route/reload resume, exact 10/5/10 results, direct review links, 320/390/768/desktop.");
+ await goto("/exams?year=2025&mode=untimed",".fmj-exam-results");
+ assert.equal((await saved()).attemptId,start.attemptId);
+ await click("Choose 2025 exam");await click("Cancel");assert.equal((await saved()).attemptId,start.attemptId);
+ await goto("/exams",".fmj-exam-results");
  await click("Choose another exam");await click("Choose a new exam");await wait(()=>ev("!!document.querySelector('.fmj-exam-setup')"));
  await click("Start 2026 exam");await clickSelector(".fmj-exam-choices input[value=A]");const timeoutStart=await saved();await ev("sessionStorage.setItem('qa-clock-offset','2500000')");
  await wait(()=>ev("!!document.querySelector('.fmj-exam-results')"),"timeout");

@@ -8,9 +8,32 @@ import { PracticeDirectory } from "../components/seo/PracticeDirectory";
 import { ProblemStatement } from "../components/problem/ProblemStatement";
 import { WrittenSolution } from "../components/problem/WrittenSolution";
 import { SimilarProblemLink } from "../components/problem/SimilarProblemLink";
+import { examEntryHref } from "../lib/examEntry";
 
 function Links({ links }: { links: ContentLink[] }) {
   return <ul className="fmj-public-links">{links.map(l => <li key={l.path}><a href={l.path}>{l.label}{l.path.includes("?problem=") ? " — try in the problem bank" : ""}</a></li>)}</ul>;
+}
+function YearExamEntry({ year }: { year: number }) {
+  return <section className="fmj-year-exam" aria-labelledby="year-exam-heading">
+    <div>
+      <h2 id="year-exam-heading">Take the full {year} AMC 8</h2>
+      <p>25 problems · 40 minutes timed · Free practice</p>
+      <p>Solve the whole paper, get your score, review explanations, and build a study plan.</p>
+    </div>
+    <div className="fmj-year-exam-actions">
+      <a className="fmj-year-exam-primary" href={examEntryHref(year, "timed")}>Timed exam <span aria-hidden="true">→</span></a>
+      <a className="fmj-year-exam-secondary" href={examEntryHref(year, "untimed")}>Untimed practice <span aria-hidden="true">→</span></a>
+    </div>
+  </section>;
+}
+function YearProblemLinks({ links }: { links: ContentLink[] }) {
+  return <section aria-labelledby="year-problems-heading">
+    <h2 id="year-problems-heading">Browse problems and solutions</h2>
+    <p>Choose a problem to solve or explore its worked and animated explanations.</p>
+    <ol className="fmj-year-problems">
+      {links.map(l => <li key={l.path}><a href={l.path} aria-label={l.label}>{l.label.replace(/^\d{4} AMC 8 /, "")}</a></li>)}
+    </ol>
+  </section>;
 }
 function PublishedSolutions({ links }: { links: ContentLink[] }) {
   const byYear = new Map<number, ContentLink[]>();
@@ -92,7 +115,9 @@ export function PublicContentPage({ page }: { page: PageData }) {
     {page.kind === "not-found" && <Links links={[{ label:"Explore the lessons",path:"/learn"},{label:"Browse AMC 8 problems",path:"/archive"}]} />}
     {page.kind === "practice" && !starter && <p className="fmj-daily-practice-link"><a href="/daily">Daily Challenge: one AMC 8 problem, every day →</a></p>}
     {page.lanes && !starter && <PracticeDirectory lanes={page.lanes} />}
-    {page.links && page.kind !== "problems" && <section><h2>{page.kind === "year" ? "Problems in contest order" : page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
+    {page.kind === "year" && page.year && page.examAvailable && <YearExamEntry year={page.year} />}
+    {page.kind === "year" && page.links && <YearProblemLinks links={page.links} />}
+    {page.links && page.kind !== "problems" && page.kind !== "year" && <section><h2>{page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
     {page.problem && <><ProblemStatement problem={page.problem} showTitle={false} diagrams={page.diagrams} />
       {page.problem.hints?.length ? <details className="fmj-public-details"><summary>Hints</summary><ol>{page.problem.hints.map(h => <li key={h}>{h}</li>)}</ol></details> : null}
       <details className="fmj-public-details" id="written-solution"><summary>Read the step-by-step solution</summary><WrittenSolution problem={page.problem} />
