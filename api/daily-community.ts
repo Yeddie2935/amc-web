@@ -1,9 +1,9 @@
 // Vercel Node function. No database credentials are sent to the client.
 import {createHash} from "node:crypto";
-import {easternDate,resolveChallenge} from "../src/lib/dailySchedule";
-import {dailyContent} from "../src/lib/dailyData";
-import {COMMUNITY_CHOICES,dailyTimeBin,publishCommunityCounts,usableCommunityTime,validCommunityToken} from "../src/lib/dailyCommunity";
-import {validDailyElapsed} from "../src/lib/dailyTiming";
+import {easternDate,resolveChallenge} from "../src/lib/dailySchedule.js";
+import {dailyContent} from "../src/lib/dailyData.js";
+import {COMMUNITY_CHOICES,dailyTimeBin,publishCommunityCounts,usableCommunityTime,validCommunityToken} from "../src/lib/dailyCommunity.js";
+import {validDailyElapsed} from "../src/lib/dailyTiming.js";
 
 // A single atomic operation deduplicates and increments counters; no answer
 // events or cross-day user identifiers are retained. Both keys expire.

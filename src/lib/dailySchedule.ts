@@ -1,5 +1,5 @@
-import frozenCycle from "../data/dailyCycle.json";
-import frozenWeeklyBands from "../data/dailyWeeklyBands.json";
+import frozenCycle from "../data/dailyCycle.json" with { type: "json" };
+import frozenWeeklyBands from "../data/dailyWeeklyBands.json" with { type: "json" };
 import type { Problem } from "../types/amc";
 
 // The original launch date and V1 array are permanent. New scheduling

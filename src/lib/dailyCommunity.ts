@@ -1,4 +1,4 @@
-import {validDailyElapsed} from "./dailyTiming";
+import {validDailyElapsed} from "./dailyTiming.js";
 export const COMMUNITY_CHOICES=["A","B","C","D","E"] as const;
 export const TIME_BIN_LABELS=["<30s","30–59s","1–2m","2–3m","3–5m","5m+"] as const;
 const boundaries=[30_000,60_000,120_000,180_000,300_000];
