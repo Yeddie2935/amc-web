@@ -17,7 +17,7 @@ export function useStudyProgress(){
   if(!unsaved.current&&latest.readable&&latest.state.revision>=ref.current.revision){ref.current=latest.state;diskRevision.current=latest.state.revision;setState(latest.state);setWarning(latest.warning)}
   if(ref.current.plan){const plan=reconcilePlan(ref.current.plan,exam.attempts,Date.now());if(plan!==ref.current.plan)commit(s=>s.plan?.id===plan.id?{...s,plan:reconcilePlan(s.plan,exam.attempts,Date.now())}:s)}
  }
- useEffect(()=>{sync();const refresh=()=>sync();const storage=(e:StorageEvent)=>{if(e.key===null||e.key===STUDY_KEY||e.key?.startsWith("mathinking-mock-exam")||e.key?.startsWith("fmj-amc8-lesson-progress"))sync()};
+ useEffect(()=>{sync();const refresh=()=>sync();const storage=(e:StorageEvent)=>{if(e.key===null||e.key===STUDY_KEY||(e.key?.startsWith("mathinking-mock-exam")||e.key?.startsWith("mathinking-original-exam"))||e.key?.startsWith("fmj-amc8-lesson-progress"))sync()};
   window.addEventListener("storage",storage);window.addEventListener("focus",refresh);window.addEventListener("pageshow",refresh);document.addEventListener("visibilitychange",refresh);
   return()=>{window.removeEventListener("storage",storage);window.removeEventListener("focus",refresh);window.removeEventListener("pageshow",refresh);document.removeEventListener("visibilitychange",refresh)};
  },[]);

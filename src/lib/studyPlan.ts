@@ -1,6 +1,7 @@
-import { studyCatalog, type StudyCatalog } from "./studyContent";
+import { studyCatalog, explicitOriginalLessonMatch, archiveExamplesForOriginal, type StudyCatalog } from "./studyContent";
 import { recommendStudy, topicStats, type StudyEvidence, type Focus, type StudyRun, type Observation, runObservations } from "./studyEvidence";
 import type { Problem } from "../types/amc";
+import {originalQuestionLabel} from "./originalPaperRegistry";
 export type Minutes=10|20|30;
 export type StudyExercise={id:string;reason:string;repeated:boolean};
 type Common={id:string;reason:string;minutes:number;session:number;startedAt:number|null;skippedAt:number|null};
@@ -18,7 +19,7 @@ export function createStudyPlan(evidence:StudyEvidence,minutes:Minutes,seen:Read
  const sourceIds=new Set(evidence.observations.map(o=>o.id));
  const yearGroups=new Map<number,Problem[]>();for(const p of catalog.bank.values()){if(!p.year)continue;const group=yearGroups.get(p.year)??[];group.push(p);yearGroups.set(p.year,group)}
  const sourceYear=evidence.source.kind==="exam"?evidence.source.year:null;
- const questionLabel=(id:string)=>{const p=catalog.bank.get(id);return p?`${p.year} AMC 8 #${p.problemNumber}`:id};
+ const questionLabel=(id:string)=>{const p=catalog.bank.get(id);return p?(p.contest==="Original"?originalQuestionLabel(p.id):`${p.year} AMC 8 #${p.problemNumber}`):id};
  const tasks:StudyTask[]=[];let session=1;
  const base=(reason:string,time:number):Common=>({id:`task-${tasks.length+1}`,reason,minutes:time,session,startedAt:null,skippedAt:null});
  const lessonLimit=minutes===10?1:minutes===20?2:3;
@@ -27,16 +28,17 @@ export function createStudyPlan(evidence:StudyEvidence,minutes:Minutes,seen:Read
  const selectedLessons:string[]=[];
  const covered=new Set<string>();
  function coveredBy(f:Focus,lessonId:string){
-  const mapped=catalog.mappings.get(lessonId)??[];
-  return f.sourceIds.filter(id=>mapped.some(q=>{const a=catalog.bank.get(id),b=catalog.bank.get(q);return id===q||catalog.similar[id]===q||catalog.similar[q]===id||!!a?.subcategory&&a.category===b?.category&&a.subcategory===b.subcategory}));
+  const mapped=(catalog.mappings.get(lessonId)??[]).filter(id=>catalog.bank.get(id)?.contest!=="Original");
+  return f.sourceIds.filter(id=>!!explicitOriginalLessonMatch(id,lessonId,catalog)||mapped.some(q=>{const a=catalog.bank.get(id),b=catalog.bank.get(q);return id===q||catalog.similar[id]===q||catalog.similar[q]===id||!!a?.subcategory&&a.category===b?.category&&a.subcategory===b.subcategory}));
  }
  function addLesson(f:Focus,match:string){
-  selectedLessons.push(match);const l=catalog.lessons[match],mapped=catalog.mappings.get(match)??[];
+  selectedLessons.push(match);const l=catalog.lessons[match],mapped=(catalog.mappings.get(match)??[]).filter(id=>catalog.bank.get(id)?.contest!=="Original");
   const fresh=coveredBy(f,match).filter(id=>!covered.has(id));const source=fresh.length?fresh:f.sourceIds;
+  const explicit=source.find(id=>explicitOriginalLessonMatch(id,match,catalog));
   const direct=source.find(id=>mapped.includes(id));
   const similar=source.find(id=>mapped.some(q=>catalog.similar[id]===q||catalog.similar[q]===id));
   const sub=source.find(id=>mapped.some(q=>{const a=catalog.bank.get(id),b=catalog.bank.get(q);return a?.subcategory&&a.category===b?.category&&a.subcategory===b.subcategory}));
-  const why=f.kind==="manual"?`Approved example in ${f.category}, your chosen topic.`:direct?`Approved lesson mapping to ${questionLabel(direct)}.`:similar?`Approved worked example is a reviewed similar question to ${questionLabel(similar)}.`:sub?`Approved example shares ${catalog.bank.get(sub)?.subcategory} with ${questionLabel(sub)}.`:`Approved example matches ${f.category}.`;
+  const why=f.kind==="manual"?`Approved example in ${f.category}, your chosen topic.`:explicit?`Reviewed match for ${questionLabel(explicit)}: ${explicitOriginalLessonMatch(explicit,match,catalog)!.reason}`:direct?`Approved lesson mapping to ${questionLabel(direct)}.`:similar?`Approved worked example is a reviewed similar question to ${questionLabel(similar)}.`:sub?`Approved example shares ${catalog.bank.get(sub)?.subcategory} with ${questionLabel(sub)}.`:`Approved example matches ${f.category}.`;
   coveredBy(f,match).forEach(id=>covered.add(id));
   tasks.push({...base(why,l.minutes),kind:"lesson",lessonId:match,completedAt:null,reviewedAt:null});session++;
  }
@@ -57,6 +59,8 @@ export function createStudyPlan(evidence:StudyEvidence,minutes:Minutes,seen:Read
  // embedded archive examples. No designated check or follow-up question is
  // deliberately shown by a lesson we selected.
  const exactCandidates=new Set(report.focus.flatMap(f=>f.sourceIds.flatMap(id=>[catalog.similar[id],...Object.entries(catalog.similar).filter(([,target])=>target===id).map(([candidate])=>candidate)]).filter((id):id is string=>!!id)));
+ const reviewedPractice=new Map(report.focus.flatMap(f=>f.sourceIds).map(id=>[id,archiveExamplesForOriginal(id,catalog)]));
+ for(const rows of reviewedPractice.values())for(const id of rows.keys())exactCandidates.add(id);
  const follow=[...yearGroups].filter(([year,qs])=>year!==sourceYear&&qs.length===25&&qs.every(q=>!sourceIds.has(q.id)&&!lessonExposed.has(q.id))).map(([year,qs])=>({year,qs,repeated:qs.filter(q=>exposure.has(q.id)).length,strong:qs.filter(q=>exactCandidates.has(q.id)).length})).sort((a,b)=>a.repeated-b.repeated||a.strong-b.strong||b.year-a.year)[0];
  const reserved=new Set(follow?.qs.map(q=>q.id)??[]);
  const used=new Set<string>([...sourceIds,...reserved,...lessonExposed]);
@@ -76,12 +80,13 @@ export function createStudyPlan(evidence:StudyEvidence,minutes:Minutes,seen:Read
     const examples=f.sourceIds.map(id=>catalog.bank.get(id)).filter((q):q is Problem=>!!q);
     const average=examples.length?examples.reduce((n,q)=>n+q.difficulty,0)/examples.length:2;
     const target=f.kind==="stretch"?4:f.kind==="speed"?Math.round(average):Math.min(5,Math.max(1,Math.round(average)+(check?0:stage>0?0:-1)));
-    const ranked=[...catalog.bank.values()].filter(p=>p.category===f.category&&!used.has(p.id)&&(!check||!exposure.has(p.id)&&![...practiceUsed,...lessonExposed].some(id=>catalog.similar[id]===p.id||catalog.similar[p.id]===id))&&(check||![...checkReserved].some(id=>catalog.similar[id]===p.id||catalog.similar[p.id]===id))).map(p=>{
+    const ranked=[...catalog.bank.values()].filter(p=>p.contest!=="Original"&&p.category===f.category&&!used.has(p.id)&&(!check||!exposure.has(p.id)&&![...practiceUsed,...lessonExposed].some(id=>catalog.similar[id]===p.id||catalog.similar[p.id]===id))&&(check||![...checkReserved].some(id=>catalog.similar[id]===p.id||catalog.similar[p.id]===id))).map(p=>{
      const similar=examples.some(q=>catalog.similar[q.id]===p.id||catalog.similar[p.id]===q.id);
      const skill=!!p.subcategory&&f.subcategories.includes(p.subcategory);
-     return {p,similar,skill,match:examples.find(q=>catalog.similar[q.id]===p.id||catalog.similar[p.id]===q.id),repeated:exposure.has(p.id)}
-    }).filter(x=>{const strict=f.category==="Other"&&f.kind!=="manual"||check&&(f.kind==="review"||f.kind==="speed"||f.kind==="coverage")&&f.sourceIds.length>0;return !strict||x.similar||x.skill}).sort((a,b)=>Number(a.repeated)-Number(b.repeated)||Number(b.similar)-Number(a.similar)||Number(b.skill)-Number(a.skill)||Math.abs(a.p.difficulty-target)-Math.abs(b.p.difficulty-target)||a.p.id.localeCompare(b.p.id));
-    const best=ranked[0];if(best){selected={id:best.p.id,repeated:best.repeated,reason:(f.kind==="speed"?"Fluency practice · ":"")+(best.similar?`Reviewed similar to ${questionLabel(best.match!.id)}`:best.skill?`Same subtopic: ${best.p.subcategory}`:`Same broad topic: ${f.category}`)}}
+     const lesson=examples.map(q=>reviewedPractice.get(q.id)?.get(p.id)).find(Boolean);
+     return {p,similar,skill,lesson,match:examples.find(q=>catalog.similar[q.id]===p.id||catalog.similar[p.id]===q.id),repeated:exposure.has(p.id)}
+    }).filter(x=>{const strict=(evidence.source.kind==="original-exam"&&f.sourceIds.length>0)||f.category==="Other"&&f.kind!=="manual"||check&&(f.kind==="review"||f.kind==="speed"||f.kind==="coverage")&&f.sourceIds.length>0;return !strict||x.similar||x.skill||!!x.lesson}).sort((a,b)=>Number(a.repeated)-Number(b.repeated)||Number(b.similar)-Number(a.similar)||Number(!!b.lesson)-Number(!!a.lesson)||Number(b.skill)-Number(a.skill)||Math.abs(a.p.difficulty-target)-Math.abs(b.p.difficulty-target)||a.p.id.localeCompare(b.p.id));
+    const best=ranked[0];if(best){selected={id:best.p.id,repeated:best.repeated,reason:(f.kind==="speed"?"Fluency practice · ":"")+(best.similar?`Reviewed similar to ${questionLabel(best.match!.id)}`:best.lesson?`Approved archive example in ${catalog.lessons[best.lesson.lessonId].title}: ${best.lesson.reason}`:best.skill?`Same subtopic: ${best.p.subcategory}`:`Same broad topic: ${f.category}`)}}
    }
    if(!selected)break;out.push(selected);used.add(selected.id);if(!check)practiceUsed.add(selected.id);
   }

@@ -23,7 +23,7 @@ assert.equal($("main a[href^='/problems/amc8-']").length, 675);
 const xml = load(fs.readFileSync("dist/sitemap.xml","utf8"), {xmlMode:true});
 const sitemap = new Set(xml("loc").map((_, e) => xml(e).text()).get());
 const report=JSON.parse(fs.readFileSync(".seo-build/report.json","utf8"));
-assert.equal(sitemap.size, report.preview ? 0 : 761);
+assert.equal(sitemap.size, report.preview ? 0 : 767);
 assert.equal(sitemap.has("https://www.mathinking.org/exams"),!report.preview);
 for (const a of section.find("a[href]").toArray()) assert.equal(sitemap.has("https://www.mathinking.org" + $(a).attr("href")),!report.preview);
 for (const year of years) {

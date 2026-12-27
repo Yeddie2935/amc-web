@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { examBank, examYears } from "../lib/examData";
 import { parseExamEntry, type ExamEntry } from "../lib/examEntry";
 import { EXAM_STORAGE_KEY, newExamAttempt, changeAttempt, applyDeadline, elapsedSeconds, remainingSeconds, formatDuration, readExamAttempt, saveExamAttempt, type ExamMode, type ExamAttempt, type ExamAction, type ExamChoice } from "../lib/examEngine";
-import { getReviewedStatement } from "../data/reviewedWrittenSolutions";
-import overrides from "../seo/content-overrides.json";
+import { ConfirmDialog,ExamWorkspace } from "../components/seo/ExamWorkspace";
+import {OriginalExamPage} from "./OriginalExamPage";
+import {originalPapers,originalHref,parseOriginalEntry} from "../lib/originalPaperRegistry";
 import { ExamResults } from "../components/seo/ExamResults";
 import { ExamHistory } from "../components/seo/ExamHistory";
 import { EXAM_HISTORY_KEY, archiveExam, mergeExamHistory, readExamHistory, saveExamHistory } from "../lib/examHistory";
@@ -32,45 +33,8 @@ export function ExamSetup({ onStart, suggestedYear, entry }: { onStart: (year: n
 const storageWarning="Exam storage is unavailable. Keep this page open to avoid losing your attempt.";
 const fallbackStorage={getItem:()=>{throw Error("Unavailable")},setItem:()=>{throw Error("Unavailable")},removeItem:()=>{throw Error("Unavailable")}};
 function getStorage(){try{return window.localStorage}catch{return fallbackStorage}}
-function ConfirmDialog({title,body,confirmLabel,onConfirm,onCancel}:{title:string;body:string;confirmLabel:string;onConfirm:()=>void;onCancel:()=>void}){
-  const ref=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{ref.current?.showModal();return()=>{ref.current?.close()}},[]);
-  return <dialog ref={ref} className="fmj-exam-dialog" aria-labelledby="exam-confirm-title" onCancel={e=>{e.preventDefault();onCancel()}}>
-    <h2 id="exam-confirm-title">{title}</h2><p>{body}</p><div className="fmj-exam-dialog-actions"><button autoFocus className="fmj-exam-action" onClick={onCancel}>Cancel</button><button className="fmj-exam-primary" onClick={onConfirm}>{confirmLabel}</button></div>
-  </dialog>;
-}
-function ExamWorkspace({attempt,now,onAction,onDiscard}:{attempt:ExamAttempt;now:number;onAction:(action:ExamAction)=>void;onDiscard:()=>void}){
-  const questions=examBank.get(attempt.year)!;
-  const problem=questions[attempt.activeIndex];
-  const answered=Object.keys(attempt.answers).length;
-  const seconds=remainingSeconds(attempt,now);
-  const [submit,setSubmit]=useState(false);
-  const questionHeading=useRef<HTMLHeadingElement>(null);
-  const previousIndex=useRef(attempt.activeIndex);
-  useEffect(()=>{if(previousIndex.current!==attempt.activeIndex){questionHeading.current?.focus({preventScroll:true});questionHeading.current?.scrollIntoView({block:"nearest"});previousIndex.current=attempt.activeIndex}},[attempt.activeIndex]);
-  const flagged=attempt.flagged.includes(problem.id);
-  const descriptions=overrides.diagramDescriptions[problem.id as keyof typeof overrides.diagramDescriptions] as string[]|undefined;
-  return <section className="fmj-exam" aria-label="Active practice exam">
-    <div className="fmj-exam-top"><div><p className="fmj-eyebrow">{attempt.mode==="timed"?"Timed practice exam":"Untimed rehearsal"}</p><h2>{attempt.year} AMC 8</h2><p className="fmj-exam-note">{answered} of 25 answered · {attempt.flagged.length} flagged</p><button className="fmj-exam-jump fmj-exam-action" onClick={()=>document.getElementById("exam-navigator")?.scrollIntoView({block:"start"})}>Question list ↓</button></div><div className={"fmj-exam-clock"+(seconds!==null&&seconds<=60?" fmj-exam-clock-low":"")}><small>{seconds===null?"Elapsed":"Time remaining"}</small><strong role="timer" aria-label={seconds===null?"Time elapsed":"Time remaining"}>{formatDuration(seconds??elapsedSeconds(attempt,now))}</strong></div></div>
-    <div className="fmj-exam-progress" role="progressbar" aria-label="Answered questions" aria-valuemin={0} aria-valuemax={25} aria-valuenow={answered}><i style={{width:`${answered/25*100}%`}}/></div>
-    <div className="fmj-exam-workspace">
-      <section className="fmj-exam-panel fmj-exam-question">
-        <div className="fmj-exam-question-top"><h2 ref={questionHeading} tabIndex={-1}>Question {attempt.activeIndex+1} of 25</h2><button className={"fmj-exam-action"+(flagged?" fmj-exam-flagged":"")} aria-pressed={flagged} onClick={()=>onAction({type:"flag",id:problem.id})}>{flagged?"⚑ Flagged":"⚑ Flag for review"}</button></div>
-        <p className="fmj-exam-prompt">{getReviewedStatement(problem)}</p>
-        {!!problem.imageUrls?.length&&<div className="fmj-exam-diagrams">{problem.imageUrls.map((url,i)=><img key={url} src={url} alt={descriptions?.[i]??`Diagram ${i+1} for question ${attempt.activeIndex+1}`}/>)}</div>}
-        <fieldset className="fmj-exam-choices"><legend>Choose one answer</legend>{problem.choices!.map(c=><label key={c.label} className={attempt.answers[problem.id]===c.label?"fmj-exam-choice-selected":""}><input type="radio" name={`exam-choice-${problem.id}`} value={c.label} checked={attempt.answers[problem.id]===c.label} onChange={()=>onAction({type:"answer",id:problem.id,choice:c.label as ExamChoice})}/><span><strong>{c.label}.</strong> {c.text}</span></label>)}</fieldset>
-        <button className="fmj-exam-action" disabled={!attempt.answers[problem.id]} onClick={()=>onAction({type:"answer",id:problem.id,choice:null})}>Clear answer</button>
-        <div className="fmj-exam-question-nav"><button className="fmj-exam-action" disabled={attempt.activeIndex===0} onClick={()=>onAction({type:"navigate",index:attempt.activeIndex-1})}>← Previous</button>{attempt.activeIndex<24?<button className="fmj-exam-primary" onClick={()=>onAction({type:"navigate",index:attempt.activeIndex+1})}>Next →</button>:<button className="fmj-exam-primary" onClick={()=>setSubmit(true)}>Submit exam</button>}</div>
-      </section>
-      <aside className="fmj-exam-panel fmj-exam-navigator" id="exam-navigator" aria-label="Question navigator"><h2>Questions</h2><div className="fmj-exam-grid">{attempt.questionIds.map((id,i)=>{const isAnswered=!!attempt.answers[id],isFlagged=attempt.flagged.includes(id),current=i===attempt.activeIndex;return <button key={id} className={`fmj-exam-action ${isAnswered?"fmj-exam-answered":""} ${isFlagged?"fmj-exam-flagged":""} ${current?"fmj-exam-current":""}`} aria-current={current?"step":undefined} aria-label={`Question ${i+1}, ${isAnswered?"answered":"unanswered"}${isFlagged?", flagged":""}${current?", current":""}`} onClick={()=>onAction({type:"navigate",index:i})}>{i+1}{isFlagged&&<span aria-hidden="true" className="fmj-exam-flag-mark">⚑</span>}</button>})}</div>
-        <p className="fmj-exam-note">Green = answered · ⚑ = flagged · Blue outline = current</p><button className="fmj-exam-primary fmj-exam-full" onClick={()=>setSubmit(true)}>Submit exam</button><button className="fmj-exam-action fmj-exam-full fmj-exam-discard" onClick={onDiscard}>Start over</button>
-      </aside>
-    </div>
-    {submit&&<ConfirmDialog title="Submit your exam?" body={`You have ${25-answered} unanswered question${25-answered===1?"":"s"}. Once you submit, your answers will be locked and your results shown.`} confirmLabel="Submit and see score" onCancel={()=>setSubmit(false)} onConfirm={()=>{setSubmit(false);onAction({type:"submit"})}}/>}
-  </section>;
-}
 function readInitial(){return readExamAttempt(getStorage(),examBank,Date.now())}
-export function ExamPage(){
+function ArchiveExamPage(){
   const [initial]=useState(readInitial);
   const [followup]=useState(()=>getStudyFollowup(getStorage(),window.location.hash));
   const [entry]=useState(()=>parseExamEntry(window.location.search,examYears));
@@ -172,6 +136,7 @@ export function ExamPage(){
     }
   },[view]);
   return <>
+    {!!originalPapers.length&&<p><a className="fmj-exam-action" href={originalHref()}>Mathinking Original • AMC 8-style practice →</a></p>}
     {warning&&<p className="fmj-exam-warning" role="status">{warning}</p>}
     {historyWarning&&<p className="fmj-exam-warning" role="status">{historyWarning}</p>}
     {conflictsWithEntry&&entry&&attempt&&<div className="fmj-exam-warning" role="status">
@@ -181,11 +146,16 @@ export function ExamPage(){
     {followup&&activeAttempt&&attempt?.attemptId!==linkedAttempt&&<p className="fmj-exam-warning">You already have an exam in progress. Resume it or explicitly start over before starting the study plan follow-up. <a href="/dashboard#study-plan">Back to study plan</a></p>}
     {(attempt?.submittedAt!=null&&isFollowupAttempt(getStorage(),attempt.attemptId)||historical&&isFollowupAttempt(getStorage(),historical.attemptId))&&<p className="fmj-exam-warning"><a href="/dashboard#study-plan">Return to your study plan to review this follow-up →</a></p>}
     <div ref={viewRef}>
-    {historical?<><button className="fmj-exam-action fmj-exam-history-back" onClick={returnToHistory}>← Back to exam history</button><ExamResults key={historical.attemptId} attempt={historical}/></>:!attempt?<ExamSetup onStart={start} suggestedYear={followup?.year} entry={entry}/>:attempt.submittedAt!==null?<ExamResults key={attempt.attemptId} attempt={attempt} onNewExam={()=>setDiscard(true)}/>:resuming?<section className="fmj-exam-panel fmj-exam-resume"><h2>Resume your {attempt.year} AMC 8</h2><p>{Object.keys(attempt.answers).length} of 25 answered · {remaining===null?"Untimed":formatDuration(remaining)+" remaining"}</p><p className="fmj-exam-note">Your previous answers and flags are saved on this device. A timed exam does not pause.</p><div className="fmj-exam-dialog-actions"><button className="fmj-exam-primary" onClick={()=>{tick();setResuming(false)}}>Resume exam</button><button className="fmj-exam-action" onClick={()=>setDiscard(true)}>Start over</button></div></section>:<ExamWorkspace attempt={attempt} now={now} onAction={act} onDiscard={()=>setDiscard(true)}/>}
+    {historical?<><button className="fmj-exam-action fmj-exam-history-back" onClick={returnToHistory}>← Back to exam history</button><ExamResults key={historical.attemptId} attempt={historical}/></>:!attempt?<ExamSetup onStart={start} suggestedYear={followup?.year} entry={entry}/>:attempt.submittedAt!==null?<ExamResults key={attempt.attemptId} attempt={attempt} onNewExam={()=>setDiscard(true)}/>:resuming?<section className="fmj-exam-panel fmj-exam-resume"><h2>Resume your {attempt.year} AMC 8</h2><p>{Object.keys(attempt.answers).length} of 25 answered · {remaining===null?"Untimed":formatDuration(remaining)+" remaining"}</p><p className="fmj-exam-note">Your previous answers and flags are saved on this device. A timed exam does not pause.</p><div className="fmj-exam-dialog-actions"><button className="fmj-exam-primary" onClick={()=>{tick();setResuming(false)}}>Resume exam</button><button className="fmj-exam-action" onClick={()=>setDiscard(true)}>Start over</button></div></section>:<ExamWorkspace attempt={attempt} title={attempt.year+" AMC 8"} questions={examBank.get(attempt.year)!} now={now} onAction={act} onDiscard={()=>setDiscard(true)}/>}
     {!activeAttempt&&!historical&&<ExamHistory attempts={history} onReview={review} onClear={!attempt?()=>setClearHistory(true):undefined}/>}
     </div>
     {discard&&<ConfirmDialog title="Start a new exam?" body={activeAttempt?"This removes your in-progress exam and its saved answers. Completed exam history and other Mathinking progress are not affected.":"Choose another paper. Your completed result stays in exam history; if browser storage is unavailable, it stays only in this open tab."} confirmLabel={activeAttempt?"Discard and choose a new exam":"Choose a new exam"} onCancel={()=>setDiscard(false)} onConfirm={()=>{setDiscard(false);setResuming(false);setViewedId(null);commit(null)}}/>}
     {clearHistory&&<ConfirmDialog title="Clear exam history?" body="This permanently removes all completed exam results from this browser. Your other Mathinking progress is not affected." confirmLabel="Clear exam history" onCancel={()=>setClearHistory(false)} onConfirm={clearSavedHistory}/>}
     <AttributionNotice/>
   </>;
+}
+
+export function ExamPage(){
+ const [originalEntry]=useState(()=>parseOriginalEntry(window.location.search));
+ return originalEntry?<OriginalExamPage entry={originalEntry}/>:<ArchiveExamPage/>;
 }

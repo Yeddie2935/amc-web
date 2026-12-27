@@ -67,5 +67,5 @@ assert.equal(q24.answer,"D");assert.equal(q24.choices.find(c=>c.label==="D").tex
 assert.equal(q24.choices.find(c=>c.label==="B").text,"3");
 assert.equal(q24.solutionSteps.length,3);assert.equal(1999n**2000n%5n,1n);
 assert.equal(report.pages.filter(p=>p.kind==="problem").length,675);
-assert.equal(urls.size,report.preview?0:761);
-console.log("Verified corrected 1999 Q4/Q24, all 675 standalone pages and 761 production sitemap entries (759 prior plus /exams and /daily).");
+assert.equal(urls.size,report.preview?0:767);
+console.log("Verified corrected 1999 Q4/Q24, all 675 standalone pages and 767 production sitemap entries (761 prior plus six curated topic routes).");

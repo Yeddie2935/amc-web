@@ -11,3 +11,9 @@ docs/
 scripts/
 .env*
 .DS_Store
+
+# Never upload candidate-only build artifacts or original draft sources.
+private-original-dist/
+.private-original-seo-build/
+original-drafts/
+original-review-package/

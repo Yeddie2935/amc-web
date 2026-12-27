@@ -1,8 +1,8 @@
 import type { Problem } from "../types/amc";
-import { elapsedSeconds, EXAM_LENGTH, type ExamAttempt } from "./examEngine";
+import { elapsedSeconds, EXAM_LENGTH, type ExamAttemptCore } from "./examEngine";
 
 export type ExamOutcome = "correct" | "incorrect" | "unanswered";
-export function scoreExam(attempt: ExamAttempt, questions: readonly Problem[]) {
+export function scoreExam(attempt: ExamAttemptCore, questions: readonly Problem[]) {
   if (attempt.submittedAt===null) throw Error("Exam results are available only after submission.");
   if(questions.length!==EXAM_LENGTH||questions.some((q,i)=>q.id!==attempt.questionIds[i]))throw Error("Exam questions changed.");
   const outcomes=questions.map(problem=>{

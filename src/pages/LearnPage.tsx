@@ -24,6 +24,8 @@ export function LearnPage() {
           </p>
         </section>
 
+        <p><a className="fmj-topic-secondary" href="/topics">Find lessons and practice by math topic →</a></p>
+
         {curriculumMeta.strandOrder.map((strand) => {
           const lessons = curriculumNodes.filter((node) => node.strand === strand);
           const sectionId = `learn-${strand}`;

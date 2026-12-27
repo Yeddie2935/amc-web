@@ -39,7 +39,7 @@ try{
   assert(hasFunctionalQuery("/exams","?mode=untimed"));
   const sitemap=load(fs.readFileSync("dist/sitemap.xml","utf8"),{xmlMode:true});
   const locs=sitemap("loc").map((_,e)=>sitemap(e).text()).get();
-  assert.equal(locs.length,report.preview?0:761);
+  assert.equal(locs.length,report.preview?0:767);
   assert(!locs.some(url=>url.includes("?")));
   console.log("PASS all 27 archive pages: 54 valid exam CTAs, 675 ordered problem links, unchanged canonical/sitemap, validated query parsing.");
 }finally{await vite.close()}

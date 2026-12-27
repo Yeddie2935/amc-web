@@ -1,9 +1,10 @@
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
-const root=path.resolve("dist");
+const privateOriginal=process.argv.includes("--private-original");
+const root=path.resolve(privateOriginal?"private-original-dist":"dist");
 const types={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".xml":"application/xml",".txt":"text/plain",".png":"image/png",".svg":"image/svg+xml",".ico":"image/x-icon"};
-const report=JSON.parse(await fs.readFile(".seo-build/report.json","utf8"));
+const report=JSON.parse(await fs.readFile(privateOriginal?".private-original-seo-build/report.json":".seo-build/report.json","utf8"));
 const config=JSON.parse(await fs.readFile("vercel.json","utf8"));
 const pages=new Map(report.pages.map(page=>[page.path,page]));
 const queryKeys=report.functionalQueries;

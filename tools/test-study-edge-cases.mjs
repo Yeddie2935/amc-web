@@ -35,7 +35,7 @@ try{
  const html=load(fs.readFileSync("dist/dashboard.html","utf8")),home=load(fs.readFileSync("dist/index.html","utf8"));
  assert.equal(html('meta[name="robots"]').attr("content"),"noindex, follow");assert.equal(html('link[rel="canonical"]').attr("href"),"https://www.mathinking.org/dashboard");assert(!html("#root").text().includes("Your study plan")&&!html("#page-data").text().includes("attemptId"));
  assert.equal(home('a[href="/dashboard#study-plan"]').length,1);
- const report=JSON.parse(fs.readFileSync(".seo-build/report.json","utf8"));assert.equal(report.pages.length,762);assert.equal(report.pages.filter(p=>p.kind==="problem").length,675);assert.equal(report.pages.filter(p=>p.kind==="lesson").length,50);
+ const report=JSON.parse(fs.readFileSync(".seo-build/report.json","utf8"));assert.equal(report.pages.length,768);assert.equal(report.pages.filter(p=>p.kind==="problem").length,675);assert.equal(report.pages.filter(p=>p.kind==="lesson").length,50);
  const manifest=JSON.parse(fs.readFileSync("dist/.vite/manifest.json","utf8"));
  function deps(key,seen=new Set()){if(seen.has(key))return seen;seen.add(key);for(const child of manifest[key]?.imports??[])deps(child,seen);return seen}
  const entry=[...deps("index.html")];assert(!entry.some(k=>/studyStore|DashboardPage|studyLessonManifest|sampleProblems|similarProblems|ProblemAnimationStage/.test(k)));

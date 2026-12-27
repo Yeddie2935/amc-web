@@ -9,7 +9,7 @@ assert.equal(practice('.fmj-daily-practice-link a[href="/daily"]').length,1);
 assert.equal(report.pages.filter(p=>p.kind==="problem").length,675);assert.equal(report.pages.filter(p=>p.kind==="lesson").length,50);
 assert.deepEqual(report.functionalQueries["/daily"],["date"]);
 const xml=load(fs.readFileSync("dist/sitemap.xml","utf8"),{xmlMode:true});const urls=xml("loc").map((_,e)=>xml(e).text()).get();
-assert.equal(urls.length,report.preview?0:761);assert.equal(urls.filter(u=>u.endsWith("/daily")).length,report.preview?0:1);assert(!urls.some(u=>u.includes("/daily?")));
+assert.equal(urls.length,report.preview?0:767);assert.equal(urls.filter(u=>u.endsWith("/daily")).length,report.preview?0:1);assert(!urls.some(u=>u.includes("/daily?")));
 const manifest=JSON.parse(fs.readFileSync("dist/.vite/manifest.json","utf8"));
 function staticDeps(key,seen=new Set()){if(seen.has(key))return seen;seen.add(key);for(const child of manifest[key]?.imports??[])staticDeps(child,seen);return seen}
 const main=staticDeps("index.html");assert(![...main].some(k=>/DailyPage|sampleProblems|dailyCycle/.test(k)),[...main].join(","));

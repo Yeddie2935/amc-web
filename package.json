@@ -14,7 +14,8 @@
     "validate:mapping": "node tools/validate-problem-mapping.mjs",
     "validate:lessons": "node tools/validate-lesson-spec.mjs",
     "validate:learn": "npm run validate:curriculum && npm run validate:mapping && npm run validate:lessons",
-    "qa:lesson": "node tools/qa-lesson.mjs"
+    "qa:lesson": "node tools/qa-lesson.mjs",
+    "validate:originals": "node tools/validate-original-papers.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

@@ -13,6 +13,7 @@ import { normalizePath } from "./site";
 import studyManifest from "../data/studyLessonManifest.json";
 import { DAILY_CYCLE, DAILY_WEEKLY_BANDS, DAILY_ORIGINALS, DAILY_OVERRIDES, validOverrides } from "../lib/dailySchedule";
 import type { ContentLink, PageData } from "./types";
+import { createTopicCatalog } from "./topicCatalog.server";
 
 import { getSimilarProblemLink } from "../lib/similarProblemLinks";
 import reviewedSimilarProblems from "../data/similarProblems.json";
@@ -69,6 +70,14 @@ export function createCatalog() {
     const problems = filterProblemsBySkill(sampleProblems, lane.id);
     return { ...lane, counts: [1,2,3,4,5].map(d => problems.filter(p => p.difficulty === d).length) };
   }) });
+  const topicCatalog = createTopicCatalog(bank, published);
+  add("topics", "/topics", "AMC 8 Math Topics: Lessons & Practice", "Choose an AMC 8 math topic, follow a suggested lesson path, and practice selected contest problems from beginner to advanced.", {topics: topicCatalog.directory, breadcrumbs: [link("Home", "/"), link("Math Topics", "/topics")]});
+  for (const { definition, topic } of topicCatalog.topics) {
+    const path = "/topics/" + topic.id;
+    add("topic", path, definition.heading, definition.description, {
+      topic, breadcrumbs: [link("Home", "/"), link("Math Topics", "/topics"), link(topic.title, path)],
+    });
+  }
   add("exams", "/exams", "AMC 8 Practice Exams", "Take a full past AMC 8 paper in a 40-minute timed exam or untimed practice, then review your results with worked solutions.");
   add("daily", "/daily", "Daily Math Challenge", "One reviewed AMC 8 problem every day. Solve, explore the worked explanation, and build a daily practice streak. A new challenge arrives at midnight Eastern time.");
   add("archive", "/archive", "AMC 8 Past Problems & Solutions by Year", "Browse AMC 8 problems in contest order, open worked solutions, and use the problem bank to practice any year.", { links: yearLinks });
@@ -94,6 +103,7 @@ export function createCatalog() {
       breadcrumbs: [link("Home", "/"), link("Lessons", "/learn"), link(lesson.title, `/learn/${node.id}`)],
       lesson: { id: node.id, title: lesson.title, intro: lesson.coreInsight, objectives: lesson.learningObjectives, prerequisites: lesson.hardPrerequisites.map(resolveLesson), next: lesson.continuity.nextLessonIds.map(resolveLesson), recap: overrides.recaps[node.id as keyof typeof overrides.recaps] },
       related: [...new Set(relatedIds)].slice(0,3).map(problemLink),
+      topicLinks: topicCatalog.forLesson(node.id),
     });
   }
   for (const id of published) {

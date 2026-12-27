@@ -5,6 +5,7 @@ import { SiteFooter } from "../components/layout/SiteFooter";
 import { AttributionNotice } from "../components/attribution/AttributionNotice";
 import { ClientFeature } from "../components/seo/ClientFeature";
 import { PracticeDirectory } from "../components/seo/PracticeDirectory";
+import { TopicDirectory, TopicHub } from "../components/seo/TopicHub";
 import { ProblemStatement } from "../components/problem/ProblemStatement";
 import { WrittenSolution } from "../components/problem/WrittenSolution";
 import { SimilarProblemLink } from "../components/problem/SimilarProblemLink";
@@ -105,28 +106,37 @@ export function PublicContentPage({ page }: { page: PageData }) {
     if (page.kind === "dashboard") return async () => { const m = await import("./DashboardPage");return {default: () => <m.DashboardPage embedded />}; };
     return null;
   }, [page]);
-  const current = page.kind === "lesson" ? "learn" : page.kind === "year" ? "archive" : page.kind === "problem" ? "problems" : page.kind === "not-found" ? "home" : page.kind;
+  const current = page.kind === "lesson" ? "learn" : page.kind === "year" ? "archive" : page.kind === "problem" ? "problems" : page.kind === "not-found" ? "home" : page.kind === "topic" || page.kind === "topics" ? "practice" : page.kind;
   return <><SiteHeader currentPage={current} /><main className="fmj-page fmj-public-page">
     {page.breadcrumbs.length > 0 && <nav aria-label="Breadcrumb"><ol className="fmj-breadcrumbs">{page.breadcrumbs.map((b,i) => <li key={b.path}>{i===page.breadcrumbs.length-1 ? <span aria-current="page">{b.label}</span> : <a href={b.path}>{b.label}</a>}</li>)}</ol></nav>}
     <section className="fmj-page-heading"><h1>{starter ? "Quick AMC 8 practice" : page.heading}</h1>
-      {starter ? <a href="/practice">Browse practice by topic and difficulty</a> : <p>{page.lesson?.intro ?? page.description}</p>}</section>
+      {starter ? <a href="/practice">Browse practice by topic and difficulty</a> : <p>{page.lesson?.intro ?? page.topic?.intro ?? page.description}</p>}</section>
     {(page.kind==="lesson"||page.kind==="problems"||page.kind==="problem") && <p><a href="/dashboard#study-plan">← Your study plan</a></p>}
     {page.lesson && <section className="fmj-lesson-overview"><h2>What you'll learn</h2><ul>{page.lesson.objectives.map(o => <li key={o}>{o}</li>)}</ul>{page.lesson.prerequisites.length > 0 && <><h2>Before you start</h2><Links links={page.lesson.prerequisites} /></>}</section>}
     {page.kind === "not-found" && <Links links={[{ label:"Explore the lessons",path:"/learn"},{label:"Browse AMC 8 problems",path:"/archive"}]} />}
     {page.kind === "practice" && !starter && <p className="fmj-daily-practice-link"><a href="/daily">Daily Challenge: one AMC 8 problem, every day →</a></p>}
+    {page.topics && <TopicDirectory topics={page.topics} />}
+    {page.topic && <TopicHub topic={page.topic} />}
     {page.lanes && !starter && <PracticeDirectory lanes={page.lanes} />}
     {page.kind === "year" && page.year && page.examAvailable && <YearExamEntry year={page.year} />}
     {page.kind === "year" && page.links && <YearProblemLinks links={page.links} />}
     {page.links && page.kind !== "problems" && page.kind !== "year" && <section><h2>{page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
     {page.problem && <><ProblemStatement problem={page.problem} showTitle={false} diagrams={page.diagrams} />
-      {page.problem.hints?.length ? <details className="fmj-public-details"><summary>Hints</summary><ol>{page.problem.hints.map(h => <li key={h}>{h}</li>)}</ol></details> : null}
+      {page.problem.hints?.length ? <noscript><details className="fmj-public-details"><summary>Hints</summary><ol>{page.problem.hints.map((h,i) => <li key={i}>{h}</li>)}</ol></details></noscript> : null}
+      {load && <ClientFeature load={load} label="problem practice and animated explanation" />}
       <details className="fmj-public-details" id="written-solution"><summary>Read the step-by-step solution</summary><WrittenSolution problem={page.problem} />
         {page.followUpPractice && <SimilarProblemLink link={page.followUpPractice} />}
       </details><AttributionNotice /></>}
-    {load && <ClientFeature load={load} label={page.kind === "lesson" ? "guided lesson" : "practice tools"} />}
+    {load && page.kind !== "problem" && (page.kind === "practice" ? <div id="focused-practice"><ClientFeature load={load} label="practice tools" /></div>
+      : <ClientFeature load={load} label={page.kind === "lesson" ? "guided lesson" : "practice tools"} />)}
     {page.kind === "problems" && page.links && <PublishedSolutions links={page.links} />}
     {page.lesson?.recap && <details className="fmj-public-details"><summary>Worked recap: {page.lesson.recap.title}</summary>{page.lesson.recap.paragraphs.map(p => <p key={p}>{p}</p>)}</details>}
     {page.related && page.related.length > 0 && <section><h2>Keep exploring</h2><Links links={page.related} /></section>}
+    {page.topicLinks && page.topicLinks.length > 0 && <section aria-labelledby="lesson-topics-heading">
+      <h2 id="lesson-topics-heading">Explore this topic</h2>
+      <p>Find related lessons, strategy guides, and handpicked past problems.</p>
+      <Links links={page.topicLinks.map(t => ({ label: t.label + " lessons & practice", path: t.path }))} />
+    </section>}
     {page.lesson?.next.length ? <section><h2>Continue learning</h2><Links links={page.lesson.next} /></section> : null}
   </main><SiteFooter /></>;
 }

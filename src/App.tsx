@@ -20,5 +20,5 @@ export default function App({ page }: { page: PageData }) {
     : page.kind === "tips" ? <TipsPage />
     : page.kind === "license" ? <LicensePage />
     : <PublicContentPage page={page} />;
-  return <>{content}<Analytics /></>;
+  return <>{content}{!import.meta.env.VITE_ORIGINAL_LOCAL_PREVIEW&&<Analytics />}</>;
 }

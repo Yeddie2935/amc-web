@@ -26,12 +26,13 @@ export function buildExamBank(problems: readonly Problem[]) {
 
 export const EXAM_STORAGE_KEY = "mathinking-mock-exam-v1";
 export type ExamChoice = "A" | "B" | "C" | "D" | "E";
-export type ExamAttempt = {
-  version: 1; attemptId: string; year: number; mode: ExamMode;
+export type ExamAttemptCore = {
+  attemptId: string; mode: ExamMode;
   questionIds: string[]; answers: Record<string, ExamChoice>; flagged: string[];
   activeIndex: number; startedAt: number; deadline: number | null;
   submittedAt: number | null; reason: "submitted" | "timeout" | null;
 };
+export type ExamAttempt = ExamAttemptCore & {version:1;year:number};
 type ExamBank = ReadonlyMap<number, readonly Problem[]>;
 const choiceSet = new Set(["A","B","C","D","E"]);
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -47,12 +48,12 @@ export function newExamAttempt(year: number, mode: ExamMode, bank: ExamBank, now
   return {version:1, attemptId, year, mode, questionIds:questions.map(q=>q.id), answers:{}, flagged:[], activeIndex:0, startedAt:now, deadline:mode==="timed"?now+EXAM_DURATION_MS:null, submittedAt:null, reason:null};
 }
 
-export function validateAttempt(value: unknown, bank: ExamBank): ExamAttempt | null {
-  if (!isObject(value) || value.version!==1 || typeof value.attemptId!=="string" || !value.attemptId || value.attemptId.length>100 ||
-    typeof value.year!=="number" || !Number.isInteger(value.year) || (value.mode!=="timed" && value.mode!=="untimed") || !isTime(value.startedAt)) return null;
-  const questions=bank.get(value.year);
+// The immutable question list is resolved by the caller from its paper identity.
+export function validateAttemptCore(value: unknown, questions: readonly Problem[]): ExamAttemptCore|null {
+  if (!isObject(value) || typeof value.attemptId!=="string" || !value.attemptId || value.attemptId.length>100 ||
+    (value.mode!=="timed" && value.mode!=="untimed") || !isTime(value.startedAt)) return null;
   const questionIds=value.questionIds;
-  if(!questions || questions.length!==EXAM_LENGTH || !Array.isArray(questionIds) ||
+  if(questions.length!==EXAM_LENGTH || !Array.isArray(questionIds) ||
     questionIds.length!==EXAM_LENGTH || questions.some((q,i)=>q.id!==questionIds[i])) return null;
   const ids=new Set(questions.map(q=>q.id));
   if (!isObject(value.answers) || Object.entries(value.answers).some(([id,answer])=>!ids.has(id) || typeof answer!=="string" || !choiceSet.has(answer))) return null;
@@ -65,23 +66,27 @@ export function validateAttempt(value: unknown, bank: ExamBank): ExamAttempt | n
     if(value.mode==="timed" && (value.submittedAt>(value.deadline as number) || (value.reason==="timeout" && value.submittedAt!==value.deadline)))return null;
     if(value.mode==="untimed" && value.reason!=="submitted")return null;
   }
-  // Return only the validated fields. Never rely on extra saved properties.
-  return {version:1,attemptId:value.attemptId,year:value.year,mode:value.mode,questionIds:[...value.questionIds] as string[],
+  return {attemptId:value.attemptId,mode:value.mode,questionIds:[...value.questionIds] as string[],
     answers:Object.fromEntries(Object.entries(value.answers)) as Record<string,ExamChoice>,flagged:[...value.flagged] as string[],
-    activeIndex:value.activeIndex,startedAt:value.startedAt,deadline:value.deadline as number|null,submittedAt:value.submittedAt as number|null,reason:value.reason as ExamAttempt["reason"]};
+    activeIndex:value.activeIndex,startedAt:value.startedAt,deadline:value.deadline as number|null,submittedAt:value.submittedAt as number|null,reason:value.reason as ExamAttemptCore["reason"]};
+}
+export function validateAttempt(value: unknown, bank: ExamBank): ExamAttempt | null {
+  if(!isObject(value)||value.version!==1||typeof value.year!=="number"||!Number.isInteger(value.year))return null;
+  const questions=bank.get(value.year);if(!questions)return null;
+  const core=validateAttemptCore(value,questions);return core?{...core,version:1,year:value.year}:null;
 }
 
-export function finishAttempt(attempt: ExamAttempt, now: number): ExamAttempt {
+export function finishAttempt<T extends ExamAttemptCore>(attempt:T, now:number):T {
   if(attempt.submittedAt!==null)return attempt;
   const end=Math.max(attempt.startedAt,now);
   const timeout=attempt.deadline!==null && end>=attempt.deadline;
   return {...attempt,submittedAt:timeout?attempt.deadline:end,reason:timeout?"timeout":"submitted"};
 }
-export function applyDeadline(attempt: ExamAttempt, now: number): ExamAttempt {
+export function applyDeadline<T extends ExamAttemptCore>(attempt:T, now:number):T {
   return attempt.submittedAt===null && attempt.deadline!==null && now>=attempt.deadline?finishAttempt(attempt,now):attempt;
 }
 export type ExamAction = {type:"answer";id:string;choice:ExamChoice|null}|{type:"flag";id:string}|{type:"navigate";index:number}|{type:"submit"};
-export function changeAttempt(attempt: ExamAttempt, action: ExamAction, now: number): ExamAttempt {
+export function changeAttempt<T extends ExamAttemptCore>(attempt:T, action:ExamAction, now:number):T {
   const current=applyDeadline(attempt,now);
   if(current.submittedAt!==null)return current;
   if(action.type==="submit")return finishAttempt(current,now);
@@ -93,8 +98,8 @@ export function changeAttempt(attempt: ExamAttempt, action: ExamAction, now: num
   if(action.choice===null)delete answers[action.id];else answers[action.id]=action.choice;
   return {...current,answers};
 }
-export const remainingSeconds=(attempt:ExamAttempt, now:number)=>attempt.deadline===null?null:Math.min(EXAM_DURATION_MS/1000,Math.max(0,Math.ceil((attempt.deadline-(attempt.submittedAt??now))/1000)));
-export const elapsedSeconds=(attempt:ExamAttempt,now:number)=>Math.max(0,Math.floor(((attempt.submittedAt??Math.min(now,attempt.deadline??now))-attempt.startedAt)/1000));
+export const remainingSeconds=(attempt:ExamAttemptCore, now:number)=>attempt.deadline===null?null:Math.min(EXAM_DURATION_MS/1000,Math.max(0,Math.ceil((attempt.deadline-(attempt.submittedAt??now))/1000)));
+export const elapsedSeconds=(attempt:ExamAttemptCore,now:number)=>Math.max(0,Math.floor(((attempt.submittedAt??Math.min(now,attempt.deadline??now))-attempt.startedAt)/1000));
 export const formatDuration=(seconds:number)=>`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
 
 type ExamStorage=Pick<Storage,"getItem"|"setItem"|"removeItem">;

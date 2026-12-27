@@ -1,12 +1,14 @@
-import { studyCatalog, studyCategories, type StudyCatalog } from "./studyContent";
+import { studyCatalog, studyCategories, explicitOriginalLessonMatch, type StudyCatalog } from "./studyContent";
 import { validateAttempt, type ExamAttempt, type ExamChoice } from "./examEngine";
+import {validateOriginalAttempt,type OriginalAttempt} from "./originalExamStore";
+import {getOriginalPaper,type OriginalPaperRef} from "./originalPaperRegistry";
 import { examBank } from "./examData";
 import { scoreExam } from "./examReport";
 import {DIAGNOSTIC_BENCHMARK_SECONDS,DIAGNOSTIC_SLOW_RATIO,DIAGNOSTIC_TIMING_VERSION,validDiagnosticTiming,isSlowCorrect,type DiagnosticTiming,type TimingSample} from "./diagnosticTiming";
 import type { ProblemCategory } from "../types/amc";
 export type StudyOutcome="correct"|"incorrect"|"unanswered"|"revealed";
 export type Observation={id:string;outcome:StudyOutcome;repeated:boolean;timing?:TimingSample};
-export type StudySource={kind:"exam";id:string;year:number;mode:"timed"|"untimed";completedAt:number}|{kind:"diagnostic";id:string;completedAt:number}|{kind:"manual";category:ProblemCategory};
+export type StudySource={kind:"exam";id:string;year:number;mode:"timed"|"untimed";completedAt:number}|{kind:"original-exam";id:string;paper:OriginalPaperRef;mode:"timed"|"untimed";completedAt:number}|{kind:"diagnostic";id:string;completedAt:number}|{kind:"manual";category:ProblemCategory};
 export type StudyEvidence={source:StudySource;observations:Observation[]};
 export type TopicStats={category:ProblemCategory;correct:number;incorrect:number;unanswered:number;revealed:number;attempted:number;total:number;repeated:number;slowCorrect:number};
 export type Focus={category:ProblemCategory;reason:string;subcategories:string[];sourceIds:string[];lessonIds:string[];kind:"review"|"speed"|"coverage"|"stretch"|"manual"};
@@ -16,11 +18,16 @@ export type StudyRun={id:string;mode:"diagnostic"|"practice"|"check";ids:string[
 export const STUDY_CHOICES=["A","B","C","D","E"] as const;
 const time=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
 const object=(v:unknown):v is Record<string,any>=>!!v&&typeof v==="object"&&!Array.isArray(v);
-export function examEvidence(attempt:unknown,previous:readonly ExamAttempt[]=[]):StudyEvidence|null{
- const a=validateAttempt(attempt,examBank);if(!a||a.submittedAt===null)return null;
- const old=new Set(previous.filter(x=>x.attemptId!==a.attemptId&&x.submittedAt!==null&&x.submittedAt<=a.startedAt).flatMap(x=>x.questionIds));
- const report=scoreExam(a,examBank.get(a.year)!);
- return {source:{kind:"exam",id:a.attemptId,year:a.year,mode:a.mode,completedAt:a.submittedAt},observations:report.outcomes.map(x=>({id:x.problem.id,outcome:x.outcome,repeated:old.has(x.problem.id)}))};
+export type StudyExamAttempt=ExamAttempt|OriginalAttempt;
+export function examEvidence(attempt:unknown,previous:readonly StudyExamAttempt[]=[]):StudyEvidence|null{
+ const a=validateAttempt(attempt,examBank)??validateOriginalAttempt(attempt);if(!a||a.submittedAt===null)return null;
+ const prior=previous.filter(x=>x.attemptId!==a.attemptId&&x.submittedAt!==null&&x.submittedAt<=a.startedAt);
+ const old=new Set(prior.flatMap(x=>x.questionIds));
+ // A revised paper can contain familiar questions even when version-specific
+ // IDs change; conservatively treat the same paper's earlier version as seen.
+ if("paper" in a&&prior.some(x=>"paper" in x&&x.paper.id===a.paper.id))a.questionIds.forEach(id=>old.add(id));
+ const report=scoreExam(a,"paper" in a?getOriginalPaper(a.paper)!.problems:examBank.get(a.year)!);
+ return {source:"paper" in a?{kind:"original-exam",id:a.attemptId,paper:a.paper,mode:a.mode,completedAt:a.submittedAt}:{kind:"exam",id:a.attemptId,year:a.year,mode:a.mode,completedAt:a.submittedAt},observations:report.outcomes.map(x=>({id:x.problem.id,outcome:x.outcome,repeated:old.has(x.problem.id)}))};
 }
 export function newRun(id:string,mode:StudyRun["mode"],ids:string[],repeatedIds:string[],now:number,catalog=studyCatalog):StudyRun{
  if(!id||!time(now)||!ids.length||ids.length>25||new Set(ids).size!==ids.length||ids.some(id=>!catalog.bank.has(id))||repeatedIds.some(id=>!ids.includes(id)))throw Error("Invalid study questions.");
@@ -77,7 +84,7 @@ export function chooseDiagnostic(seen:ReadonlySet<string>,catalog=studyCatalog,s
  const hash=(id:string)=>{let h=2166136261;for(const c of seed+id){h=Math.imul(h^c.charCodeAt(0),16777619)}return h>>>0};
  for(let pass=0;pass<2&&chosen.length<10;pass++)for(const category of cats){
   if(chosen.length>=10)break;
-  const pool=[...catalog.bank.values()].filter(p=>p.category===category&&!chosen.includes(p.id)&&p.difficulty>=1&&p.difficulty<=4).sort((a,b)=>Number(seen.has(a.id))-Number(seen.has(b.id))||Math.abs(a.difficulty-(pass===0?2:3))-Math.abs(b.difficulty-(pass===0?2:3))||Number(a.year===catalog.bank.get(chosen.at(-1)??"")?.year)-Number(b.year===catalog.bank.get(chosen.at(-1)??"")?.year)||hash(a.id)-hash(b.id)||a.id.localeCompare(b.id));
+  const pool=[...catalog.bank.values()].filter(p=>p.contest!=="Original"&&p.category===category&&!chosen.includes(p.id)&&p.difficulty>=1&&p.difficulty<=4).sort((a,b)=>Number(seen.has(a.id))-Number(seen.has(b.id))||Math.abs(a.difficulty-(pass===0?2:3))-Math.abs(b.difficulty-(pass===0?2:3))||Number(a.year===catalog.bank.get(chosen.at(-1)??"")?.year)-Number(b.year===catalog.bank.get(chosen.at(-1)??"")?.year)||hash(a.id)-hash(b.id)||a.id.localeCompare(b.id));
   const p=pool[0];if(p){chosen.push(p.id);if(seen.has(p.id))repeated.push(p.id)}
  }
  return {ids:chosen,repeatedIds:repeated};
@@ -93,11 +100,12 @@ export function topicStats(obs:readonly Observation[],catalog=studyCatalog):Topi
 function lessonPicks(category:ProblemCategory,sourceIds:string[],manual:boolean,catalog:StudyCatalog){
  const evidence=sourceIds.map(id=>catalog.bank.get(id)).filter(Boolean);
  return [...catalog.mappings].map(([id,ids])=>{
-  const pool=ids.map(id=>catalog.bank.get(id)).filter(p=>p?.category===category);
-  const score=evidence.reduce((sum,p)=>sum+Math.max(0,...pool.map(q=>q!.id===p!.id?5:catalog.similar[p!.id]===q!.id||catalog.similar[q!.id]===p!.id?4:p!.subcategory&&q!.subcategory===p!.subcategory?2:0)),0);
+  const pool=ids.map(id=>catalog.bank.get(id)).filter(p=>p?.contest!=="Original"&&p?.category===category);
+  const explicit=evidence.filter(p=>p?.contest==="Original"&&explicitOriginalLessonMatch(p.id,id,catalog)).length;
+  const score=evidence.reduce((sum,p)=>sum+Math.max(p?.contest==="Original"&&explicitOriginalLessonMatch(p.id,id,catalog)?8:0,...pool.map(q=>q!.id===p!.id?5:catalog.similar[p!.id]===q!.id||catalog.similar[q!.id]===p!.id?4:p!.subcategory&&q!.subcategory===p!.subcategory?2:0)),0);
   const strand=({Geometry:["G"],"Number Theory":["N"],"Counting & Probability":["C","P"],Algebra:["A"],Logic:["S"],Other:["F","S"]} as Record<string,string[]>)[category]??[];
-  return {id,score:score|| (manual&&pool.length?pool.length+(strand.includes(id[0])?4:0):0)};
- }).filter(x=>x.score>0&&Object.hasOwn(catalog.lessons,x.id)).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,3).map(x=>x.id);
+  return {id,explicit,score:score|| (manual&&pool.length?pool.length+(strand.includes(id[0])?4:0):0)};
+ }).filter(x=>x.score>0&&Object.hasOwn(catalog.lessons,x.id)).sort((a,b)=>b.explicit-a.explicit||b.score-a.score||a.id.localeCompare(b.id)).slice(0,3).map(x=>x.id);
 }
 export function recommendStudy(evidence:StudyEvidence,catalog=studyCatalog):EvidenceReport{
  const topics=topicStats(evidence.observations,catalog),attempted=topics.reduce((s,t)=>s+t.attempted,0);
@@ -126,5 +134,5 @@ export function recommendStudy(evidence:StudyEvidence,catalog=studyCatalog):Evid
    `All ${t.attempted} attempted correct. Try a fresh stretch set, not remedial work.`;
   return {category:t.category,reason,subcategories,sourceIds,lessonIds:priority==="stretch"||priority==="speed"?[]:lessonPicks(t.category,sourceIds,false,catalog),kind:priority};
  });
- return {kind,topics,focus,note:"Evidence from this one assessment; small samples and repeated questions are not proof of mastery. Untested topics are unknown."+(evidence.source.kind==="diagnostic"&&evidence.observations.some(o=>o.timing)?" Incorrect answers always take priority over slow correct answers. Timing is foreground solving time compared with configurable editorial targets, not observed averages.":"")};
+ return {kind,topics,focus,note:"Evidence from this one assessment; small samples and repeated questions are not proof of mastery. Untested topics are unknown."+(evidence.source.kind==="original-exam"?" This Mathinking original paper is independently authored practice; its score is not calibrated against official AMC papers.":"")+(evidence.source.kind==="diagnostic"&&evidence.observations.some(o=>o.timing)?" Incorrect answers always take priority over slow correct answers. Timing is foreground solving time compared with configurable editorial targets, not observed averages.":"")};
 }
