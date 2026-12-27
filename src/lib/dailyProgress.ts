@@ -1,8 +1,10 @@
 import { addDays, dayNumber, easternDate, resolveChallenge, DAILY_EPOCH } from "./dailySchedule";
 import type { DailyContent } from "./dailyData";
+import {validDailyElapsed} from "./dailyTiming";
+import {validCommunityToken} from "./dailyCommunity";
 export const DAILY_STORAGE_KEY="mathinking-daily-challenge-v1";
 export type DailyChoice="A"|"B"|"C"|"D"|"E";
-export type DailyRecord={date:string;challengeId:string;choice:DailyChoice;submittedAt:number};
+export type DailyRecord={date:string;challengeId:string;choice:DailyChoice;submittedAt:number;elapsedMs?:number;communityToken?:string};
 export type DailyHistory=Record<string,DailyRecord>;
 type ResolveContent=(challenge: NonNullable<ReturnType<typeof resolveChallenge>>)=>DailyContent|null;
 type DailyStorage=Pick<Storage,"getItem"|"setItem">;
@@ -12,7 +14,7 @@ export function validDailyRecord(v:unknown, date:string, content:ResolveContent,
  if(!obj(v)||v.date!==date||dayNumber(date)===null||typeof v.challengeId!=="string"||typeof v.choice!=="string"||!choices.has(v.choice)||typeof v.submittedAt!=="number"||!Number.isSafeInteger(v.submittedAt)||v.submittedAt<0||v.submittedAt>now)return null;
  const challenge=resolveChallenge(date);
  if(!challenge||challenge.id!==v.challengeId||easternDate(v.submittedAt)<date||!content(challenge)?.problem.choices?.some(c=>c.label===v.choice))return null;
- return {date,challengeId:v.challengeId,choice:v.choice as DailyChoice,submittedAt:v.submittedAt};
+ return {date,challengeId:v.challengeId,choice:v.choice as DailyChoice,submittedAt:v.submittedAt,...(validDailyElapsed(v.elapsedMs)?{elapsedMs:v.elapsedMs}:{}),...(validCommunityToken(v.communityToken)&&easternDate(v.submittedAt)===date?{communityToken:v.communityToken}:{})};
 }
 export function readDailyHistory(storage:DailyStorage,content:ResolveContent,now:number):{records:DailyHistory;warning:string|null;readable:boolean} {
  let raw:string|null;
@@ -42,12 +44,12 @@ export function mergeDailyHistory(...groups:DailyHistory[]):DailyHistory {
 export function saveDailyHistory(storage:DailyStorage,records:DailyHistory):boolean{
  try{storage.setItem(DAILY_STORAGE_KEY,JSON.stringify({version:1,records}));return true}catch{return false}
 }
-export function recordDailyAttempt(storage:DailyStorage,existing:DailyHistory,date:string,choice:DailyChoice,content:ResolveContent,now:number){
+export function recordDailyAttempt(storage:DailyStorage,existing:DailyHistory,date:string,choice:DailyChoice,content:ResolveContent,now:number,options:{elapsedMs?:number;communityToken?:string}={}){
  const latest=readDailyHistory(storage,content,now);
  const records=mergeDailyHistory(latest.records,existing);
  if(records[date])return {records,saved:latest.readable,warning:latest.warning};
  const c=resolveChallenge(date);
- const record=c&&validDailyRecord({date,challengeId:c.id,choice,submittedAt:now},date,content,now);
+ const record=c&&validDailyRecord({date,challengeId:c.id,choice,submittedAt:now,...options},date,content,now);
  if(!record)return {records,saved:false,warning:"This challenge is not available."};
  records[date]=record;
  const saved=latest.readable&&saveDailyHistory(storage,records);

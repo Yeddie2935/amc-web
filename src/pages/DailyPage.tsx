@@ -8,13 +8,16 @@ import {DifficultyBadge} from "../components/problem/DifficultyBadge";
 import {WrittenSolution} from "../components/problem/WrittenSolution";
 import {dailyShareText,shareDaily} from "../lib/dailyShare";
 import {dailyRecommendations} from "../lib/dailyRecommendations";
+import {useDailyTimer} from "../hooks/useDailyTimer";
+import {formatDailyTime} from "../lib/dailyTiming";
+import {DailyCommunityResults} from "../components/daily/DailyCommunityResults";
 import {SITE} from "../seo/site";
 import "../styles/dailyPage.css";
 
 const formatDay=(date:string,full=false)=>new Intl.DateTimeFormat("en-US",{timeZone:"UTC",month:full?"long":"short",day:"numeric",...(full?{weekday:"long",year:"numeric"}:{})}).format(new Date(date+"T12:00:00Z"));
-function DailyShare({date,status,preview}:{date:string;status:"solved"|"attempted"|null;preview:boolean}){
+function DailyShare({date,status,preview,elapsedMs}:{date:string;status:"solved"|"attempted"|null;preview:boolean;elapsedMs?:number}){
  const [message,setMessage]=useState("");const [manual,setManual]=useState(false);
- const text=dailyShareText(date,status,preview);
+ const text=dailyShareText(date,status,preview,elapsedMs);
  async function share(){
   const outcome=await shareDaily(text,navigator);
   setManual(outcome==="manual");
@@ -41,6 +44,7 @@ export function DailyPage({preview=false}:{preview?:boolean}={}){
  const [warning,setWarning]=useState(initial.warning);
  const failedWrite=useRef(false);
  const [choices,setChoices]=useState<Record<string,DailyChoice>>({});
+ const [communityOptOut,setCommunityOptOut]=useState(false);
  const [rollover,setRollover]=useState(false);
  const [archiveDate,setArchiveDate]=useState("");
  const heading=useRef<HTMLHeadingElement>(null);
@@ -51,6 +55,7 @@ export function DailyPage({preview=false}:{preview?:boolean}={}){
  const challenge=resolveChallenge(date);
  const content=challenge?dailyContent(challenge):null;
  const record=records[date];
+ const timer=useDailyTimer(!selection.invalid&&challenge&&content&&!record&&date<=today?challenge.id:null);
  const stats=useMemo(()=>dailyStats(records,today,dailyContent),[records,today]);
  const recommendations=challenge&&record?dailyRecommendations(challenge):{};
  const reviewLink=(path:string)=>preview?SITE.origin+path:path;
@@ -88,7 +93,9 @@ export function DailyPage({preview=false}:{preview?:boolean}={}){
   const now=Date.now();const current=easternDate(now);
   if(current!==todayRef.current){todayRef.current=current;setToday(current);setRollover(true)}
   if(!challenge||!content||selection.invalid||!choices[date]||recordsRef.current[date]||date>current)return;
-  const result=recordDailyAttempt(getStorage(),recordsRef.current,date,choices[date],dailyContent,now);
+  const elapsedMs=timer.stop();
+  const communityToken=!preview&&!communityOptOut&&date===current?globalThis.crypto?.randomUUID?.():undefined;
+  const result=recordDailyAttempt(getStorage(),recordsRef.current,date,choices[date],dailyContent,now,{elapsedMs,communityToken});
   recordsRef.current=result.records;focusResult.current=true;setRecords(result.records);failedWrite.current=!result.saved;
   setWarning(result.warning);
  }
@@ -103,7 +110,7 @@ export function DailyPage({preview=false}:{preview?:boolean}={}){
    <section className="fmj-daily-panel" aria-label="Challenge problem">
     {(selection.invalid||date!==today)&&<button type="button" className="fmj-daily-back" onClick={()=>navigate(today)}>← Back to today's challenge</button>}
     {selection.invalid||!challenge||!content||date>today?<><h2 ref={heading} tabIndex={-1}>Challenge unavailable</h2><p>That date is invalid or outside the available archive. Choose today's challenge or a previous date.</p><button className="fmj-daily-primary" onClick={()=>navigate(today)} disabled={today<DAILY_EPOCH}>View today's challenge</button></>:<>
-      <div className="fmj-daily-meta"><span className="fmj-daily-pill">Challenge #{challenge.number}</span><span>{date===today?"Today · ":"Past challenge · "}{formatDay(date,true)}</span></div>
+      <div className="fmj-daily-meta"><span className="fmj-daily-pill">Challenge #{challenge.number}</span><span>{date===today?"Today · ":"Past challenge · "}{formatDay(date,true)}</span>{!record&&<span className="fmj-daily-timer" aria-label="Active time elapsed"><span aria-hidden="true">◷</span> {formatDailyTime(timer.elapsedMs)}</span>}</div>
       <div className="fmj-daily-meta"><CategoryBadge category={content.problem.category}/><DifficultyBadge difficulty={content.problem.difficulty}/></div>
       <p className="fmj-daily-source">{challenge.ref.source==="archive"?`${content.problem.year} AMC 8 · Problem ${content.problem.problemNumber}`:"Mathinking original"}</p>
       <h2 ref={heading} tabIndex={-1} className="fmj-daily-question">{content.problem.statement}</h2>
@@ -112,11 +119,13 @@ export function DailyPage({preview=false}:{preview?:boolean}={}){
        const correct=!!record&&c.label===content.problem.answer,wrong=!!record&&record.choice===c.label&&!correct;
        return <label key={c.label} className={correct?"fmj-daily-correct":wrong?"fmj-daily-incorrect":selected===c.label?"fmj-daily-selected":""}><input type="radio" name={`daily-${challenge.id}`} value={c.label} checked={selected===c.label} disabled={!!record} onChange={()=>setChoices(prev=>({...prev,[date]:c.label as DailyChoice}))}/><span><strong>{c.label}.</strong> {c.text}</span>{record&&<small>{correct?"Correct answer":wrong?"Your answer":""}</small>}</label>
       })}</fieldset>
-      {!record?<><button className="fmj-daily-primary" disabled={!selected} onClick={submit}>Check answer</button><p className="fmj-daily-note">{date===today?"One scored attempt. Participation counts towards your streak.":"Past challenges are practice only; they won't change your streak."}</p></>:<>
+      {!record?<>{date===today&&!preview&&<label className="fmj-daily-community-opt"><input type="checkbox" checked={!communityOptOut} onChange={e=>setCommunityOptOut(!e.target.checked)}/><span>Include my answer and active time in anonymous community results.</span></label>}<button className="fmj-daily-primary" disabled={!selected} onClick={submit}>Check answer</button><p className="fmj-daily-note">{date===today?"One scored attempt. Participation counts towards your streak. Timer pauses when you leave this tab; there’s no time limit.":"Past challenges are practice only; they won't change your streak. Timer records active time."}</p></>:<>
        <div className={`fmj-daily-feedback ${record.choice===content.problem.answer?"fmj-daily-correct":"fmj-daily-incorrect"}`} aria-live="polite">
         <h2 ref={resultHeading} tabIndex={-1}>{record.choice===content.problem.answer?"Correct! Nice work.":"Not quite. Here's the idea."}</h2>
         <p>Your answer: {record.choice}. Correct answer: {content.problem.answer} · {content.problem.choices!.find(c=>c.label===content.problem.answer)?.text}. {easternDate(record.submittedAt)===date?"Daily attempt recorded.":"Archive practice only."}</p>
        </div>
+       {record.elapsedMs!==undefined&&<div className="fmj-daily-time-result"><span>Active solve time</span><strong>{formatDailyTime(record.elapsedMs)}</strong></div>}
+       {!preview&&date===today&&record.communityToken&&<DailyCommunityResults key={challenge.id} record={record} correct={content.problem.answer as DailyChoice}/>}
        <section className="fmj-daily-solution" aria-label="Why it works">
         <h2>Why it works</h2>
         <p>{content.problem.solutionSteps[0].body}</p>
@@ -130,7 +139,7 @@ export function DailyPage({preview=false}:{preview?:boolean}={}){
         </div>
        </section>
       </>}
-      <DailyShare key={challenge.id+":"+String(!!record)} date={date} status={record?(record.choice===content.problem.answer?"solved":"attempted"):null} preview={preview}/>
+      <DailyShare key={challenge.id+":"+String(!!record)} date={date} status={record?(record.choice===content.problem.answer?"solved":"attempted"):null} preview={preview} elapsedMs={record?.elapsedMs}/>
       {record&&date!==today&&<button className="fmj-daily-back" type="button" onClick={()=>navigate(today)}>Back to today's challenge →</button>}
       {challenge.ref.source==="archive"&&<AttributionNotice/>}
     </>}
