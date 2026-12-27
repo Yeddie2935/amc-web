@@ -1,8 +1,8 @@
-import { sampleProblems } from "../data/sampleProblems";
-import { getReviewedStatement, getReviewedWrittenSolution } from "../data/reviewedWrittenSolutions";
-import overrides from "../seo/content-overrides.json";
-import { DAILY_ORIGINALS, type DailyChallenge, type OriginalChallenge } from "./dailySchedule";
-import type { Problem } from "../types/amc";
+import { sampleProblems } from "../data/sampleProblems.js";
+import { getReviewedStatement, getReviewedWrittenSolution } from "../data/reviewedWrittenSolutions.js";
+import overrides from "../seo/content-overrides.json" with { type: "json" };
+import { DAILY_ORIGINALS, type DailyChallenge, type OriginalChallenge } from "./dailySchedule.js";
+import type { Problem } from "../types/amc.js";
 
 const bank=new Map(sampleProblems.map(p=>[p.id,p]));
 const published=new Set(overrides.problemIds);
