@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { readQuickPracticeSession, type QuickPracticeSession } from "../lib/quickPracticeStorage";
+import { HomeDailyCard } from "../components/home/HomeDailyCard";
+import { ClipboardCheck, Route, Shapes, ArrowRight } from "lucide-react";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { AttributionNotice } from "../components/attribution/AttributionNotice";
@@ -162,31 +164,17 @@ export function HomePage({ problemCount }: { problemCount: number }) {
               use the idea on a real problem.
             </p>
 
+            <HomeDailyCard />
             <div className="fmj-home-actions">
               <a className="fmj-home-action fmj-home-action-primary" href="/learn">
-                Explore the {curriculumNodes.length} lessons
+                Explore the {curriculumNodes.length} visual lessons
               </a>
               <a className="fmj-home-action fmj-home-action-secondary" href="/practice?session=starter">
                 {saved ? "Resume quick practice" : "Start quick practice"}
               </a>
-              <a className="fmj-home-action fmj-home-action-tertiary" href="/practice">Browse practice</a>
             </div>
-
             {saved && <p className="fmj-home-resume-note">Continue your saved set · Problem {saved.currentIndex + 1} of {saved.problemIds.length}</p>}
 
-            <a className="fmj-home-daily-cta" href="/daily">
-              <span className="fmj-home-exam-cta-copy"><strong>Try Today’s Daily Challenge</strong><small>One AMC 8 problem · a new challenge every day · build your streak</small></span>
-              <span className="fmj-home-exam-arrow" aria-hidden="true">→</span>
-            </a>
-            <a className="fmj-home-exam-cta" href="/exams">
-              <span className="fmj-home-exam-cta-copy">
-                <strong>Take a Practice Exam</strong>
-                <small>25-question AMC 8 papers · 40 minutes or untimed · instant results</small>
-              </span>
-              <span className="fmj-home-exam-arrow" aria-hidden="true">→</span>
-            </a>
-
-            <p className="fmj-home-study-link"><a href="/dashboard#study-plan">Build a personalized study plan or continue studying →</a></p>
             <div className="fmj-home-stats" aria-label="Mathinking at a glance">
               <div>
                 <strong>{curriculumNodes.length}</strong>
@@ -203,6 +191,21 @@ export function HomePage({ problemCount }: { problemCount: number }) {
             </div>
           </div>
 
+          <section className="fmj-home-feature-grid" aria-label="Choose how to practice">
+            <a className="fmj-home-exam-cta fmj-home-feature-link" href="/exams">
+              <ClipboardCheck size={23} aria-hidden="true"/>
+              <span><strong>Take a Practice Exam</strong><small>25 questions · 40 minutes or untimed · instant results</small></span><ArrowRight size={20} aria-hidden="true"/>
+            </a>
+            <div className="fmj-home-feature-link fmj-home-study-link">
+              <Route size={23} aria-hidden="true"/>
+              <div><a className="fmj-home-feature-main" href="/dashboard#study-plan"><strong>Personalized Study Plan</strong><ArrowRight size={20} aria-hidden="true"/></a><small>Get lesson and practice recommendations.</small>
+                <a className="fmj-home-diagnostic-link" href="/dashboard#study-diagnostic">Take the 10-question diagnostic →</a></div>
+            </div>
+            <a className="fmj-home-feature-link" href="/topics">
+              <Shapes size={23} aria-hidden="true"/>
+              <span><strong>Practice by Topic</strong><small>Explore guided lessons and problems at your difficulty level</small></span><ArrowRight size={20} aria-hidden="true"/>
+            </a>
+          </section>
           <ComplementaryCountingPreview />
         </section>
 
