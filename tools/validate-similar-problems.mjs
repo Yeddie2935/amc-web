@@ -13,7 +13,8 @@ const bankPage = load(await readFile("dist/problems.html", "utf8"));
 assert.equal(bankPage("h1").length, 1, "The archive and practice links must land on a valid problem bank page.");
 for (const { path, problem } of catalogPages) {
   const $ = load(await readFile(`dist${path}.html`, "utf8"));
-  const link = $("#written-solution .fmj-follow-up-practice a");
+  const link = $("a.fmj-problem-next-card.fmj-follow-up-practice");
+  assert.equal($("#written-solution .fmj-follow-up-practice").length,0,"Follow-up practice must not be hidden inside a solution disclosure.");
   const target = manifest[problem.id];
   assert.equal(link.length, target ? 1 : 0, path);
   if (target) assert.equal(link.attr("href"), `/problems?problem=${target}&trail=${problem.id}&from=solution#problem-workspace`, path);

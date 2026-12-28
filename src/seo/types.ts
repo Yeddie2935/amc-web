@@ -42,6 +42,9 @@ export interface PageData {
   problem?: Problem;
   diagrams?: DiagramInfo[];
   followUpPractice?: ContentLink;
+  problemHasAnimation?: boolean;
+  problemLessonLinks?: ContentLink[];
+  problemTopicLink?: ContentLink;
   links?: ContentLink[];
   related?: ContentLink[];
   lanes?: PracticeLane[];

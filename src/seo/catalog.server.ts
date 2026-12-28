@@ -106,6 +106,7 @@ export function createCatalog() {
       topicLinks: topicCatalog.forLesson(node.id),
     });
   }
+  const exams = buildExamBank(sampleProblems);
   for (const id of published) {
     const p = bank.get(id)!;
     if (!p.statement || !p.solutionSteps.length || !p.choices?.some(c => c.label === p.answer)) throw new Error(`Incomplete published problem ${id}`);
@@ -129,15 +130,23 @@ export function createCatalog() {
       if (bytes.toString("hex", 0, 8) !== "89504e470d0a1a0a") throw new Error(`Invalid diagram PNG: ${url}`);
       return { alt: descriptions[i], width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
     });
-    const related = curriculumNodes.filter(n => {
+    const directlyTaught = curriculumNodes.filter(n => {
       const lesson = getLessonBundle(n.id)!.lesson;
       return lesson.beats.some(b => b.kind === "problem" && b.source === "bank" && b.problemId === id);
-    }).slice(0,3).map(n => link(n.title, `/learn/${n.id}`));
+    }).map(n=>n.id);
+    const mapped = curriculumProblemMappings.filter(m=>m.reviewStatus==="approved"&&
+      (m.bestBankCandidate?.problemId===id||m.additionalBankCandidates.some(c=>c.problemId===id))).map(m=>m.lessonId);
+    const problemLessonLinks=[...new Set([...directlyTaught,...mapped])].slice(0,2).map(lessonId=>{
+      const node=curriculumNodes.find(n=>n.id===lessonId)!;
+      return link(node.title,"/learn/"+lessonId);
+    });
+    const problemTopic=topicCatalog.topics.find(t=>t.definition.category===p.category);
+    const problemTopicLink=problemTopic?link(problemTopic.topic.title,"/topics/"+problemTopic.topic.id):undefined;
     const neighbor = sampleProblems.find(q => q.year === p.year && q.problemNumber === p.problemNumber! + 1 && published.has(q.id));
-    if (neighbor) related.push(problemLink(neighbor.id));
-    add("problem", `/problems/${id}`, `${p.year} AMC 8 Problem ${p.problemNumber}: Solution`, `Work through ${p.year} AMC 8 Problem ${p.problemNumber} on ${(p.subcategory ?? p.category).toLowerCase()} with a written solution, hints, and a visual explanation.`, { problem: { ...publicProblem, statement: getReviewedStatement(p), solutionSteps: getReviewedWrittenSolution(p) }, diagrams, related, followUpPractice, breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${p.year} AMC 8`, `/archive/${p.year}`), problemLink(id)] });
+    const related = neighbor ? [problemLink(neighbor.id)] : [];
+    const problemHasAnimation=Boolean(animation||animationFrames?.length);
+    add("problem", `/problems/${id}`, `${p.year} AMC 8 Problem ${p.problemNumber}: Solution`, `Work through ${p.year} AMC 8 Problem ${p.problemNumber} on ${(p.subcategory ?? p.category).toLowerCase()} with a written solution, hints${problemHasAnimation?", and a visual explanation":""}.`, { problem: { ...publicProblem, statement: getReviewedStatement(p), solutionSteps: getReviewedWrittenSolution(p) }, diagrams, related, followUpPractice, problemHasAnimation, problemLessonLinks, problemTopicLink, examAvailable:exams.has(p.year!), breadcrumbs: [link("Home", "/"), link("AMC Archive", "/archive"), link(`${p.year} AMC 8`, `/archive/${p.year}`), problemLink(id)] });
   }
-  const exams = buildExamBank(sampleProblems);
   for (const year of publishedYears) {
     const questions = sampleProblems.filter(p => p.year === year).sort((a, b) => a.problemNumber! - b.problemNumber!);
     const examAvailable = exams.has(year);

@@ -615,3 +615,35 @@ a {
     flex-direction: column;
   }
 }
+
+/* Keep the core learning destinations visible; secondary links live in a
+   native disclosure that remains usable without JavaScript. */
+.fmj-site-header{align-items:center}
+.fmj-logo{flex-shrink:0}
+.fmj-nav{align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+.fmj-nav>a,.fmj-nav-more>summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;font-size:.92rem;font-weight:650;white-space:nowrap}
+.fmj-nav>a:focus-visible,.fmj-nav-more summary:focus-visible,.fmj-nav-menu a:focus-visible{outline:2px solid #4338ca;outline-offset:2px}
+.fmj-nav>a.fmj-nav-daily{color:#3730a3;background:#eef2ff}
+.fmj-nav>a.fmj-nav-daily.active{color:white;background:#4338ca}
+.fmj-nav>a.active:not(.fmj-nav-daily){background:#e0e7ff;color:#3730a3}
+.fmj-nav-more{position:relative;min-width:0}
+.fmj-nav-more>summary{list-style:none;border-radius:999px;cursor:pointer;color:#475569;gap:4px}
+.fmj-nav-more>summary::-webkit-details-marker{display:none}
+.fmj-nav-more[open]>summary,.fmj-nav-more>summary:hover{background:#f1f5f9;color:#172033}
+.fmj-nav-menu{position:absolute;right:0;top:calc(100% + 5px);z-index:40;min-width:176px;padding:5px;border:1px solid #dbe4ef;border-radius:12px;background:#fff;box-shadow:0 10px 24px #17203317}
+.fmj-nav-menu a{display:flex;align-items:center;min-height:44px;border-radius:8px;font-size:.9rem;white-space:nowrap}
+@media(max-width:950px){
+ .fmj-site-header{display:grid;grid-template-columns:1fr;gap:8px;padding:14px 0}
+ .fmj-nav{justify-content:flex-start}
+}
+@media(max-width:600px){
+ .fmj-site-header{gap:10px;padding:12px 0 6px}
+ .fmj-logo-mark{width:36px;height:36px;font-size:23px;border-radius:10px}
+ .fmj-logo small{font-size:.72rem}
+ .fmj-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .fmj-nav>a,.fmj-nav-more>summary{font-size:.78rem;padding:7px 3px;min-height:44px;border-radius:9px;justify-content:center}
+ .fmj-nav>a:nth-of-type(5),.fmj-nav>a:nth-of-type(6){grid-column:auto}
+ .fmj-nav-wide{display:none}
+ .fmj-nav-more{grid-column:3 / 5}
+ .fmj-nav-menu{right:0}
+}

@@ -667,3 +667,42 @@
 .fmj-home-exam-arrow { flex: none; font-size: 1.4rem; }
 .fmj-home-daily-cta{background:#eef2ff;border-color:#c7d2fe}
 .fmj-home-study-link{margin:10px 0;font-size:.92rem;font-weight:750}.fmj-home-study-link a{display:inline-flex;min-height:44px;align-items:center;color:#3730a3}
+
+/* The first viewport offers a clear daily action and immediate learning
+   choices. The existing lesson demonstration remains part of the hero. */
+.fmj-home-hero{gap:24px 42px;align-items:start;padding:30px 0 44px}
+.fmj-home-hero h1{line-height:1.01}
+.fmj-home-hero .fmj-home-lede{margin-top:16px;font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.55}
+.fmj-home-hero .fmj-home-preview-c5{grid-column:2;grid-row:1;align-self:start}
+.fmj-home-actions{margin-top:15px}
+.fmj-home-stats{margin-top:19px;padding-top:14px;gap:17px}
+.fmj-home-stats strong{font-size:1.3rem}
+.fmj-home-daily-cta{display:block;margin-top:19px;padding:17px 18px;background:#eef2ff;border:1px solid #a5b4fc;border-radius:15px;color:#1e1b4b;text-decoration:none;box-shadow:0 3px 14px #4338ca0b}
+.fmj-home-daily-cta:hover{background:#e0e7ff;border-color:#818cf8}
+.fmj-home-daily-top,.fmj-home-daily-bottom{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fmj-home-daily-top>span,.fmj-home-daily-bottom>span,.fmj-home-daily-bottom>b{display:inline-flex;align-items:center;gap:6px}
+.fmj-home-daily-top>span{font-size:.82rem;color:#3730a3;font-weight:800}
+.fmj-home-daily-top small,.fmj-home-daily-bottom>span{font-size:.73rem;color:#475569}
+.fmj-home-daily-title{display:block;margin:9px 0 3px;font-size:clamp(1.18rem,2.4vw,1.55rem);line-height:1.15;letter-spacing:-.025em}
+.fmj-home-daily-cta p{margin:7px 0 13px;color:#475569;line-height:1.45;font-size:.88rem}
+.fmj-home-daily-bottom>b{background:#4338ca;color:white;border-radius:8px;padding:10px 12px;font-size:.83rem;min-height:44px}
+.fmj-home-feature-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.fmj-home-feature-grid .fmj-home-feature-link{display:flex;align-items:flex-start;gap:11px;background:#fff;color:#172033;border:1px solid #dbe4ef;border-radius:13px;padding:16px;min-width:0;margin:0;text-decoration:none}
+.fmj-home-feature-link>svg{color:#4338ca;flex:none;margin-top:2px}
+.fmj-home-feature-link>svg:last-child:not(:first-child){margin-left:auto;width:18px}
+.fmj-home-feature-link>span,.fmj-home-feature-link>div{min-width:0;flex:1}
+.fmj-home-feature-link strong{display:block;font-size:1rem;line-height:1.25}
+.fmj-home-feature-link small{display:block;font-size:.82rem;color:#475569;line-height:1.45;margin:6px 0 0}
+a.fmj-home-feature-link:hover,.fmj-home-feature-link:focus-within{border-color:#a5b4fc;background:#f5f7ff}
+.fmj-home-feature-link:focus-visible,.fmj-home-feature-link a:focus-visible{outline:2px solid #4338ca;outline-offset:3px}
+.fmj-home-feature-grid .fmj-home-study-link{font-weight:400}
+.fmj-home-feature-grid .fmj-home-study-link .fmj-home-feature-main{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:24px;text-decoration:none;color:#172033}
+.fmj-home-feature-main svg{flex:none;color:#4338ca}
+.fmj-home-feature-grid .fmj-home-diagnostic-link{display:flex;align-items:center;min-height:44px;font-size:.78rem;line-height:1.3;color:#3730a3;text-underline-offset:.15em;font-weight:750}
+@media(max-width:1040px){
+ .fmj-home-hero{grid-template-columns:minmax(0,1fr);gap:19px;padding-top:23px}
+ .fmj-home-hero .fmj-home-preview-c5{grid-column:auto;grid-row:auto;max-width:100%}
+ .fmj-home-feature-grid{grid-column:auto}
+}
+@media(max-width:760px){.fmj-home-feature-grid{grid-template-columns:minmax(0,1fr);gap:8px}.fmj-home-feature-grid .fmj-home-feature-link{padding:13px}}
+@media(max-width:480px){.fmj-home-hero{padding-top:12px}.fmj-home-daily-cta{padding:13px}.fmj-home-daily-bottom{align-items:stretch}.fmj-home-daily-bottom>b{justify-content:center;width:100%}.fmj-home-actions{gap:7px}.fmj-home-actions a{padding-inline:11px;font-size:.84rem}.fmj-home-stats{gap:14px}}

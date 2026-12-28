@@ -38,7 +38,7 @@ export function StudyPlanPanel(){
  const {state,exams,warning,commit,sync}=useStudyProgress();
  const [hash,setHash]=useState(()=>window.location.hash);
  const requested=hashExam(hash);
- const [sourceMode,setSourceMode]=useState<"exam"|"diagnostic"|"manual">(()=>exams.attempts.length?"exam":"diagnostic");
+ const [sourceMode,setSourceMode]=useState<"exam"|"diagnostic"|"manual">(()=>window.location.hash==="#study-diagnostic"?"diagnostic":exams.attempts.length?"exam":"diagnostic");
  const [examId,setExamId]=useState(()=>hashExam(window.location.hash)||exams.attempts[0]?.attemptId||"");
  const [category,setCategory]=useState<ProblemCategory|"">("");
  const [minutes,setMinutes]=useState<Minutes>(20);
@@ -48,7 +48,7 @@ export function StudyPlanPanel(){
  const plan=state.plan;
  useEffect(()=>{if(!hash.startsWith("#study-"))return;const frame=requestAnimationFrame(()=>{const h=root.current?.querySelector<HTMLElement>(".fmj-study-card h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true});root.current?.scrollIntoView({block:"start"})}});return()=>cancelAnimationFrame(frame)},[hash]);
  useEffect(()=>{
-  const change=()=>{sync();setHash(window.location.hash);const requested=hashExam(window.location.hash);if(requested){setExamId(requested);setSourceMode("exam")}};
+  const change=()=>{sync();setHash(window.location.hash);const requested=hashExam(window.location.hash);if(requested){setExamId(requested);setSourceMode("exam")}else if(window.location.hash==="#study-diagnostic")setSourceMode("diagnostic")};
   window.addEventListener("popstate",change);window.addEventListener("hashchange",change);
   return()=>{window.removeEventListener("popstate",change);window.removeEventListener("hashchange",change)};
  },[]);
@@ -59,7 +59,7 @@ export function StudyPlanPanel(){
   return examEvidence(exams.attempts.find(a=>a.attemptId===examId),exams.attempts);
  },[sourceMode,category,state.diagnostic,examId,exams.attempts]);
  const report=useMemo(()=>evidence?recommendStudy(evidence):null,[evidence]);
- const builder=hash==="#study-builder"||!!requested||!plan&&(hash!=="#study-diagnostic"||!state.diagnostic);
+ const builder=hash==="#study-builder"||hash==="#study-diagnostic"&&!state.diagnostic||!!requested||!plan&&(hash!=="#study-diagnostic"||!state.diagnostic);
  function newDiagnostic(){
   if(state.diagnostic?.finishedAt===null){go("#study-diagnostic");return}
   const start=(s:StudyState)=>{if(s.diagnostic?.finishedAt===null)return s;const seen=browserSeen(studyStorage(),s,exams.attempts,exams.active),selection=chooseDiagnostic(seen);return selection.ids.length?{...s,seen:[...exposedStudyIds(s)],diagnostic:newRun(uid(),"diagnostic",selection.ids,selection.repeatedIds,Date.now())}:s};

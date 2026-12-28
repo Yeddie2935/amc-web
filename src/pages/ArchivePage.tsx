@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { examYears } from "../lib/examData";
+import { examEntryHref } from "../lib/examEntry";
 import { sampleProblems } from "../data/sampleProblems";
 import { getAvailableYears } from "../lib/problemUtils";
 import { useLocalProgress } from "../hooks/useLocalProgress";
@@ -77,6 +79,7 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean } = {}) {
           </aside>
 
           <section>
+            {examYears.includes(selectedYear)&&<div className="fmj-archive-selected-exam"><div><strong>{selectedYear} AMC 8</strong><small>Take all 25 problems as a 40-minute exam.</small></div><a className="fmj-year-exam-primary" href={examEntryHref(selectedYear,"timed")}>Timed exam →</a></div>}
             <CompactProblemList
               problems={yearProblems}
               selectedProblemId={selectedProblem.id}

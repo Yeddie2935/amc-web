@@ -26,8 +26,10 @@ export default function ProblemFeature({ problem }: { problem: StandaloneProblem
     }
     openAnimation();
     window.addEventListener("hashchange", openAnimation);
+    window.addEventListener("fmj-open-animation", openAnimation);
     return () => {
       window.removeEventListener("hashchange", openAnimation);
+      window.removeEventListener("fmj-open-animation", openAnimation);
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
   }, [hasAnimation]);

@@ -8,7 +8,7 @@ import { PracticeDirectory } from "../components/seo/PracticeDirectory";
 import { TopicDirectory, TopicHub } from "../components/seo/TopicHub";
 import { ProblemStatement } from "../components/problem/ProblemStatement";
 import { WrittenSolution } from "../components/problem/WrittenSolution";
-import { SimilarProblemLink } from "../components/problem/SimilarProblemLink";
+import { PlayCircle, ArrowRight, BookOpen, CalendarDays, ClipboardCheck, Shapes } from "lucide-react";
 import { examEntryHref } from "../lib/examEntry";
 
 function Links({ links }: { links: ContentLink[] }) {
@@ -26,6 +26,31 @@ function YearExamEntry({ year }: { year: number }) {
       <a className="fmj-year-exam-secondary" href={examEntryHref(year, "untimed")}>Untimed practice <span aria-hidden="true">→</span></a>
     </div>
   </section>;
+}
+function ProblemSolutionActions({animated}:{animated:boolean}){
+  return <nav className="fmj-problem-solution-actions" aria-label="Explanation options">
+    {animated&&<a className="fmj-problem-watch-link" href="#animated-explanation" onClick={()=>{if(window.location.hash==="#animated-explanation")window.dispatchEvent(new Event("fmj-open-animation"))}}><PlayCircle size={24} aria-hidden="true"/><span><strong>Watch the animated explanation</strong><small>See the math unfold step by step.</small></span><ArrowRight size={20} aria-hidden="true"/></a>}
+    <a className="fmj-problem-read-link" href="#written-solution" onClick={()=>{if(window.location.hash==="#written-solution")window.dispatchEvent(new Event("fmj-open-written"))}}><BookOpen size={20} aria-hidden="true"/> Read the step-by-step solution</a>
+  </nav>;
+}
+function ProblemNextActions({page}:{page:PageData}){
+  const problem=page.problem!;
+  return <section className="fmj-problem-next" aria-labelledby="problem-next-heading">
+    <h2 id="problem-next-heading">Keep learning</h2>
+    <div className="fmj-problem-next-grid">
+      {page.followUpPractice&&<a className="fmj-problem-next-card fmj-follow-up-practice" href={page.followUpPractice.path} aria-label={"Try a similar problem: "+page.followUpPractice.label}>
+        <Shapes size={21} aria-hidden="true"/><span><strong>Try a similar problem</strong><small>{page.followUpPractice.label}</small></span><ArrowRight size={18} aria-hidden="true"/>
+      </a>}
+      {page.problemLessonLinks?.map(lesson=><a key={lesson.path} className="fmj-problem-next-card" href={lesson.path}><BookOpen size={21} aria-hidden="true"/><span><strong>Learn the underlying idea</strong><small>{lesson.label}</small></span><ArrowRight size={18} aria-hidden="true"/></a>)}
+      {!page.problemLessonLinks?.length&&page.problemTopicLink&&<a className="fmj-problem-next-card" href={page.problemTopicLink.path}><BookOpen size={21} aria-hidden="true"/><span><strong>Explore this topic</strong><small>{page.problemTopicLink.label} lessons and practice</small></span><ArrowRight size={18} aria-hidden="true"/></a>}
+      {page.examAvailable&&problem.year&&<a className="fmj-problem-next-card" href={examEntryHref(problem.year,"timed")}><ClipboardCheck size={21} aria-hidden="true"/><span><strong>Take the full {problem.year} exam</strong><small>25 questions · timed practice</small></span><ArrowRight size={18} aria-hidden="true"/></a>}
+      <a className="fmj-problem-next-card" href="/daily"><CalendarDays size={21} aria-hidden="true"/><span><strong>Try the Daily Challenge</strong><small>One problem each day · compare your results</small></span><ArrowRight size={18} aria-hidden="true"/></a>
+      {page.related?.map(related=><a key={related.path} className="fmj-problem-next-card fmj-problem-next-neighbor" href={related.path}><span><strong>Next problem in this paper</strong><small>{related.label}</small></span><ArrowRight size={18} aria-hidden="true"/></a>)}
+    </div>
+  </section>;
+}
+function ArchiveExamCallout(){
+  return <section className="fmj-year-exam fmj-archive-exam-entry" aria-labelledby="archive-exam-heading"><div><h2 id="archive-exam-heading">Practice an entire AMC 8 exam</h2><p>Choose a contest year, solve all 25 questions with a 40-minute timer or at your own pace, and get targeted study suggestions.</p></div><div className="fmj-year-exam-actions"><a className="fmj-year-exam-primary" href="/exams">Choose a practice exam <span aria-hidden="true">→</span></a></div></section>;
 }
 function YearProblemLinks({ links }: { links: ContentLink[] }) {
   return <section aria-labelledby="year-problems-heading">
@@ -84,8 +109,10 @@ export function PublicContentPage({ page }: { page: PageData }) {
     }
     openWritten();
     window.addEventListener("hashchange", openWritten);
+    window.addEventListener("fmj-open-written", openWritten);
     return () => {
       window.removeEventListener("hashchange", openWritten);
+      window.removeEventListener("fmj-open-written", openWritten);
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
   }, [page.kind]);
@@ -111,27 +138,28 @@ export function PublicContentPage({ page }: { page: PageData }) {
     {page.breadcrumbs.length > 0 && <nav aria-label="Breadcrumb"><ol className="fmj-breadcrumbs">{page.breadcrumbs.map((b,i) => <li key={b.path}>{i===page.breadcrumbs.length-1 ? <span aria-current="page">{b.label}</span> : <a href={b.path}>{b.label}</a>}</li>)}</ol></nav>}
     <section className="fmj-page-heading"><h1>{starter ? "Quick AMC 8 practice" : page.heading}</h1>
       {starter ? <a href="/practice">Browse practice by topic and difficulty</a> : <p>{page.lesson?.intro ?? page.topic?.intro ?? page.description}</p>}</section>
-    {(page.kind==="lesson"||page.kind==="problems"||page.kind==="problem") && <p><a href="/dashboard#study-plan">← Your study plan</a></p>}
+    {(page.kind==="lesson"||page.kind==="problems") && <p><a href="/dashboard#study-plan">← Your study plan</a></p>}
     {page.lesson && <section className="fmj-lesson-overview"><h2>What you'll learn</h2><ul>{page.lesson.objectives.map(o => <li key={o}>{o}</li>)}</ul>{page.lesson.prerequisites.length > 0 && <><h2>Before you start</h2><Links links={page.lesson.prerequisites} /></>}</section>}
     {page.kind === "not-found" && <Links links={[{ label:"Explore the lessons",path:"/learn"},{label:"Browse AMC 8 problems",path:"/archive"}]} />}
     {page.kind === "practice" && !starter && <p className="fmj-daily-practice-link"><a href="/daily">Daily Challenge: one AMC 8 problem, every day →</a></p>}
     {page.topics && <TopicDirectory topics={page.topics} />}
     {page.topic && <TopicHub topic={page.topic} />}
     {page.lanes && !starter && <PracticeDirectory lanes={page.lanes} />}
+    {page.kind === "archive" && <ArchiveExamCallout />}
     {page.kind === "year" && page.year && page.examAvailable && <YearExamEntry year={page.year} />}
     {page.kind === "year" && page.links && <YearProblemLinks links={page.links} />}
     {page.links && page.kind !== "problems" && page.kind !== "year" && <section><h2>{page.kind === "archive" ? "Choose a contest year" : "Published worked solutions"}</h2><Links links={page.links} /></section>}
     {page.problem && <><ProblemStatement problem={page.problem} showTitle={false} diagrams={page.diagrams} />
+      <ProblemSolutionActions animated={!!page.problemHasAnimation} />
       {page.problem.hints?.length ? <noscript><details className="fmj-public-details"><summary>Hints</summary><ol>{page.problem.hints.map((h,i) => <li key={i}>{h}</li>)}</ol></details></noscript> : null}
       {load && <ClientFeature load={load} label="problem practice and animated explanation" />}
-      <details className="fmj-public-details" id="written-solution"><summary>Read the step-by-step solution</summary><WrittenSolution problem={page.problem} />
-        {page.followUpPractice && <SimilarProblemLink link={page.followUpPractice} />}
-      </details><AttributionNotice /></>}
+      <details className="fmj-public-details" id="written-solution"><summary>Read the step-by-step solution</summary><WrittenSolution problem={page.problem} /></details>
+      <ProblemNextActions page={page} /><AttributionNotice /></>}
     {load && page.kind !== "problem" && (page.kind === "practice" ? <div id="focused-practice"><ClientFeature load={load} label="practice tools" /></div>
       : <ClientFeature load={load} label={page.kind === "lesson" ? "guided lesson" : "practice tools"} />)}
     {page.kind === "problems" && page.links && <PublishedSolutions links={page.links} />}
     {page.lesson?.recap && <details className="fmj-public-details"><summary>Worked recap: {page.lesson.recap.title}</summary>{page.lesson.recap.paragraphs.map(p => <p key={p}>{p}</p>)}</details>}
-    {page.related && page.related.length > 0 && <section><h2>Keep exploring</h2><Links links={page.related} /></section>}
+    {page.kind !== "problem" && page.related && page.related.length > 0 && <section><h2>Keep exploring</h2><Links links={page.related} /></section>}
     {page.topicLinks && page.topicLinks.length > 0 && <section aria-labelledby="lesson-topics-heading">
       <h2 id="lesson-topics-heading">Explore this topic</h2>
       <p>Find related lessons, strategy guides, and handpicked past problems.</p>
