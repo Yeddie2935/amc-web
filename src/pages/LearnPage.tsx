@@ -1,3 +1,5 @@
+import {useLessonContinuity} from "../hooks/useLessonContinuity";
+import {LessonContinuityCard} from "../components/lesson/LessonContinuityCard";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { curriculumMeta, curriculumNodes } from "../data/curriculum";
@@ -9,6 +11,8 @@ function lessonTypeLabel(type: "foundation" | "technique" | "connector") {
 }
 
 export function LearnPage() {
+  const summary=useLessonContinuity();
+  const progressById=new Map(summary?.lessons.map(l=>[l.id,l]));
 
   return (
     <>
@@ -24,6 +28,7 @@ export function LearnPage() {
           </p>
         </section>
 
+        {summary&&<LessonContinuityCard lesson={summary.resume} completed={summary.completed} total={curriculumNodes.length}/>}
         <p><a className="fmj-topic-secondary" href="/topics">Find lessons and practice by math topic →</a></p>
 
         {curriculumMeta.strandOrder.map((strand) => {
@@ -40,21 +45,25 @@ export function LearnPage() {
               </div>
 
               <div className="fmj-learn-grid">
-                {lessons.map((lesson) => (
+                {lessons.map((lesson) => {
+                  const progress=progressById.get(lesson.id);
+                  const partial=progress&&progress.completed>0&&progress.completed<progress.total;
+                  return (
                   <div
                     key={lesson.id}
                     className="fmj-learn-card fmj-learn-card-link"
                   >
-                    <a href={`/learn/${lesson.id}`}><strong>
+                    <a href={`/learn/${lesson.id}${partial?"#resume-lesson":""}`}><strong>
                       {lesson.id} · {lesson.title}
                     </strong></a>
                     <p>{lesson.coreInsight}</p>
+                    {progress&&progress.completed>0&&<div className="fmj-lesson-card-progress">{partial?`${progress.completed}/${progress.total} steps completed`:"Lesson complete"}<progress value={progress.completed} max={progress.total} aria-label={lesson.title+" completed steps"}/></div>}
                     <span>
                       {lessonTypeLabel(lesson.lessonType)}
                       {lesson.hardPrerequisites.length > 0 ? <> · Prerequisites: {lesson.hardPrerequisites.map((id,i) => <span key={id}>{i > 0 ? ", " : ""}<a href={`/learn/${id}`}>{id}</a></span>)}</> : " · No prerequisites"}
                     </span>
                   </div>
-                ))}
+                )})}
               </div>
             </section>
           );

@@ -69,7 +69,7 @@ export function TopicHub({ topic }: { topic: TopicData }) {
           {bank.problems.map(problem => <li key={problem.id} className="fmj-topic-card">
             <div><h4><a href={problem.path}>{problem.label}</a></h4><p className="fmj-topic-meta">{problem.concept} · Level {problem.difficulty}</p></div>
             <div className="fmj-topic-problem-actions">
-              {problem.animated && <a href={problem.path+"#animated-explanation"} aria-label={"Animated explanation: "+problem.label}>Animated explanation</a>}
+              {problem.animated && <a className="fmj-topic-animation-link" href={problem.path+"#animated-explanation"} aria-label={"Animated explanation: "+problem.label}>▶ Watch animation</a>}
               <a href={problem.path+"#written-solution"} aria-label={"Written solution: "+problem.label}>Written solution</a>
             </div>
           </li>)}

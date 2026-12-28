@@ -154,6 +154,24 @@ export function PracticePage({ embedded = false }: { embedded?: boolean } = {}) 
 
   // Focus moves to the new question or results after advancing, never on initial load.
   const stageRef = useRef<HTMLDivElement>(null);
+  const focusedEntryHandled = useRef(false);
+  useEffect(() => {
+    // A topic link explicitly targets #focused-practice, but the static
+    // wrapper's placeholder can be replaced by a session after browser hash
+    // scrolling. Focus the real question after the async session mounts.
+    // Ordinary /practice browsing, filter links without the hash, and later
+    // navigation retain their normal scroll behavior.
+    if (focusedEntryHandled.current || !currentProblem || starter ||
+        window.location.hash !== "#focused-practice") return;
+    const frame = requestAnimationFrame(() => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      focusedEntryHandled.current = true;
+      stage.focus({ preventScroll: true });
+      stage.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [currentProblem?.id, starter]);
   useEffect(() => {
     if (currentIndex > 0) {
       stageRef.current?.focus({ preventScroll: true });

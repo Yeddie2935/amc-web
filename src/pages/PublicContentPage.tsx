@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import {recordFeatureEvent} from "../lib/featureAnalytics";
 import type { PageData, ContentLink } from "../seo/types";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { SiteFooter } from "../components/layout/SiteFooter";
@@ -29,7 +30,7 @@ function YearExamEntry({ year }: { year: number }) {
 }
 function ProblemSolutionActions({animated}:{animated:boolean}){
   return <nav className="fmj-problem-solution-actions" aria-label="Explanation options">
-    {animated&&<a className="fmj-problem-watch-link" href="#animated-explanation" onClick={()=>{if(window.location.hash==="#animated-explanation")window.dispatchEvent(new Event("fmj-open-animation"))}}><PlayCircle size={24} aria-hidden="true"/><span><strong>Watch the animated explanation</strong><small>See the math unfold step by step.</small></span><ArrowRight size={20} aria-hidden="true"/></a>}
+    {animated&&<a className="fmj-problem-watch-link" href="#animated-explanation" onClick={()=>{if(window.location.hash==="#animated-explanation")window.dispatchEvent(new Event("fmj-open-animation"))}}><PlayCircle size={24} aria-hidden="true"/><span><strong>Watch the animated explanation</strong><small>See the reasoning step by step · reveals the solution.</small></span><ArrowRight size={20} aria-hidden="true"/></a>}
     <a className="fmj-problem-read-link" href="#written-solution" onClick={()=>{if(window.location.hash==="#written-solution")window.dispatchEvent(new Event("fmj-open-written"))}}><BookOpen size={20} aria-hidden="true"/> Read the step-by-step solution</a>
   </nav>;
 }
@@ -38,14 +39,14 @@ function ProblemNextActions({page}:{page:PageData}){
   return <section className="fmj-problem-next" aria-labelledby="problem-next-heading">
     <h2 id="problem-next-heading">Keep learning</h2>
     <div className="fmj-problem-next-grid">
-      {page.followUpPractice&&<a className="fmj-problem-next-card fmj-follow-up-practice" href={page.followUpPractice.path} aria-label={"Try a similar problem: "+page.followUpPractice.label}>
+      {page.followUpPractice&&<a className="fmj-problem-next-card fmj-follow-up-practice" href={page.followUpPractice.path} onClick={()=>recordFeatureEvent("related_learning_opened","practice")} aria-label={"Try a similar problem: "+page.followUpPractice.label}>
         <Shapes size={21} aria-hidden="true"/><span><strong>Try a similar problem</strong><small>{page.followUpPractice.label}</small></span><ArrowRight size={18} aria-hidden="true"/>
       </a>}
-      {page.problemLessonLinks?.map(lesson=><a key={lesson.path} className="fmj-problem-next-card" href={lesson.path}><BookOpen size={21} aria-hidden="true"/><span><strong>Learn the underlying idea</strong><small>{lesson.label}</small></span><ArrowRight size={18} aria-hidden="true"/></a>)}
-      {!page.problemLessonLinks?.length&&page.problemTopicLink&&<a className="fmj-problem-next-card" href={page.problemTopicLink.path}><BookOpen size={21} aria-hidden="true"/><span><strong>Explore this topic</strong><small>{page.problemTopicLink.label} lessons and practice</small></span><ArrowRight size={18} aria-hidden="true"/></a>}
-      {page.examAvailable&&problem.year&&<a className="fmj-problem-next-card" href={examEntryHref(problem.year,"timed")}><ClipboardCheck size={21} aria-hidden="true"/><span><strong>Take the full {problem.year} exam</strong><small>25 questions · timed practice</small></span><ArrowRight size={18} aria-hidden="true"/></a>}
-      <a className="fmj-problem-next-card" href="/daily"><CalendarDays size={21} aria-hidden="true"/><span><strong>Try the Daily Challenge</strong><small>One problem each day · compare your results</small></span><ArrowRight size={18} aria-hidden="true"/></a>
-      {page.related?.map(related=><a key={related.path} className="fmj-problem-next-card fmj-problem-next-neighbor" href={related.path}><span><strong>Next problem in this paper</strong><small>{related.label}</small></span><ArrowRight size={18} aria-hidden="true"/></a>)}
+      {page.problemLessonLinks?.map(lesson=><a key={lesson.path} className="fmj-problem-next-card" href={lesson.path} onClick={()=>recordFeatureEvent("related_learning_opened","lesson")}><BookOpen size={21} aria-hidden="true"/><span><strong>Learn the underlying idea</strong><small>{lesson.label}</small></span><ArrowRight size={18} aria-hidden="true"/></a>)}
+      {!page.problemLessonLinks?.length&&page.problemTopicLink&&<a className="fmj-problem-next-card" href={page.problemTopicLink.path} onClick={()=>recordFeatureEvent("related_learning_opened","topic")}><BookOpen size={21} aria-hidden="true"/><span><strong>Explore this topic</strong><small>{page.problemTopicLink.label} lessons and practice</small></span><ArrowRight size={18} aria-hidden="true"/></a>}
+      {page.examAvailable&&problem.year&&<a className="fmj-problem-next-card" href={examEntryHref(problem.year,"timed")} onClick={()=>recordFeatureEvent("related_learning_opened","exam")}><ClipboardCheck size={21} aria-hidden="true"/><span><strong>Take the full {problem.year} exam</strong><small>25 questions · timed practice</small></span><ArrowRight size={18} aria-hidden="true"/></a>}
+      <a className="fmj-problem-next-card" href="/daily" onClick={()=>recordFeatureEvent("related_learning_opened","daily")}><CalendarDays size={21} aria-hidden="true"/><span><strong>Try the Daily Challenge</strong><small>One problem each day · compare your results</small></span><ArrowRight size={18} aria-hidden="true"/></a>
+      {page.related?.map(related=><a key={related.path} className="fmj-problem-next-card fmj-problem-next-neighbor" href={related.path} onClick={()=>recordFeatureEvent("related_learning_opened","next_problem")}><span><strong>Next problem in this paper</strong><small>{related.label}</small></span><ArrowRight size={18} aria-hidden="true"/></a>)}
     </div>
   </section>;
 }
@@ -74,7 +75,7 @@ function PublishedSolutions({ links }: { links: ContentLink[] }) {
   }
   return <section className="fmj-published-solutions" aria-labelledby="published-solutions-heading">
     <h2 id="published-solutions-heading">Published worked solutions</h2>
-    <p>Browse {links.length} worked solutions by contest year. Choose a year to expand its problems.</p>
+    <p>Browse {links.length} worked solutions by contest year, including animated explanations where available. Choose a year to expand its problems.</p>
     {[...byYear.entries()].sort(([a], [b]) => b - a).map(([year, problems]) =>
       <details key={year} className="fmj-solution-year">
         <summary><span>{year} AMC 8</span><span className="fmj-solution-year-count">{problems.length} problems</span></summary>

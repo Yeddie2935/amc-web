@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import {createServer} from "vite";
+const vite=await createServer({server:{middlewareMode:true},appType:"custom",optimizeDeps:{noDiscovery:true,include:[]}});
+try {
+  const data=new Map();
+  globalThis.window={localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k),key:i=>[...data.keys()][i],get length(){return data.size}},dispatchEvent(){}};
+  const storage=await vite.ssrLoadModule("/src/lib/lessonProgressStorage.ts");
+  const summary=await vite.ssrLoadModule("/src/lib/lessonContinuity.ts");
+  const manifest=(await import("../src/data/studyLessonManifest.json",{with:{type:"json"}})).default;
+  assert.equal(summary.readLessonContinuity().resume,null);
+  assert.equal(summary.readLessonContinuity().lessons.length,50);
+  const prefix=storage.LESSON_PROGRESS_PREFIX;
+  const a=manifest.C2.beatIds,b=manifest.N4.beatIds;
+  data.set(prefix+"C2",JSON.stringify(a.slice(0,2)));
+  assert.equal(summary.readLessonContinuity().resume.id,"C2","legacy consecutive progress");
+  storage.saveLessonProgress("N4",b,3);
+  assert.equal(summary.readLessonContinuity().resume.id,"N4","most recently progressed");
+  storage.saveLessonProgress("N4",b,1);
+  assert.equal(storage.readLessonProgress("N4",b),3,"stale write cannot truncate newer progress");
+  storage.saveLessonProgress("N4",b,b.length-1);
+  assert.equal(summary.readLessonContinuity().resume.id,"C2","do not suggest completed lesson");
+  assert.equal(summary.readLessonContinuity().completed,1);
+  data.set(prefix+"C2",JSON.stringify([a[0],"old-deleted-beat",...a.slice(2)]));
+  assert.equal(summary.readLessonContinuity().resume.completed,1,"only recognize unchanged prefix");
+  data.set(prefix+"C2","broken json");
+  assert.equal(summary.readLessonContinuity().resume,null);
+  storage.clearLessonProgress();
+  assert.equal(summary.readLessonContinuity().completed,0);
+  assert.equal(data.size,0,"reset clears optional recent pointer");
+  window.localStorage.setItem=()=>{throw Error("quota")};
+  assert.equal(storage.saveLessonProgress("C2",a,0),false,"blocked writes reported");
+  window.localStorage.getItem=()=>{throw Error("denied")};
+  assert.equal(summary.readLessonContinuity().resume,null,"blocked reads degrade gracefully");
+  console.log("Lesson continuity: 50 known lessons, legacy prefix, most recent, stale writes, completion, manifest change, corrupt data, reset, denied storage PASS");
+} finally {delete globalThis.window;await vite.close();}

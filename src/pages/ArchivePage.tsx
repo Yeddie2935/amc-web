@@ -95,6 +95,7 @@ export function ArchivePage({ embedded = false }: { embedded?: boolean } = {}) {
               </button>
             )}
             <ProblemWorkspace
+              key={selectedProblem.id}
               followUpOrigin="archive"
               problem={selectedProblem}
               progress={progressApi.progress}

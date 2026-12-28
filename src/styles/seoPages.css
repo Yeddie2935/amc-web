@@ -120,3 +120,6 @@
 .fmj-archive-selected-exam small{color:#475569;margin-top:4px;line-height:1.35}
 .fmj-archive-selected-exam a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;background:#4338ca;color:white;text-decoration:none;font-weight:700;font-size:.85rem}
 @media(max-width:650px){.fmj-problem-solution-actions,.fmj-problem-next-grid{grid-template-columns:minmax(0,1fr)}.fmj-problem-read-link{justify-content:center}.fmj-archive-selected-exam{align-items:stretch;flex-direction:column}.fmj-archive-selected-exam a{justify-content:center}}
+.fmj-compact-row-wrapper>.fmj-compact-explanation{display:flex;align-items:center;gap:.35rem;min-height:44px;color:#3730a3;font-weight:650}
+.fmj-topic-problem-actions .fmj-topic-animation-link{border:1px solid #4338ca;background:#4338ca;color:#fff;border-radius:8px;padding:.5rem .75rem;text-decoration:none}
+.fmj-topic-problem-actions .fmj-topic-animation-link:hover{background:#3730a3}

@@ -44,7 +44,21 @@
 .fmj-daily-solution{border-top:1px solid var(--daily-line);margin-top:20px;padding-top:18px;line-height:1.6;overflow-wrap:anywhere}
 .fmj-daily-solution p{margin:0 0 9px}.fmj-daily-solution code{display:block;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;background:#f1f5f9;color:#172033;padding:10px;border-radius:9px}
 .fmj-daily-review-links{display:grid;gap:5px;margin-top:10px}.fmj-daily-review-links a{display:flex;align-items:center;min-height:44px;color:#3730a3;font-weight:700;font-size:.9rem;overflow-wrap:anywhere}
-.fmj-daily-share{margin-top:16px}.fmj-daily-share button{width:100%}.fmj-daily-share p:empty{display:none}.fmj-daily-share textarea{display:block;resize:vertical;min-height:106px;font:inherit;border:1px solid var(--daily-line);padding:9px;border-radius:8px;width:100%;overflow-wrap:anywhere}
+/* Spoiler-free public share preview; no problem content or community data. */
+.fmj-daily-share{margin-top:16px;min-width:0;padding:14px;border:1px solid #c7d2fe;border-radius:12px;background:#f7f8ff}
+.fmj-daily-share-header{display:flex;gap:10px;align-items:flex-start}
+.fmj-daily-share-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;color:#3730a3;background:#e0e7ff}
+.fmj-daily-share-header h3{margin:0;color:#312e81;font-size:1rem;line-height:1.4}
+.fmj-daily-share-header p{margin:3px 0 0;color:#475569;font-size:.83rem;line-height:1.4}
+.fmj-daily-share-preview{font:inherit;font-size:.88rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#334155;padding:12px;border:1px solid var(--daily-line);border-radius:10px;margin:12px 0 0;min-width:0}
+.fmj-daily-share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.fmj-daily-share-actions button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 7px;font-size:.85rem}
+.fmj-daily-share-actions button svg{flex:none}
+.fmj-daily-share-actions button.fmj-daily-share-main{color:#fff;background:var(--daily-blue);border-color:var(--daily-blue)}
+.fmj-daily-share p:empty{display:none}
+.fmj-daily-share textarea{display:block;resize:vertical;min-height:150px;font:inherit;border:1px solid var(--daily-line);padding:9px;border-radius:8px;width:100%;overflow-wrap:anywhere}
+.fmj-daily-share textarea:focus-visible{outline:3px solid #818cf8;outline-offset:3px}
+@media(max-width:359px){.fmj-daily-share-actions{grid-template-columns:1fr}}
 .fmj-daily-timer{display:inline-flex;align-items:center;gap:5px;margin-left:auto;color:#3730a3;background:#f0f1ff;padding:5px 10px;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fmj-daily-community-opt{display:flex;align-items:flex-start;gap:8px;margin-top:15px;color:#475569;font-size:.82rem;line-height:1.5;cursor:pointer}
 .fmj-daily-community-opt input{accent-color:var(--daily-blue);margin-top:3px;flex:none}
@@ -65,3 +79,6 @@
 .fmj-daily-time-column{height:100px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #dce4ee}.fmj-daily-time-column span{display:block;width:70%;background:#a5b4fc;border-radius:5px 5px 0 0}.fmj-daily-time-you .fmj-daily-time-column span{background:#4338ca}
 .fmj-daily-time-count{font-size:.75rem;font-variant-numeric:tabular-nums}.fmj-daily-time-chart small{line-height:1.2;font-size:clamp(.58rem,2vw,.72rem);overflow-wrap:anywhere}.fmj-daily-time-marker{min-height:14px;color:#3730a3;font-weight:750}
 @media(max-width:400px){.fmj-daily-community{padding:12px}.fmj-daily-time-chart{gap:3px}.fmj-daily-time-chart small{font-size:.59rem}}
+.fmj-daily-review-links .fmj-daily-watch{background:#4338ca;color:#fff;text-decoration:none;border-radius:10px;padding:.65rem 1rem;justify-content:center;min-height:46px}
+.fmj-daily-review-links .fmj-daily-watch:hover{background:#3730a3}
+.fmj-daily-review-links .fmj-daily-watch:focus-visible{outline:3px solid #818cf8;outline-offset:3px}

@@ -56,5 +56,14 @@ try {
  for(const [request,expected] of [[{...req,method:"GET"},405],[{...req,headers:{...req.headers,origin:"https://other.test"}},403],[req,400]]){const res=response();await api.default(request,res);assert.equal(res.code,expected);assert.equal(res.headers["Cache-Control"],"no-store")}
  const currentDate=schedule.easternDate(),current=schedule.resolveChallenge(currentDate);
  if(current){const res=response();await api.default({...req,body:{date:currentDate,challengeId:current.id,choice:dailyContent(current).problem.answer,token:randomUUID(),elapsedMs:1000}},res);assert.equal(res.code,503)}
+ // A deployed UX preview must not reach configured Redis, even if it inherits
+ // credentials. Supply deliberately unusable test credentials and spy on fetch.
+ if(current){
+  const keys=["VERCEL_ENV","MATHINKING_ALLOW_PREVIEW_COMMUNITY","UPSTASH_REDIS_REST_URL","UPSTASH_REDIS_REST_TOKEN"];
+  const before=Object.fromEntries(keys.map(key=>[key,process.env[key]]));const originalFetch=globalThis.fetch;let calls=0;
+  try{process.env.VERCEL_ENV="preview";delete process.env.MATHINKING_ALLOW_PREVIEW_COMMUNITY;process.env.UPSTASH_REDIS_REST_URL="https://example.invalid";process.env.UPSTASH_REDIS_REST_TOKEN="test-only";globalThis.fetch=async()=>{calls++;throw Error("Unexpected preview write")};
+   const res=response();await api.default({...req,body:{date:currentDate,challengeId:current.id,choice:dailyContent(current).problem.answer,token:randomUUID(),elapsedMs:1000}},res);assert.equal(res.code,503);assert.equal(calls,0);assert.match(res.body.error,/preview/);
+  }finally{globalThis.fetch=originalFetch;for(const key of keys){if(before[key]===undefined)delete process.env[key];else process.env[key]=before[key]}}
+ }
  console.log("Daily timing, storage compatibility, pause/resume, bin boundaries, anonymous receipt, server validation, retry dedupe contract, sample suppression and unavailable-store fallback passed.");
 }finally{await vite.close()}

@@ -33,6 +33,7 @@ export function CompactProblemList({
     <div className="fmj-compact-list">
       {problems.map((problem) => {
         const status = getProblemStatus(problem, progress);
+        const animated = Boolean(problem.animation || problem.animationFrames?.length);
         return (
           <div className="fmj-compact-row-wrapper" key={problem.id}><button
             type="button"
@@ -49,7 +50,7 @@ export function CompactProblemList({
               <span>{getDifficultyLabel(problem.difficulty).replace(" · ", " ")}</span>
               <em className={`status-${status}`}>{status}</em>
             </div>
-          </button>{publication.problemIds.includes(problem.id) && <a href={`/problems/${problem.id}`}>Open full solution</a>}</div>
+          </button>{publication.problemIds.includes(problem.id) && <a className="fmj-compact-explanation" href={`/problems/${problem.id}`}>{animated && <span aria-hidden="true">▶</span>}{animated ? "Problem & animated explanation" : "Problem & written solution"}</a>}</div>
         );
       })}
     </div>

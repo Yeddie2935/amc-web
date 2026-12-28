@@ -63,16 +63,16 @@ try{
  let run=(await saved()).diagnostic;assert.equal(run.ids.length,10);
  const timing=async(pid)=> (await saved()).diagnostic.timing.questions[pid].elapsedMs;
  await send("Page.bringToFront");await wait(()=>ev("document.hasFocus() && document.visibilityState==='visible'"),"diagnostic focused");
- await pause(2200);const initialTiming=await timing(run.ids[0]);assert(initialTiming>=1000,"foreground timer saved");
+ await wait(async()=>await timing(run.ids[0])>=1000,"foreground timer saved");
  // Headless Chrome does not reliably hide inactive tabs. Exercise the real
  // page visibility and focus event handlers with controlled browser states.
  await ev("Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'))");
  const hidden=await timing(run.ids[0]);await pause(2600);assert.equal(await timing(run.ids[0]),hidden,"hidden tab time paused");
  await ev("delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'))");
  await wait(()=>ev("document.hasFocus() && document.visibilityState==='visible'"),"diagnostic resumed");
- await pause(2200);assert(await timing(run.ids[0])>hidden+1000,"resumed foreground time");
+ await wait(async()=>await timing(run.ids[0])>hidden+1000,"resumed foreground time");
  const preReload=await timing(run.ids[0]);await reload(".fmj-study-choices");assert(await timing(run.ids[0])>=preReload,"reload preserves time");
- await click("Next question →");const q1before=await timing(run.ids[1]);await pause(2200);assert(await timing(run.ids[1])>q1before+1000,"different question timer");
+ await click("Next question →");const q1before=await timing(run.ids[1]);await wait(async()=>await timing(run.ids[1])>q1before+1000,"different question timer");
  await click("← Previous");const preLeave=await timing(run.ids[0]);await click("← Back to study plan");await pause(2200);const offPage=await timing(run.ids[0]);assert(offPage-preLeave<1000,"leaving diagnostic pauses time");await click("Resume diagnostic");await wait(()=>ev("!!document.querySelector('.fmj-study-choices')"),"resume diagnostic");
  console.log("Foreground, simulated hidden-tab event, resume, reload, question revisit and leave tested.");
  const q0=await problem(run.ids[0]);

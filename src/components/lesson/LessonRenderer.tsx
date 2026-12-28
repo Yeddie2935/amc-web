@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { readLessonProgress, saveLessonProgress } from "../../lib/lessonProgressStorage";
+import { useEffect, useRef, useState } from "react";
+import { recordFeatureEvent } from "../../lib/featureAnalytics";
+import { LESSON_PROGRESS_PREFIX, readLessonProgress, saveLessonProgress } from "../../lib/lessonProgressStorage";
 import type {
   GeneratedProblemArtifact,
   LessonBeat,
@@ -255,6 +256,43 @@ function LessonSession({
     readLessonProgress(lesson.lessonId, beatIds)
   );
   const storyRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [storageWarning,setStorageWarning]=useState(false);
+  const [resetEpoch,setResetEpoch]=useState(0);
+  const memoryOnly=useRef(false);
+  const jumpToCurrent=()=>{
+    const active=storyRef.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    const target=active??sectionRef.current?.querySelector<HTMLElement>(".fmj-lesson-complete");
+    if(target){target.scrollIntoView({block:"start"});target.focus({preventScroll:true});}
+  };
+  useEffect(()=>{
+    let frame:number|undefined;
+    function open(){
+      if(!["#resume-lesson","#study-lesson"].includes(window.location.hash))return;
+      if(frame!==undefined)cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(jumpToCurrent);
+    }
+    open();
+    window.addEventListener("hashchange",open);
+    return ()=>{window.removeEventListener("hashchange",open);if(frame!==undefined)cancelAnimationFrame(frame)};
+  },[lesson.lessonId]);
+  useEffect(()=>{
+    function sync(resetAllowed:boolean){
+      if(memoryOnly.current)return;
+      const next=readLessonProgress(lesson.lessonId,beatIds);
+      setCompletedThrough(previous=>next>previous||resetAllowed?next:previous);
+    }
+    function storage(e:StorageEvent){
+      if(e.key!==null&&e.key!==LESSON_PROGRESS_PREFIX+lesson.lessonId)return;
+      if(!memoryOnly.current&&(e.key===null||e.newValue===null)){setResetEpoch(n=>n+1);sync(true);}
+      else sync(false);
+    }
+    function refresh(){sync(false)}
+    window.addEventListener("storage",storage);
+    window.addEventListener("pageshow",refresh);
+    window.addEventListener("focus",refresh);
+    return ()=>{window.removeEventListener("storage",storage);window.removeEventListener("pageshow",refresh);window.removeEventListener("focus",refresh)};
+  },[lesson.lessonId]);
   const hasInvalidBeatIds =
     beatIds.some((id) => typeof id !== "string" || !id.trim()) ||
     new Set(beatIds).size !== beatIds.length;
@@ -287,7 +325,7 @@ function LessonSession({
   const lessonComplete = completedThrough >= lastIndex;
 
   return (
-    <section className="fmj-lesson-renderer" aria-labelledby={`${lesson.lessonId}-title`}>
+    <section className="fmj-lesson-renderer" id="study-lesson" ref={sectionRef} aria-labelledby={`${lesson.lessonId}-title`}>
       <header className="fmj-lesson-heading">
         <p className="fmj-eyebrow">Interactive lesson</p>
         <h2 id={`${lesson.lessonId}-title`}>{lesson.title}</h2>
@@ -305,19 +343,17 @@ function LessonSession({
             }}
           />
         </div>
+        <p className="fmj-lesson-step-count">{Math.max(0, completedThrough+1)} of {lesson.beats.length} steps completed{storageWarning?" (this tab only)":""}</p>
+        {storageWarning&&<p role="status">Your browser could not save this lesson. Keep this tab open to retain progress.</p>}
         {completedThrough >= 0 && !lessonComplete && (
-          <Button variant="secondary" onClick={() => {
-            const active = storyRef.current?.querySelector<HTMLElement>('[aria-current="step"]');
-            active?.scrollIntoView({ block: "start" });
-            active?.focus({ preventScroll: true });
-          }}>Resume lesson</Button>
+          <Button variant="secondary" onClick={jumpToCurrent}>Resume lesson</Button>
         )}
       </header>
 
       <div className="fmj-lesson-story" ref={storyRef}>
         {lesson.beats.slice(0, visibleThrough + 1).map((beat, index) => (
           <BeatFrame
-            key={`${lesson.lessonId}-${beat.id}`}
+            key={`${lesson.lessonId}-${beat.id}-${resetEpoch}`}
             beat={beat}
             index={index}
             isActive={!lessonComplete && index === activeIndex}
@@ -326,15 +362,21 @@ function LessonSession({
             generatedProblemArtifacts={generatedProblemArtifacts}
             onComplete={() => {
               const next = Math.max(completedThrough, index);
-              saveLessonProgress(lesson.lessonId, beatIds, next);
-              setCompletedThrough(next);
+              const previous=Math.max(completedThrough,readLessonProgress(lesson.lessonId,beatIds));
+              const saved=saveLessonProgress(lesson.lessonId, beatIds, next);
+              memoryOnly.current=!saved;
+              setStorageWarning(!saved);
+              setCompletedThrough(saved?Math.max(next,readLessonProgress(lesson.lessonId,beatIds)):next);
+              // Count only real transitions, not a rehydrated/other-tab completion.
+              if (previous < 0 && next >= 0) recordFeatureEvent("lesson_started");
+              if (previous < lastIndex && next >= lastIndex) recordFeatureEvent("lesson_completed");
             }}
           />
         ))}
       </div>
 
       {lessonComplete && (
-        <div className="fmj-lesson-complete" role="status">
+        <div className="fmj-lesson-complete" role="status" tabIndex={-1}>
           <strong>Lesson complete</strong>
           <p>The full mathematical story remains above for review.</p>
         </div>

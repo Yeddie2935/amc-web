@@ -67,5 +67,8 @@ export default async function handler(req:RequestLike,res:ResponseLike){
  try{if(typeof body==="string"){if(body.length>1024)return res.status(400).json({error:"Invalid submission"});body=JSON.parse(body)}if(JSON.stringify(body)?.length>1024)return res.status(400).json({error:"Invalid submission"})}catch{return res.status(400).json({error:"Invalid submission"})}
  const submission=validateSubmission(body);
  if(!submission)return res.status(400).json({error:"Invalid or expired challenge"});
+ // UX previews are read-only with respect to community storage. A deliberately
+ // isolated preview database can be tested only with an explicit server opt-in.
+ if(process.env.VERCEL_ENV==="preview"&&process.env.MATHINKING_ALLOW_PREVIEW_COMMUNITY!=="1")return res.status(503).json({error:"Community statistics unavailable in preview"});
  try{return res.status(200).json(await countSubmission(submission))}catch{return res.status(503).json({error:"Community statistics unavailable"})}
 }

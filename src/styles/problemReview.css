@@ -13,7 +13,7 @@
 .fmj-review-feedback{margin:0;font-weight:700;padding:.6rem;border-radius:8px}.fmj-review-feedback.correct{background:#dcfce7;color:#166534}.fmj-review-feedback.incorrect{background:#fff7ed;color:#9a3412}
 .fmj-review-hints{margin:0}
 .fmj-review-animation{scroll-margin-top:6rem;border:1px solid #a5b4fc;border-radius:14px;background:#eef2ff;padding:1rem;display:grid;gap:.75rem;color:#1e1b4b}
-.fmj-review-animation p{margin:.25rem 0 0;color:#3730a3}.fmj-review-watch{justify-self:start;text-align:left}.fmj-problem-review .fmj-review-watch::before{content:"▶";margin-right:.4rem}.fmj-problem-review .fmj-review-watch[aria-expanded=true]::before{content:"▾"}
+.fmj-review-animation p{margin:.25rem 0 0;color:#3730a3}.fmj-review-watch{justify-self:start;text-align:left}
 .fmj-review-animation-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem .85rem;border-radius:8px;background:#4338ca;color:#fff!important;font-weight:700;text-decoration:none;margin:.5rem 0}
 #written-solution{scroll-margin-top:6rem}
 @media(max-width:480px){.fmj-review-actions button,.fmj-review-watch{width:100%}.fmj-review-answers{grid-template-columns:1fr}}
@@ -26,3 +26,17 @@
 .fmj-original-visual button:disabled{opacity:.55;cursor:not-allowed}
 @keyframes fmj-original-frame-in{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fmj-original-frame{animation:none}}
+/* One consistent visual-first disclosure for standalone and practice paths. */
+.fmj-review-animation.fmj-animation-collapsible{border:1px solid #a5b4fc;padding:1rem;min-width:0;grid-template-columns:minmax(0,1fr)}
+.fmj-review-animation .fmj-animation-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;width:fit-content;max-width:100%;background:#4338ca;color:#fff;border:1px solid #4338ca;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.fmj-review-animation .fmj-animation-toggle:hover{background:#3730a3}
+.fmj-review-animation .fmj-animation-toggle svg{flex:none}
+.fmj-animation-disclosure-content{min-width:0;max-width:100%}
+.fmj-animation-loading{min-height:120px;padding:1rem;background:#f8fafc;border-radius:14px}
+.fmj-problem-review,.fmj-workspace{min-width:0;grid-template-columns:minmax(0,1fr)}
+.fmj-written-toggle{justify-self:start;min-height:44px;text-align:center}
+.fmj-workspace .fmj-bookmark{flex:none;min-height:44px;min-width:44px}
+.fmj-answer-buttons button{min-height:44px}
+@media(max-width:480px){.fmj-review-animation .fmj-animation-toggle,.fmj-written-toggle{width:100%}.fmj-review-animation.fmj-animation-collapsible{padding:.75rem}}
+
+.fmj-bank-workspace:focus-visible,.fmj-archive-workspace:focus-visible{outline:2px solid #4338ca;outline-offset:2px;border-radius:16px}

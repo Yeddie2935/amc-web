@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { Component, lazy, Suspense, useContext, useState, type ReactNode } from "react";
 import { LessonBankContext } from "./LessonBankContext";
 import { getProblemSourceLabel } from "../../lib/problemUtils";
 import type { Problem } from "../../types/amc";
@@ -7,11 +7,12 @@ import type {
   LessonProblemAnimationPlan,
   LessonProblemBeat as LessonProblemBeatSpec,
 } from "../../types/lesson";
-import { ProblemAnimationStage } from "../animation/ProblemAnimationStage";
 import { getExplanationSteps } from "../animation/explanation";
 import { Button } from "../common/Button";
 import { ProblemStatement } from "../problem/ProblemStatement";
 import { LessonResolution } from "./LessonResolution";
+
+const ProblemAnimationStage = lazy(() => import("../animation/ProblemAnimationStage").then(m => ({ default: m.ProblemAnimationStage })));
 
 interface LessonProblemBeatProps {
   beat: LessonProblemBeatSpec;
@@ -72,6 +73,16 @@ export function selectLessonAnimationSteps(
   }
 
   return { stepIndices: [...indices] };
+}
+
+class LessonAnimationBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed
+      ? <div className="fmj-lesson-fallback" role="alert">Could not load this visual. You can continue using the problem text and written explanation, or reload the lesson.</div>
+      : this.props.children;
+  }
 }
 
 function LessonAnimation({
@@ -215,11 +226,15 @@ export function LessonProblemBeat({
   const showSourceBefore = sourceLabelTiming === "before";
   const showSourceAfter = sourceLabelTiming === "after";
   const problemAnimation = (
-    <LessonAnimation
-      problem={problem}
-      animation={beat.animation}
-      prompts={Array.isArray(beat.learnerPrompts) ? beat.learnerPrompts : []}
-    />
+    <LessonAnimationBoundary key={problem.id + ":" + beat.id}>
+      <Suspense fallback={<p className="fmj-feature-placeholder" role="status">Loading the guided visual…</p>}>
+        <LessonAnimation
+          problem={problem}
+          animation={beat.animation}
+          prompts={Array.isArray(beat.learnerPrompts) ? beat.learnerPrompts : []}
+        />
+      </Suspense>
+    </LessonAnimationBoundary>
   );
   const statement = <ProblemStatement problem={problem} />;
   const normalizedAnswer = selectedAnswer.trim().toLowerCase();

@@ -1,3 +1,5 @@
+import {useLessonContinuity} from "../hooks/useLessonContinuity";
+import {LessonContinuityCard} from "../components/lesson/LessonContinuityCard";
 import { sampleProblems } from "../data/sampleProblems";
 import { summarizeByCategory } from "../lib/problemUtils";
 import { useLocalProgress } from "../hooks/useLocalProgress";
@@ -6,6 +8,7 @@ import { SiteFooter } from "../components/layout/SiteFooter";
 import { StudyPlanPanel } from "../components/study/StudyPlanPanel";
 
 export function DashboardPage({ embedded = false }: { embedded?: boolean } = {}) {
+  const lessons=useLessonContinuity();
   const Container = embedded ? "div" : "main";
   const Heading = embedded ? "h2" : "h1";
   const { progress, stats, resetProgress } = useLocalProgress(sampleProblems);
@@ -15,6 +18,7 @@ export function DashboardPage({ embedded = false }: { embedded?: boolean } = {})
     <>
       {!embedded && <SiteHeader currentPage="dashboard" />}
       <Container className={embedded ? "fmj-interactive-body" : "fmj-page"}>
+        {lessons&&<LessonContinuityCard lesson={lessons.resume} completed={lessons.completed} total={lessons.lessons.length}/>}
         <StudyPlanPanel/>
         <section className="fmj-page-heading">
           <p className="fmj-eyebrow">Dashboard</p>

@@ -696,7 +696,7 @@
 a.fmj-home-feature-link:hover,.fmj-home-feature-link:focus-within{border-color:#a5b4fc;background:#f5f7ff}
 .fmj-home-feature-link:focus-visible,.fmj-home-feature-link a:focus-visible{outline:2px solid #4338ca;outline-offset:3px}
 .fmj-home-feature-grid .fmj-home-study-link{font-weight:400}
-.fmj-home-feature-grid .fmj-home-study-link .fmj-home-feature-main{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:24px;text-decoration:none;color:#172033}
+.fmj-home-feature-grid .fmj-home-study-link .fmj-home-feature-main{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:44px;text-decoration:none;color:#172033}
 .fmj-home-feature-main svg{flex:none;color:#4338ca}
 .fmj-home-feature-grid .fmj-home-diagnostic-link{display:flex;align-items:center;min-height:44px;font-size:.78rem;line-height:1.3;color:#3730a3;text-underline-offset:.15em;font-weight:750}
 @media(max-width:1040px){

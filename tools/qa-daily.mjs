@@ -7,7 +7,7 @@ import {once} from "node:events";
 import {createServer} from "vite";
 
 // Only local generated builds: never generate fake attempts on production.
-const base="http://127.0.0.1:4173";
+const base="http://127.0.0.1:"+(process.env.PORT??4173);
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),"mathinking-daily-qa-"));
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let server,chrome,ws;
@@ -24,6 +24,8 @@ try{
  const ev=async expression=>{const r=await send("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value};
  await send("Page.enable");await send("Runtime.enable");await send("Network.enable");await send("Network.setBlockedURLs",{urls:["*/_vercel/insights/*","*vercel-insights.com/*","*/_vercel/speed-insights/*"]});
  await send("Page.addScriptToEvaluateOnNewDocument",{source:`(()=>{
+ const fetchOrig=window.fetch.bind(window);
+ window.fetch=(input,options)=>String(input)==='/api/daily-community'?Promise.resolve(new Response('{}',{status:503})):fetchOrig(input,options);
  const dateNow=Date.now.bind(Date);Date.now=()=>Number(sessionStorage.getItem('qa-daily-now'))||dateNow();
  const get=Storage.prototype.getItem,set=Storage.prototype.setItem,remove=Storage.prototype.removeItem;
  if(sessionStorage.getItem('qa-fail-storage')==='yes'){
@@ -61,6 +63,10 @@ try{
  await goto("/practice","a[href='/daily']");assert(await ev("!!document.querySelector('.fmj-daily-practice-link a[href=\"/daily\"]')"));
  await clock(at(0));await goto("/daily",".fmj-daily-choices");
  const p0=await problem(0);
+ // Simulated elapsed time from a previously unfinished visit, retained after reload.
+ await ev("localStorage.setItem('mathinking-daily-timing-v1:daily-v1:"+d(0)+":archive:"+cycle[0]+"','75400')");
+ await goto("/daily",".fmj-daily-choices");
+ assert.match(await ev("document.querySelector('.fmj-daily-timer').textContent"),/1:15|1:16/);
  assert.equal(await ev("document.querySelector('.fmj-daily-question').textContent"),p0.statement);
  assert.equal(await ev("document.querySelectorAll('.fmj-daily-choices input').length"),5);
  assert.equal(await ev("document.querySelectorAll('.fmj-daily-feedback,.fmj-daily-solution,.fmj-answer-line,.fmj-daily-review-links').length"),0);
@@ -86,11 +92,22 @@ try{
  await shot("desktop-result",".fmj-daily-feedback");await view(390,844);await noOverflow("mobile result");await shot("mobile-result",".fmj-daily-feedback");
  await ev("Object.defineProperty(navigator,'share',{configurable:true,value:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error()}}})");
  await click("Share result");await wait(()=>ev("!!document.querySelector('.fmj-daily-share textarea')"),"manual share");
- const share=await ev("document.querySelector('.fmj-daily-share textarea').value");assert.equal(share,`Mathinking Daily Challenge · ${d(0)}\nSolved ✓\nhttps://www.mathinking.org/daily?date=${d(0)}`);
+ const share=await ev("document.querySelector('.fmj-daily-share textarea').value");
+ const elapsed=await ev("document.querySelector('.fmj-daily-time-result strong').textContent");
+ assert.equal(share,`Mathinking Daily Challenge #1\n${d(0)}\nSolved ✓\nTime: ${elapsed}\nStreak: 1 day\nCan you solve it too?\nhttps://www.mathinking.org/daily?date=${d(0)}`);
+ assert.equal(await ev("document.querySelector('.fmj-daily-share-preview').textContent"),share);
+ assert(await ev("document.activeElement===document.querySelector('.fmj-daily-share textarea')&&document.activeElement.selectionStart===0&&document.activeElement.selectionEnd===document.activeElement.value.length"));
+ assert((await state())[d(0)].elapsedMs>=75400);
+ assert(!share.includes(p0.statement));assert(!share.includes("Correct answer"));assert(!share.includes("communityToken"));
  await ev("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.__qaCopied=text}})");
- await click("Share result");assert.equal(await ev("window.__qaCopied"),share);assert.match(await ev("document.querySelector('.fmj-daily-share [role=status]').textContent"),/copied/);
+ await click("Copy text");assert.equal(await ev("window.__qaCopied"),share);assert.match(await ev("document.querySelector('.fmj-daily-share [role=status]').textContent"),/copied/);
  // Real native-share call via a test stub; no device or network share.
  await ev("Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.__qaShared=data.text})");await click("Share result");assert.equal(await ev("window.__qaShared"),share);
+ await ev("window.__qaCopied=null;Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new DOMException('cancelled','AbortError')}})");
+ await click("Share result");assert.equal(await ev("window.__qaCopied"),null);assert.match(await ev("document.querySelector('.fmj-daily-share [role=status]').textContent"),/cancelled/);
+ await click("Copy text");
+ for(const [w,h] of [[320,720],[390,844],[768,1024],[1440,950]]){await view(w,h);await noOverflow("share result "+w);if(w===390)await shot("mobile-share",".fmj-daily-share");}
+
  await goto("/daily",".fmj-daily-feedback");assert.equal(await streak(),"1 day");
  assert.deepEqual(await ev(`[${protectedKeys.map(k=>`localStorage.getItem(${JSON.stringify(k)})`).join(",")}]`),before);
  // Actual review links reach the old published page and animation.
@@ -104,6 +121,8 @@ try{
  await send("Emulation.setTimezoneOverride",{timezoneId:"America/Los_Angeles"});await goto("/daily",".fmj-daily-choices");assert.equal(await ev("document.querySelector('.fmj-daily-question').textContent"),(await problem(1)).statement);
  const wrong=(await problem(1)).answer==="A"?"B":"A";
  await choose(wrong);await click("Check answer");assert.match(await ev("document.querySelector('.fmj-daily-feedback h2').textContent"),/Not quite/);assert.equal(await streak(),"2 days");assert.deepEqual(await stats(),[2,1]);
+ const attemptedShare=await ev("document.querySelector('.fmj-daily-share-preview').textContent");
+ assert.match(attemptedShare,/Challenge #2/);assert.match(attemptedShare,/Attempted/);assert.match(attemptedShare,/Streak: 2 days/);assert(!attemptedShare.includes("Correct answer"));
  // Miss one day, archive practice never repairs it. Select past date via recent list.
  await clock(at(3));await goto("/daily",".fmj-daily-choices");assert.equal(await streak(),"0 days");
  await choose("E");await clickSelector(".fmj-daily-archive button:nth-child(2)");
@@ -111,11 +130,23 @@ try{
  assert.equal(await ev("document.querySelector('.fmj-daily-question').textContent"),(await problem(2)).statement);
  assert.equal(await ev("document.querySelectorAll('.fmj-daily-choices input:checked').length"),0);
  await choose((await problem(2)).answer);await click("Check answer");assert.equal(await streak(),"0 days");assert.deepEqual(await stats(),[3,2]);
+ const archiveShare=await ev("document.querySelector('.fmj-daily-share-preview').textContent");assert.match(archiveShare,/Challenge #3/);assert(!archiveShare.includes("Streak:"));assert(archiveShare.endsWith("?date="+d(2)));
  await ev("history.back()");await wait(()=>ev("!location.search&&document.querySelector('.fmj-daily-choices input[value=E]').checked"),"back preserves choice");
  assert.equal(await ev("document.querySelector('meta[name=robots]').content"),"index, follow");
  await clickSelector(".fmj-daily-archive button:nth-child(2)");await goto("/daily?date="+d(2),".fmj-daily-feedback");assert.match(await ev("document.querySelector('.fmj-daily-feedback p').textContent"),/Archive practice only/);
  await view(390,844);await shot("mobile-archive",".fmj-daily-sidebar");await view(1440,950);await shot("desktop-archive",".fmj-daily-layout");
  for(const bad of ["bad",d(4),"2026-12-25","2027-02-29"]){await goto("/daily?date="+bad,".fmj-daily-back");assert.match(await ev("document.querySelector('.fmj-daily-panel h2').textContent"),/unavailable/);await click("View today's challenge");assert.equal(await ev("location.search"),"")}
+ // Opening an old shared URL with no prior local record must show the original
+ // question, not today's question or any answer/solution. Restore state later.
+ const savedHistory=await ev("localStorage.getItem('"+key+"')");
+ await ev("localStorage.removeItem('"+key+"')");
+ await goto("/daily?date="+d(0),".fmj-daily-choices");
+ assert.equal(await ev("document.querySelector('.fmj-daily-question').textContent"),p0.statement);
+ assert(await ev("!document.querySelector('.fmj-daily-feedback,.fmj-daily-solution,.fmj-daily-share-preview')"));
+ await ev("localStorage.setItem('"+key+"',"+JSON.stringify(savedHistory)+")");
+ await goto("/daily?date="+d(0),".fmj-daily-feedback");
+ assert.match(await ev("document.querySelector('.fmj-daily-share-preview').textContent"),/Streak: 1 day/,"Historical streak is not today's streak");
+ await goto("/daily",".fmj-daily-choices");
  // A second same-origin browsing context creates a real storage event.
  const day3=await problem(3),record={date:d(3),challengeId:`daily-v1:${d(3)}:archive:${cycle[3]}`,choice:day3.answer,submittedAt:at(3)};
  await ev(`(()=>{const f=document.createElement("iframe");f.src="/404";f.style.display="none";document.body.append(f);f.onload=()=>{const h=JSON.parse(f.contentWindow.localStorage.getItem("${key}"));h.records[${JSON.stringify(d(3))}]=${JSON.stringify(record)};f.contentWindow.localStorage.setItem("${key}",JSON.stringify(h));};})()`);

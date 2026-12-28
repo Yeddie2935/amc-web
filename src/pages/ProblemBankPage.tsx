@@ -35,19 +35,35 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
     requestedProblem ? readFollowUpTrail(params, requestedProblem.id) : undefined
   );
 
-  function selectFreshProblem(problem: Problem) {
+  const workspaceRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const pickedRow = useRef<HTMLButtonElement | null>(null);
+  const [pickedFromList, setPickedFromList] = useState(false);
+  function focusWorkspace() {
+    workspaceRef.current?.focus({ preventScroll: true });
+    workspaceRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+  function selectFreshProblem(problem: Problem, trigger?: HTMLButtonElement) {
     setFollowUpTrail(undefined);
     setSelectedProblem(problem);
+    if (trigger) {
+      pickedRow.current = trigger;
+      setPickedFromList(true);
+    }
+    if (window.matchMedia("(max-width: 1120px)").matches) requestAnimationFrame(focusWorkspace);
+  }
+  function returnToQuestionList() {
+    const target = pickedRow.current?.isConnected ? pickedRow.current : listRef.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center", behavior: "instant" });
   }
 
-  const workspaceRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!requestedId || !requestedProblem) return;
     // The deep-linked workspace is placed above the mobile filters/list.
     // Wait for the client feature to commit before focusing the actual target.
     const frame = requestAnimationFrame(() => {
-      workspaceRef.current?.focus({ preventScroll: true });
-      workspaceRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      focusWorkspace();
     });
     return () => cancelAnimationFrame(frame);
   }, [requestedId, requestedProblem]);
@@ -90,7 +106,7 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
             />
           </aside>
 
-          <section className="fmj-bank-list">
+          <section className="fmj-bank-list" ref={listRef} tabIndex={-1} aria-label="Filtered questions">
             <div className="fmj-result-count">
               Showing {filteredProblems.length} of {sampleProblems.length} problems
             </div>
@@ -103,7 +119,9 @@ export function ProblemBankPage({ embedded = false }: { embedded?: boolean } = {
           </section>
 
           <aside className="fmj-bank-workspace" id="problem-workspace" ref={workspaceRef} tabIndex={-1} aria-label="Solve the selected problem">
+            {pickedFromList && <button type="button" className="fmj-archive-back" onClick={returnToQuestionList}>← Back to questions</button>}
             <ProblemWorkspace
+              key={selectedProblem.id}
               followUpOrigin="bank"
               followUpTrail={followUpTrail}
               problem={selectedProblem}

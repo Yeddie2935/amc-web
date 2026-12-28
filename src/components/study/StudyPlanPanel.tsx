@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from "react";
+import {recordFeatureEvent} from "../../lib/featureAnalytics";
 import {getOriginalPaper,originalHref,originalQuestionLabel,originalVisualForProblem} from "../../lib/originalPaperRegistry";
 import {originalAttemptLabel} from "../../lib/originalExamStore";
 import {studyCatalog,studyCategories,studyProblem,studyDiagrams} from "../../lib/studyContent";
@@ -66,20 +67,28 @@ export function StudyPlanPanel(){
   if(state.diagnostic?.finishedAt!=null){setPending({kind:"diagnostic",expectedId:state.diagnostic.id});return}
   commit(start);go("#study-diagnostic")
  }
- function diagnosticAction(run:StudyRun,a:RunAction){commit(s=>{const r=s.diagnostic;if(!r||r.id!==run.id||a.kind!=="navigate"&&r.cursor!==run.cursor)return s;const next=changeRun(r,a,Date.now());return next===r?s:{...s,diagnostic:next}})}
+ function diagnosticAction(run:StudyRun,a:RunAction){
+  let completed=false;
+  commit(s=>{const r=s.diagnostic;if(!r||r.id!==run.id||a.kind!=="navigate"&&r.cursor!==run.cursor)return s;const next=changeRun(r,a,Date.now());completed=r.finishedAt===null&&next.finishedAt!==null;return next===r?s:{...s,diagnostic:next}});
+  if(completed)recordFeatureEvent("diagnostic_completed");
+ }
  function build(){
   if(!evidence||report?.kind==="insufficient")return;
   const draft=createStudyPlan(evidence,minutes,browserSeen(studyStorage(),state,exams.attempts,exams.active),uid(),Date.now());
   const newPlan=draft?reconcilePlan(draft,exams.attempts,Date.now()):null;
   if(!newPlan){setMessage("No matching plan is available. Choose a different topic.");return}
   if(plan){setPending({kind:"replace",plan:newPlan,expectedId:plan.id,revision:state.revision});return}
-  commit(s=>s.plan?s:replacePlan(s,newPlan,Date.now()));go("#study-plan")
+  const committed=commit(s=>s.plan?s:replacePlan(s,newPlan,Date.now()));
+  if(committed.plan?.id===newPlan.id)recordFeatureEvent("study_plan_created");
+  go("#study-plan")
  }
  function begin(t:StudyTask){
   if(!plan)return;
+  let resumed=false;
   commit(s=>{
    if(s.plan?.id!==plan.id)return s;
    const current=s.plan.tasks.find(x=>x.id===t.id);if(!current||!["pending","in-progress"].includes(taskStatus(current)))return s;
+   resumed=s.plan.tasks.some(x=>x.startedAt!==null);
    const next=updateTask(s.plan,t.id,x=>{
     const at=Date.now();
     if((x.kind==="practice"||x.kind==="check")&&!x.run){
@@ -91,6 +100,7 @@ export function StudyPlanPanel(){
    });
    return {...s,plan:{...next,activeTaskId:t.id}}
   });
+  if(resumed)recordFeatureEvent("study_plan_resumed");
  }
  function openTask(t:StudyTask){
   const st=taskStatus(t);
@@ -111,7 +121,7 @@ export function StudyPlanPanel(){
   let applied=false;
   if(value.kind==="replace"){
    commit(s=>{if(s.plan?.id!==value.expectedId||s.revision!==value.revision)return s;applied=true;return replacePlan(s,value.plan,Date.now())});
-   if(applied)go(value.plan?"#study-plan":"#study-builder");
+   if(applied){if(value.plan)recordFeatureEvent("study_plan_created");go(value.plan?"#study-plan":"#study-builder");}
   }else if(value.kind==="skip"){
    commit(s=>{if(s.plan?.id!==value.planId)return s;const t=s.plan.tasks.find(x=>x.id===value.taskId);if(!t||!["pending","in-progress","unavailable"].includes(taskStatus(t)))return s;applied=true;return {...s,plan:updateTask(s.plan,t.id,x=>({...x,skippedAt:Date.now()}))}});
    if(applied)go("#study-plan");
@@ -138,7 +148,7 @@ export function StudyPlanPanel(){
    task&&plan?<div className="fmj-study-task">
     {(task.kind==="practice"||task.kind==="check")&&task.run?<StudyRunner run={task.run} onAction={a=>taskAction(task,task.run!,a)} onBack={()=>go("#study-plan")} onNext={()=>go("#study-plan")}/>:
     <section className="fmj-study-card"><button className="fmj-study-secondary" onClick={()=>go("#study-plan")}>← Back to study plan</button><h2>{title(task)}</h2><p>{task.reason}</p>
-      {task.kind==="review"?<><p>Open the reviewed explanations. This is review, not a new independent score.</p>{task.exercises.map(x=>{const p=studyProblem(x.id);return p?<details className="fmj-study-detail" key={p.id}><summary>{p.contest==="Original"?originalQuestionLabel(p.id):p.year+" AMC 8 Problem "+p.problemNumber}</summary><p>{p.statement}</p>{!!p.imageUrls?.length&&<div className="fmj-study-diagrams">{p.imageUrls.map((url,i)=><img key={url} src={url} alt={studyDiagrams(p.id)[i]}/>)}</div>}{p.contest==="Original"&&originalVisualForProblem(p.id)&&<OriginalVisualExplanation visual={originalVisualForProblem(p.id)!}/>}<WrittenSolution problem={p}/>{p.contest!=="Original"&&p.animation&&<a href={`/problems/${p.id}#animated-explanation`} target="_blank" rel="noopener">Open animated explanation ↗</a>}</details>:<p key={x.id}>Saved question unavailable.</p>})}{taskStatus(task)==="reviewed"?<p>Marked reviewed.</p>:<button className="fmj-study-primary" onClick={()=>markReviewed(task)}>Mark reviewed (self-reported)</button>}</>:taskLink(task)}
+      {task.kind==="review"?<><p>Open the reviewed explanations. This is review, not a new independent score.</p>{task.exercises.map(x=>{const p=studyProblem(x.id);return p?<details className="fmj-study-detail" key={p.id}><summary>{p.contest==="Original"?originalQuestionLabel(p.id):p.year+" AMC 8 Problem "+p.problemNumber}</summary><p>{p.statement}</p>{!!p.imageUrls?.length&&<div className="fmj-study-diagrams">{p.imageUrls.map((url,i)=><img key={url} src={url} alt={studyDiagrams(p.id)[i]}/>)}</div>}{p.contest==="Original"&&originalVisualForProblem(p.id)&&<details className="fmj-study-detail"><summary>Watch animated explanation</summary><OriginalVisualExplanation visual={originalVisualForProblem(p.id)!}/></details>}{p.contest!=="Original"&&Boolean(p.animation||p.animationFrames?.length)&&<p><a href={`/problems/${p.id}#animated-explanation`} target="_blank" rel="noopener">Watch animated explanation ↗</a></p>}<details className="fmj-study-detail"><summary>Read step-by-step solution</summary><WrittenSolution problem={p}/></details></details>:<p key={x.id}>Saved question unavailable.</p>})}{taskStatus(task)==="reviewed"?<p>Marked reviewed.</p>:<button className="fmj-study-primary" onClick={()=>markReviewed(task)}>Mark reviewed (self-reported)</button>}</>:taskLink(task)}
     </section>}
     {["pending","in-progress","unavailable"].includes(taskStatus(task))&&<button className="fmj-study-secondary fmj-study-skip" onClick={()=>setPending({kind:"skip",taskId:task.id,planId:plan.id})}>Skip this task</button>}
    </div>:

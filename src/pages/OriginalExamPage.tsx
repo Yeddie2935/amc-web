@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import {recordFeatureEvent} from "../lib/featureAnalytics";
 import {ExamWorkspace,ConfirmDialog} from "../components/seo/ExamWorkspace";
 import {ExamResults} from "../components/seo/ExamResults";
 import {formatDuration,remainingSeconds,applyDeadline,changeAttempt,validateAttempt,EXAM_STORAGE_KEY,type ExamMode,type ExamAction} from "../lib/examEngine";
@@ -47,12 +48,15 @@ export function OriginalExamPage({entry}:{entry:Entry}){
    else {syncFromDisk();setWarning("Another tab changed your original exam. Synchronized instead of overwriting it.")}
    return false;
   }
+  const prior=ref.current;
   if(next?.submittedAt!=null)archive(next);
   else if(!next&&ref.current?.submittedAt!=null)archive(ref.current);
   ref.current=next;setAttempt(next);
   if(conflict){failedWrite.current=true;setWarning("Another tab saved a different attempt while your work was unsaved. This tab keeps your work without overwriting the other tab.")}
   else if(!saveOriginalAttempt(storage(),next)){failedWrite.current=true;setWarning("Original exam storage is unavailable. Keep this tab open to retain your work.");}
   else{failedWrite.current=false;previousDisk.current=originalAttemptFingerprint(next)}
+  if(next && !prior && next.submittedAt===null)recordFeatureEvent("exam_started");
+  if(next?.submittedAt!=null && prior?.submittedAt===null && prior.attemptId===next.attemptId)recordFeatureEvent("exam_completed");
   return true;
  }
  function act(action:ExamAction){const a=ref.current;if(!a)return;const t=Date.now();setNow(t);const next=changeAttempt(a,action,t);if(next!==a)commit(next)}

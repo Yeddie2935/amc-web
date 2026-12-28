@@ -931,3 +931,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Playback controls stay above the visual on small screens. Allow wide legacy
+   diagrams to scroll inside the player rather than clipping the math or
+   increasing the document width. SVGs that can resize still fit naturally. */
+.fmj-fixed-animation{min-width:0;grid-template-columns:minmax(0,1fr)}
+.fmj-fixed-stage{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr);overflow-x:auto;overflow-y:hidden;padding:clamp(8px,2vw,20px)}
+.fmj-fixed-stage>div{min-width:0;max-width:100%}
+.fmj-fixed-stage svg{max-width:100%;height:auto}
+.fmj-fixed-stage code,.fmj-fixed-stage .template-equation,.fmj-fixed-caption{overflow-wrap:anywhere;min-width:0;max-width:100%;white-space:normal}
+.fmj-animation-position{text-align:center;color:var(--fmj-muted);font-size:.88rem;font-weight:700;margin:0}
+.fmj-animation-controls .fmj-button,.fmj-animation-dots button{min-height:44px;min-width:44px}
+.fmj-animation-controls .fmj-button:focus-visible,.fmj-animation-dots button:focus-visible{outline:2px solid #4338ca;outline-offset:2px}
+.fmj-animation-narration{min-height:84px;min-width:0}
+.fmj-fixed-animation .fmj-animation-dots{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+@media(max-width:640px){.fmj-fixed-stage{min-height:250px;border-radius:14px}.fmj-fixed-animation{gap:9px}.fmj-animation-controls{gap:6px}.fmj-animation-controls .fmj-button{flex:1;padding:.65rem .45rem}}
+
+.fmj-animation-screen-reader{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

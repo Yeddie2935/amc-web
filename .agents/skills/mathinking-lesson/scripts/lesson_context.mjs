@@ -125,11 +125,16 @@ function resolveScenePaths(repoRoot, animationType) {
     "sceneRegistry.ts"
   );
   const source = fs.readFileSync(registryPath, "utf8");
-  const imports = new Map(
-    [...source.matchAll(/import\s+\{\s*(\w+Scene)\s*\}\s+from\s+"(\.\/scenes\/[^\"]+)"/g)].map(
-      (match) => [match[1], match[2]]
-    )
-  );
+  const imports = new Map();
+  for (const match of source.matchAll(/import\s+\{([^}]+)\}\s+from\s+"(\.\/scenes\/[^"]+)"/g)) {
+    for (const name of match[1].split(",").map(part => part.trim())) {
+      if (/^\w+Scene$/.test(name)) imports.set(name, match[2]);
+    }
+  }
+  // Resolve the same authored source whether the scene is imported eagerly or lazily.
+  for (const match of source.matchAll(/const\s+(\w+Scene)\s*=\s*lazy\(\(\)\s*=>\s*import\("(\.\/scenes\/[^"]+)"\)/g)) {
+    imports.set(match[1], match[2]);
+  }
   const escapedType = animationType.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const typeMatch = new RegExp(`["']${escapedType}["']`).exec(source);
   if (!typeMatch) return [];

@@ -1,0 +1,77 @@
+// Local-only, real browser flows. No live analytics or community API calls.
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {spawn} from "node:child_process";
+import {once} from "node:events";
+const port=Number(process.env.PORT??4293),base="http://127.0.0.1:"+port;
+const profile=await fs.mkdtemp(path.join(os.tmpdir(),"continuity-qa-"));
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=async(fn,label)=>{for(let i=0;i<200;i++){try{const r=await fn();if(r)return r}catch{}await pause(100)}throw Error("Timed out "+label)};
+let server,chrome,ws;
+try {
+ server=spawn(process.execPath,["tools/serve-static.mjs"],{env:{...process.env,PORT:String(port)},stdio:"ignore"});
+ await wait(async()=>(await fetch(base)).ok,"server");
+ chrome=spawn(process.env.CHROME_PATH??"chromium",["--headless","--disable-gpu","--disable-background-networking","--disable-extensions","--disable-sync","--no-first-run","--no-default-browser-check","--remote-debugging-port=0",`--user-data-dir=${profile}`,"about:blank"],{stdio:"ignore"});
+ const debugPort=await wait(async()=>(await fs.readFile(path.join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0],"chrome");
+ const target=await(await fetch("http://127.0.0.1:"+debugPort+"/json/new?about:blank",{method:"PUT"})).json();
+ ws=new WebSocket(target.webSocketDebuggerUrl);await once(ws,"open");
+ let id=0;const pending=new Map(),errors=[];
+ ws.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}if(m.method==="Runtime.exceptionThrown")errors.push(m.params.exceptionDetails.exception?.description??m.params.exceptionDetails.text)});
+ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;pending.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params}))});
+ const ev=async expression=>{const r=await send("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result.value};
+ await send("Page.enable");await send("Runtime.enable");await send("Network.enable");await send("Network.setBlockedURLs",{urls:["*/_vercel/insights/*","*vercel-insights.com/*","*/api/daily-community*"]});
+ const goto=async(route,selector)=>{await send("Page.navigate",{url:base+route});await wait(()=>ev(`location.pathname===${JSON.stringify(route.split("#")[0])}&&!!document.querySelector(${JSON.stringify(selector)})`),route);await pause(180)};
+ const click=async(selector)=>{assert(await ev(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e||e.disabled)return false;e.click();return true})()`),selector);await pause(100)};
+ const button=async(label)=>{assert(await ev(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>!e.disabled&&e.textContent.trim()===${JSON.stringify(label)});if(!e)return false;e.click();return true})()`),label);await pause(100)};
+ const view=async(w,h)=>send("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:1,mobile:w<=768});
+ const overflow=async(label)=>assert(await ev("document.documentElement.scrollWidth<=innerWidth+1"),label);
+ const active=()=>ev("document.querySelector('[aria-current=step]')?.dataset.beatId");
+ const prefix=()=>ev("JSON.parse(localStorage.getItem('fmj-amc8-lesson-progress-v1:C2'))");
+ const study=()=>ev("JSON.parse(localStorage.getItem('mathinking-study-plan-v1'))");
+ await view(390,844);await goto("/","a.fmj-home-action-primary");
+ assert.equal(await ev("document.querySelector('.fmj-lesson-continuity')"),null);
+ assert(!(await ev("performance.getEntriesByType('resource').map(e=>e.name).join(' ')")).match(/studyStore-|studyLessonManifest-|similarProblems-/),"new home visit should not fetch study/lesson manifest");
+ await goto("/learn/C2","[aria-current=step]");assert.equal(await active(),"count-c1-endpoints");
+ await button("Reveal takeaway");await button("Continue");assert.deepEqual(await prefix(),["count-c1-endpoints"]);assert.equal(await active(),"museum-route-attempt");
+ await send("Page.reload");await wait(()=>ev("document.querySelector('[aria-current=step]')?.dataset.beatId==='museum-route-attempt'"),"reload step");assert.equal((await prefix()).length,1);
+ await goto("/","a.fmj-lesson-continuity-link");
+ assert.match(await ev("document.querySelector('.fmj-lesson-continuity').textContent"),/1 of \d+ steps completed/);
+ for(const [w,h] of [[320,720],[390,844],[768,1024],[1024,768],[1440,900]]){await view(w,h);await overflow("home "+w)}
+ await view(390,844);await click(".fmj-lesson-continuity-link");
+ await wait(()=>ev("location.hash==='#resume-lesson'&&document.querySelector('[aria-current=step]')?.dataset.beatId==='museum-route-attempt'&&document.activeElement?.dataset.beatId==='museum-route-attempt'"),"direct resume hash and focus");
+ assert(await ev("document.querySelector('[aria-current=step]').getBoundingClientRect().top>=0&&document.querySelector('[aria-current=step]').getBoundingClientRect().top<innerHeight"),"resume focus visible");
+ await overflow("resumed lesson");
+ await goto("/learn",".fmj-lesson-continuity");
+ assert.equal(await ev("document.querySelector('a[href=\"/learn/C2#resume-lesson\"]').textContent.trim()"),"Resume lesson");
+ assert(await ev("!!document.querySelector('.fmj-learn-card a[href=\"/learn/C2#resume-lesson\"]')"));
+ assert.match(await ev("document.querySelector('.fmj-lesson-card-progress').textContent"),/1\/\d+ steps completed/);
+ await goto("/dashboard",".fmj-study-builder");await wait(()=>ev("!!document.querySelector('.fmj-lesson-continuity')"),"dashboard lesson resume");
+ await ev("document.querySelectorAll('input[name=study-source]')[2].click()");await pause(100);
+ await ev("(()=>{const e=document.querySelector('.fmj-study-select select');e.value=[...e.options].find(o=>o.value&&o.value!=='Other').value;e.dispatchEvent(new Event('change',{bubbles:true}))})()");await pause(100);
+ await button("Create my study plan");await wait(()=>ev("!!document.querySelector('.fmj-study-hero')"),"plan created");
+ const p=(await study()).plan;assert(p);
+ const task=p.tasks.find(t=>t.kind==="practice");assert(task);
+ const idx=p.tasks.findIndex(t=>t.id===task.id)+1;
+ await click(`.fmj-study-timeline>li:nth-child(${idx}) button.fmj-study-primary`);await wait(()=>ev("!!document.querySelector('.fmj-study-choices')"),"practice task");
+ await click('.fmj-study-choices input[value="A"]');
+ const started=(await study()).plan.tasks.find(t=>t.id===task.id);
+ assert(started.run);assert.equal(started.run.items[started.run.ids[0]].choice,"A");
+ await goto("/","a.fmj-home-feature-main");
+ await wait(()=>ev("document.querySelector('.fmj-home-feature-main').textContent.includes('Resume your study plan')"),"home resume active plan");
+ await click(".fmj-home-feature-main");await wait(()=>ev("location.hash==='#study-plan'&&!!document.querySelector('.fmj-study-hero')"),"plan resume landing");
+ await button("Continue studying →");await wait(()=>ev("!!document.querySelector('.fmj-study-choices')"),"resume active practice");
+ assert(await ev('document.querySelector(\'.fmj-study-choices input[value="A"]\').checked'));
+ await send("Page.reload");await wait(()=>ev('document.querySelector(\'.fmj-study-choices input[value="A"]\')?.checked'),"practice answer persisted on reload");
+ for(const [w,h] of [[320,720],[390,844],[768,1024],[1024,768],[1440,900]]){await view(w,h);await overflow("study practice "+w)}
+ // Start a diagnostic while the existing plan remains intact, leave and resume it on home.
+ await goto("/dashboard#study-diagnostic",".fmj-study-builder");await button("Start diagnostic");await wait(()=>ev("!!document.querySelector('.fmj-study-choices')"),"diagnostic");
+ await click('.fmj-study-choices input[value="B"]');
+ await goto("/","a.fmj-home-diagnostic-link");await wait(()=>ev("document.querySelector('.fmj-home-diagnostic-link').textContent.includes('Resume your diagnostic')"),"resume diagnostic label");
+ await click(".fmj-home-diagnostic-link");await wait(()=>ev('document.querySelector(\'.fmj-study-choices input[value="B"]\')?.checked'),"resume diagnostic answer");
+ assert.equal((await study()).plan.id,p.id,"diagnostic leaves active plan intact");
+ assert.deepEqual(await prefix(),["count-c1-endpoints"],"study switching leaves lesson progress intact");
+ assert.deepEqual(errors,[],"no browser exceptions");
+ console.log("Continuity browser QA passed: new visitor lazy, actual lesson step/reload, Home/Learn/Dashboard links, direct resume focus, real study plan practice answer/resume/reload, unfinished diagnostic resume, preservation across features, 5 viewport widths.");
+} finally {ws?.close();chrome?.kill();server?.kill();await pause(250);await fs.rm(profile,{recursive:true,force:true}).catch(()=>{});}

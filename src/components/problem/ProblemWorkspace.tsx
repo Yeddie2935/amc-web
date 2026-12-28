@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { Problem } from "../../types/amc";
 import { getReviewedWrittenSolution } from "../../data/reviewedWrittenSolutions";
 import type { QuickPracticeDraft } from "../../lib/quickPracticeStorage";
@@ -9,7 +9,7 @@ import { Button } from "../common/Button";
 import { ProblemStatement } from "./ProblemStatement";
 import { SimilarProblemLink } from "./SimilarProblemLink";
 import { getSimilarProblemLink, type FollowUpOrigin, type FollowUpTrail } from "../../lib/similarProblemLinks";
-const AnimationRenderer = lazy(() => import("../animation/AnimationRenderer").then(m => ({ default: m.AnimationRenderer })));
+import { AnimationDisclosure, hasAnimatedExplanation } from "../animation/AnimationDisclosure";
 
 interface ProblemWorkspaceProps {
   problem: Problem;
@@ -38,6 +38,7 @@ export function ProblemWorkspace({
   followUpOrigin,
   followUpTrail,
 }: ProblemWorkspaceProps) {
+  const writtenId = useId();
   const [selectedAnswer, setSelectedAnswer] = useState(initialDraft?.selectedAnswer ?? "");
   const [attemptResult, setAttemptResult] = useState<ProblemAttempt | null>(initialDraft?.attemptResult ?? null);
   const [visibleHintCount, setVisibleHintCount] = useState(initialDraft?.visibleHintCount ?? 0);
@@ -107,13 +108,14 @@ export function ProblemWorkspace({
           type="button"
           className={`fmj-bookmark ${isBookmarked ? "active" : ""}`}
           onClick={() => onToggleBookmark(problem.id)}
+          aria-pressed={isBookmarked}
           aria-label={isBookmarked ? "Remove bookmark" : "Bookmark problem"}
         >
           ★
         </button>
       </div>
 
-      <ProblemStatement problem={problem} />
+      <ProblemStatement problem={problem} showTitle={false} />
 
       <section className="fmj-answer-picker">
         <h3>Your answer</h3>
@@ -123,6 +125,7 @@ export function ProblemWorkspace({
               key={choice.label}
               type="button"
               className={selectedAnswer === choice.label ? "selected" : ""}
+              aria-pressed={selectedAnswer === choice.label}
               onClick={() => setSelectedAnswer(choice.label)}
             >
               {choice.label}
@@ -142,13 +145,10 @@ export function ProblemWorkspace({
           >
             Show hint
           </Button>
-          <Button variant="secondary" onClick={() => { if (!showSolution) setRevealed(true); setShowSolution(!showSolution); }}>
-            {showSolution ? "Hide solution" : "Show solution"}
-          </Button>
         </div>
 
         {attemptResult && (
-          <div
+          <div role="status"
             className={`fmj-attempt-result ${
               attemptResult.isCorrect ? "correct" : "incorrect"
             }`}
@@ -171,6 +171,12 @@ export function ProblemWorkspace({
         </section>
       )}
 
+      {hasAnimatedExplanation(problem) && <AnimationDisclosure key={problem.id} problem={problem} open={showAnimation} onToggle={() => { if (!showAnimation) setRevealed(true); setShowAnimation(!showAnimation); }} />}
+
+      <button type="button" className="fmj-button fmj-button-secondary fmj-written-toggle" aria-expanded={showSolution} aria-controls={writtenId} onClick={() => { if (!showSolution) setRevealed(true); setShowSolution(!showSolution); }}>
+        {showSolution ? "Hide written solution" : "Show written solution"}
+      </button>
+      <div id={writtenId} hidden={!showSolution}>
       {showSolution && (
         <section className="fmj-solution-content fmj-solution-reveal">
           <p className="fmj-answer-line">
@@ -190,21 +196,10 @@ export function ProblemWorkspace({
         </section>
       )}
 
-      {!suppressSimilarLink && similarProblem && (showSolution || attemptResult?.isCorrect) && (
+      </div>
+      {!suppressSimilarLink && similarProblem && (showSolution || showAnimation || solvedBeforeReveal || attemptResult?.isCorrect) && (
         <SimilarProblemLink link={similarProblem} />
       )}
-
-      <section className="fmj-animation-collapsible">
-        <button
-          type="button"
-          className="fmj-animation-toggle"
-          onClick={() => { if (!showAnimation) setRevealed(true); setShowAnimation(!showAnimation); }}
-        >
-          {showAnimation ? "Hide animated explanation" : "Play animated explanation"}
-        </button>
-
-        {showAnimation && <Suspense fallback={<p>Loading visual explanation…</p>}><AnimationRenderer problem={problem} /></Suspense>}
-      </section>
 
       {sessionStep && (
         <div className="fmj-next-row">

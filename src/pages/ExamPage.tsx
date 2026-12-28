@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import {recordFeatureEvent} from "../lib/featureAnalytics";
 import { examBank, examYears } from "../lib/examData";
 import { parseExamEntry, type ExamEntry } from "../lib/examEntry";
 import { EXAM_STORAGE_KEY, newExamAttempt, changeAttempt, applyDeadline, elapsedSeconds, remainingSeconds, formatDuration, readExamAttempt, saveExamAttempt, type ExamMode, type ExamAttempt, type ExamAction, type ExamChoice } from "../lib/examEngine";
@@ -64,11 +65,14 @@ function ArchiveExamPage(){
   function commit(next:ExamAttempt|null){
     // Archive before clearing the attempt slot or replacing it; old completed
     // results remain reviewable even if the student chooses a new paper.
+    const prior=ref.current;
     if(next?.submittedAt!=null)archive(next);
     else if(!next&&ref.current?.submittedAt!=null)archive(ref.current);
     ref.current=next;setAttempt(next);
     storageWriteFailed.current=!saveExamAttempt(getStorage(),next);
     if(storageWriteFailed.current)setWarning(storageWarning);
+    if(next && !prior && next.submittedAt===null)recordFeatureEvent("exam_started");
+    if(next?.submittedAt!=null && prior?.submittedAt===null && prior.attemptId===next.attemptId)recordFeatureEvent("exam_completed");
   }
   function act(action:ExamAction){const current=ref.current;if(current){const t=Date.now();setNow(t);const next=changeAttempt(current,action,t);if(next!==current)commit(next)}}
   function tick(){const t=Date.now();setNow(t);const current=ref.current;if(current){const next=applyDeadline(current,t);if(next!==current)commit(next)}}

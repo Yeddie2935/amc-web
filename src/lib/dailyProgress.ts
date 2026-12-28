@@ -47,13 +47,13 @@ export function saveDailyHistory(storage:DailyStorage,records:DailyHistory):bool
 export function recordDailyAttempt(storage:DailyStorage,existing:DailyHistory,date:string,choice:DailyChoice,content:ResolveContent,now:number,options:{elapsedMs?:number;communityToken?:string}={}){
  const latest=readDailyHistory(storage,content,now);
  const records=mergeDailyHistory(latest.records,existing);
- if(records[date])return {records,saved:latest.readable,warning:latest.warning};
+ if(records[date])return {records,saved:latest.readable,warning:latest.warning,recorded:false};
  const c=resolveChallenge(date);
  const record=c&&validDailyRecord({date,challengeId:c.id,choice,submittedAt:now,...options},date,content,now);
- if(!record)return {records,saved:false,warning:"This challenge is not available."};
+ if(!record)return {records,saved:false,warning:"This challenge is not available.",recorded:false};
  records[date]=record;
  const saved=latest.readable&&saveDailyHistory(storage,records);
- return {records,saved,warning:saved?latest.warning:"Daily progress could not be saved. This attempt stays in this tab."};
+ return {records,saved,warning:saved?latest.warning:"Daily progress could not be saved. This attempt stays in this tab.",recorded:true};
 }
 export function dailyStats(records:DailyHistory,today:string,content:ResolveContent){
  const entries=Object.values(records).filter(r=>r.date<=today);

@@ -1,5 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { readQuickPracticeSession, type QuickPracticeSession } from "../lib/quickPracticeStorage";
+import {useLessonContinuity} from "../hooks/useLessonContinuity";
+import {useStudyContinuity} from "../hooks/useStudyContinuity";
+import {LessonContinuityCard} from "../components/lesson/LessonContinuityCard";
 import { HomeDailyCard } from "../components/home/HomeDailyCard";
 import { ClipboardCheck, Route, Shapes, ArrowRight } from "lucide-react";
 import { SiteHeader } from "../components/layout/SiteHeader";
@@ -137,6 +140,9 @@ function DivisorCountingPreview() {
 }
 
 export function HomePage({ problemCount }: { problemCount: number }) {
+  const lessonProgress=useLessonContinuity();
+  const studyProgress=useStudyContinuity();
+  const activePlan=studyProgress?.plan;
   const [saved, setSaved] = useState<QuickPracticeSession | null>(null);
   useEffect(() => {
     const refresh = () => setSaved(readQuickPracticeSession());
@@ -164,6 +170,7 @@ export function HomePage({ problemCount }: { problemCount: number }) {
               use the idea on a real problem.
             </p>
 
+            {lessonProgress?.resume&&<LessonContinuityCard lesson={lessonProgress.resume} completed={lessonProgress.completed} total={curriculumNodes.length}/>}
             <HomeDailyCard />
             <div className="fmj-home-actions">
               <a className="fmj-home-action fmj-home-action-primary" href="/learn">
@@ -198,8 +205,8 @@ export function HomePage({ problemCount }: { problemCount: number }) {
             </a>
             <div className="fmj-home-feature-link fmj-home-study-link">
               <Route size={23} aria-hidden="true"/>
-              <div><a className="fmj-home-feature-main" href="/dashboard#study-plan"><strong>Personalized Study Plan</strong><ArrowRight size={20} aria-hidden="true"/></a><small>Get lesson and practice recommendations.</small>
-                <a className="fmj-home-diagnostic-link" href="/dashboard#study-diagnostic">Take the 10-question diagnostic →</a></div>
+              <div><a className="fmj-home-feature-main" href="/dashboard#study-plan"><strong>{activePlan?activePlan.hasNext?"Resume your study plan":"Review your saved plan":"Personalized Study Plan"}</strong><ArrowRight size={20} aria-hidden="true"/></a><small>{activePlan?`${activePlan.completed}/${activePlan.total} tasks completed${activePlan.skipped?` · ${activePlan.skipped} skipped`:""}`:"Get lesson and practice recommendations."}</small>
+                <a className="fmj-home-diagnostic-link" href="/dashboard#study-diagnostic">{studyProgress?.diagnostic?"Resume your diagnostic":"Take the 10-question diagnostic"} →</a></div>
             </div>
             <a className="fmj-home-feature-link" href="/topics">
               <Shapes size={23} aria-hidden="true"/>

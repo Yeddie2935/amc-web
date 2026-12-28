@@ -10,7 +10,12 @@ export default defineConfig(({command})=>{
  if(!previewPath&&diagramRoot)throw Error("Private diagram directory requires a private original registry");
  if(JSON.parse(readFileSync(resolve("src/data/original-private-preview.json"),"utf8")).length!==0)throw Error("Private preview sentinel must remain empty");
  return {
-  define:{"import.meta.env.VITE_ORIGINAL_LOCAL_PREVIEW":JSON.stringify(!!previewPath)},
+  define:{
+   "import.meta.env.VITE_ORIGINAL_LOCAL_PREVIEW":JSON.stringify(!!previewPath),
+   "import.meta.env.VITE_MATHINKING_PRODUCTION_TELEMETRY":JSON.stringify(command==="build"&&process.env.VERCEL_ENV==="production"&&!previewPath?"true":"false"),
+   // QA events are memory-only and can never be enabled in a Vercel deployment.
+   "import.meta.env.VITE_MATHINKING_FEATURE_EVENT_TEST":JSON.stringify(!process.env.VERCEL&&!process.env.VERCEL_ENV&&process.env.MATHINKING_FEATURE_EVENT_TEST==="1"?"true":"false"),
+  },
   server: previewPath?{host:"127.0.0.1",strictPort:true}:undefined,
   plugins: [react(), {
     name:"private-original-candidate",

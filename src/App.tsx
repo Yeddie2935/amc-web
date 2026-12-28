@@ -1,4 +1,6 @@
 import { Analytics } from "@vercel/analytics/react";
+import { useEffect, useState } from "react";
+import { mayTrackPageViews, sanitizeAnalyticsUrl } from "./lib/featureAnalytics";
 import { HomePage } from "./pages/HomePage";
 import { LearnPage } from "./pages/LearnPage";
 import { TipsPage } from "./pages/TipsPage";
@@ -13,6 +15,17 @@ import "./styles/fmjScalablePlatform.css";
 import "./styles/fmjAnimationFix.css";
 import "./styles/seoPages.css";
 
+function ProductionAnalytics() {
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => { setAllowed(mayTrackPageViews(window.location.origin)); }, []);
+  // Keep pageviews on the canonical production site. QA, local builds, and
+  // preview deployment clicks do not pollute production dashboards.
+  return allowed ? <Analytics beforeSend={event => {
+    const url = sanitizeAnalyticsUrl(event.url);
+    return url ? {...event, url} : null;
+  }} /> : null;
+}
+
 export default function App({ page }: { page: PageData }) {
   usePageMeta(page);
   const content = page.kind === "home" ? <HomePage problemCount={page.problemCount!} />
@@ -20,5 +33,5 @@ export default function App({ page }: { page: PageData }) {
     : page.kind === "tips" ? <TipsPage />
     : page.kind === "license" ? <LicensePage />
     : <PublicContentPage page={page} />;
-  return <>{content}{!import.meta.env.VITE_ORIGINAL_LOCAL_PREVIEW&&<Analytics />}</>;
+  return <>{content}<ProductionAnalytics /></>;
 }

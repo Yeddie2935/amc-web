@@ -56,6 +56,10 @@
   gap: 16px;
 }
 
+.fmj-lesson-step-count { margin:8px 0 10px; font-size:.9rem; }
+
+.fmj-lesson-complete, .fmj-lesson-beat.active { scroll-margin-top:110px; }
+
 .fmj-lesson-beat.active {
   border-color: #93c5fd;
 }

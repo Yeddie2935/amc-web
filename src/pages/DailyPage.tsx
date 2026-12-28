@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from "react";
+import {recordFeatureEvent} from "../lib/featureAnalytics";
 import {addDays,DAILY_EPOCH,easternDate,millisecondsUntilNextEasternDay,resolveChallenge,selectDailyDate} from "../lib/dailySchedule";
 import {dailyContent} from "../lib/dailyData";
 import {DAILY_STORAGE_KEY,dailyStats,mergeDailyHistory,readDailyHistory,recordDailyAttempt,type DailyChoice,type DailyHistory} from "../lib/dailyProgress";
@@ -6,7 +7,8 @@ import {AttributionNotice} from "../components/attribution/AttributionNotice";
 import {CategoryBadge} from "../components/problem/CategoryBadge";
 import {DifficultyBadge} from "../components/problem/DifficultyBadge";
 import {WrittenSolution} from "../components/problem/WrittenSolution";
-import {dailyShareText,shareDaily} from "../lib/dailyShare";
+import {dailyStreakOnDate} from "../lib/dailyShare";
+import {DailyShare} from "../components/daily/DailyShare";
 import {dailyRecommendations} from "../lib/dailyRecommendations";
 import {useDailyTimer} from "../hooks/useDailyTimer";
 import {formatDailyTime} from "../lib/dailyTiming";
@@ -15,20 +17,6 @@ import {SITE} from "../seo/site";
 import "../styles/dailyPage.css";
 
 const formatDay=(date:string,full=false)=>new Intl.DateTimeFormat("en-US",{timeZone:"UTC",month:full?"long":"short",day:"numeric",...(full?{weekday:"long",year:"numeric"}:{})}).format(new Date(date+"T12:00:00Z"));
-function DailyShare({date,status,preview,elapsedMs}:{date:string;status:"solved"|"attempted"|null;preview:boolean;elapsedMs?:number}){
- const [message,setMessage]=useState("");const [manual,setManual]=useState(false);
- const text=dailyShareText(date,status,preview,elapsedMs);
- async function share(){
-  const outcome=await shareDaily(text,navigator);
-  setManual(outcome==="manual");
-  setMessage(outcome==="shared"?"Shared.":outcome==="copied"?"Spoiler-free text copied.":outcome==="cancelled"?"Sharing cancelled.":"Select and copy the text below.");
- }
- return <div className="fmj-daily-share">
-  <button type="button" onClick={share}>{status?"Share result":"Share challenge"}</button>
-  <p className="fmj-daily-note" role="status">{message}</p>
-  {manual&&<textarea aria-label="Spoiler-free share text" readOnly value={text} onFocus={e=>e.currentTarget.select()}/>}
- </div>
-}
 function getStorage(){return {getItem:(key:string)=>window.localStorage.getItem(key),setItem:(key:string,value:string)=>window.localStorage.setItem(key,value)}}
 const read=()=>readDailyHistory(getStorage(),dailyContent,Date.now());
 function dateSearch(today:string,preview=false){const search=preview&&window.location.hash.startsWith("#date=")?"?"+window.location.hash.slice(1):window.location.search;return selectDailyDate(search,today)}
@@ -96,6 +84,7 @@ export function DailyPage({preview=false}:{preview?:boolean}={}){
   const elapsedMs=timer.stop();
   const communityToken=!preview&&!communityOptOut&&date===current?globalThis.crypto?.randomUUID?.():undefined;
   const result=recordDailyAttempt(getStorage(),recordsRef.current,date,choices[date],dailyContent,now,{elapsedMs,communityToken});
+  if(!preview&&result.recorded&&date===current)recordFeatureEvent("daily_submitted");
   recordsRef.current=result.records;focusResult.current=true;setRecords(result.records);failedWrite.current=!result.saved;
   setWarning(result.warning);
  }
@@ -125,21 +114,20 @@ export function DailyPage({preview=false}:{preview?:boolean}={}){
         <p>Your answer: {record.choice}. Correct answer: {content.problem.answer} · {content.problem.choices!.find(c=>c.label===content.problem.answer)?.text}. {easternDate(record.submittedAt)===date?"Daily attempt recorded.":"Archive practice only."}</p>
        </div>
        {record.elapsedMs!==undefined&&<div className="fmj-daily-time-result"><span>Active solve time</span><strong>{formatDailyTime(record.elapsedMs)}</strong></div>}
+       {content.animationPath&&<div className="fmj-daily-review-links fmj-daily-animation-entry"><a className="fmj-daily-watch" href={reviewLink(content.animationPath)}>▶ Watch the animated explanation →</a></div>}
+       <DailyShare key={challenge.id+":result"} date={date} status={record.choice===content.problem.answer?"solved":"attempted"} preview={preview} elapsedMs={record.elapsedMs} streak={dailyStreakOnDate(date,stats.onDay)}/>
        {!preview&&date===today&&record.communityToken&&<DailyCommunityResults key={challenge.id} record={record} correct={content.problem.answer as DailyChoice}/>}
        <section className="fmj-daily-solution" aria-label="Why it works">
         <h2>Why it works</h2>
-        <p>{content.problem.solutionSteps[0].body}</p>
-        {content.problem.solutionSteps[0].equation&&<code>{content.problem.solutionSteps[0].equation}</code>}
         <details className="fmj-public-details"><summary>Read the full worked solution</summary><WrittenSolution problem={content.problem}/></details>
         <div className="fmj-daily-review-links">
-         {content.animationPath&&<a href={reviewLink(content.animationPath)}>Play animated explanation →</a>}
          <a href={reviewLink(content.reviewPath)}>Open original worked solution →</a>
-         {recommendations.lesson&&<a href={reviewLink(recommendations.lesson.path)}>Related lesson: {recommendations.lesson.label} →</a>}
-         {recommendations.practice&&<a href={reviewLink(recommendations.practice.path)}>Try a similar problem: {recommendations.practice.label} →</a>}
+         {recommendations.lesson&&<a href={reviewLink(recommendations.lesson.path)} onClick={()=>{if(!preview)recordFeatureEvent("related_learning_opened","lesson")}}>Related lesson: {recommendations.lesson.label} →</a>}
+         {recommendations.practice&&<a href={reviewLink(recommendations.practice.path)} onClick={()=>{if(!preview)recordFeatureEvent("related_learning_opened","practice")}}>Try a similar problem: {recommendations.practice.label} →</a>}
         </div>
        </section>
       </>}
-      <DailyShare key={challenge.id+":"+String(!!record)} date={date} status={record?(record.choice===content.problem.answer?"solved":"attempted"):null} preview={preview} elapsedMs={record?.elapsedMs}/>
+      {!record&&<DailyShare key={challenge.id+":open"} date={date} status={null} preview={preview}/>}
       {record&&date!==today&&<button className="fmj-daily-back" type="button" onClick={()=>navigate(today)}>Back to today's challenge →</button>}
       {challenge.ref.source==="archive"&&<AttributionNotice/>}
     </>}
